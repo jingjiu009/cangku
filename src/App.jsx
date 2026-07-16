@@ -8,10 +8,7 @@ import SupplyArchive from './pages/SupplyArchive';
 import PurchaseOrder from './pages/PurchaseOrder';
 import PurchaseInbound from './pages/PurchaseInbound';
 import BatchCost from './pages/BatchCost';
-import AssemblyInbound from './pages/AssemblyInbound';
-import ReturnInbound from './pages/ReturnInbound';
-import SalesOutbound from './pages/SalesOutbound';
-import InternalOutbound from './pages/InternalOutbound';
+import InboundOutbound from './pages/InboundOutbound';
 import InventoryLedger from './pages/InventoryLedger';
 import MonthlyCheck from './pages/MonthlyCheck';
 import ToolAsset from './pages/ToolAsset';
@@ -31,10 +28,7 @@ function App() {
             <Route path="purchase-order" element={<PurchaseOrder />} />
             <Route path="purchase-inbound" element={<PurchaseInbound />} />
             <Route path="batch-cost" element={<BatchCost />} />
-            <Route path="assembly-inbound" element={<AssemblyInbound />} />
-            <Route path="return-inbound" element={<ReturnInbound />} />
-            <Route path="sales-outbound" element={<SalesOutbound />} />
-            <Route path="internal-outbound" element={<InternalOutbound />} />
+            <Route path="inbound-outbound" element={<InboundOutbound />} />
             <Route path="inventory-ledger" element={<InventoryLedger />} />
             <Route path="monthly-check" element={<MonthlyCheck />} />
             <Route path="tool-asset" element={<ToolAsset />} />

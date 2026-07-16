@@ -2,7 +2,6 @@ import { Layout, Menu } from 'antd';
 import {
   TeamOutlined, DatabaseOutlined, FileSearchOutlined,
   FileTextOutlined, ImportOutlined, BarcodeOutlined,
-  ToolOutlined, RollbackOutlined, ShopOutlined, ExportOutlined,
   UnorderedListOutlined, CalendarOutlined, SafetyCertificateOutlined,
   SearchOutlined, BarChartOutlined,
 } from '@ant-design/icons';
@@ -28,12 +27,9 @@ const menuItems = [
     ],
   },
   {
-    key: 'outbound', label: '出库装配', type: 'group',
+    key: 'outbound', label: '进出库管理', type: 'group',
     children: [
-      { key: '/assembly-inbound', icon: <ToolOutlined />, label: '装配成品入库' },
-      { key: '/return-inbound', icon: <RollbackOutlined />, label: '客户退货入库' },
-      { key: '/sales-outbound', icon: <ShopOutlined />, label: '销售出库' },
-      { key: '/internal-outbound', icon: <ExportOutlined />, label: '内部领用出库' },
+      { key: '/inbound-outbound', icon: <ImportOutlined />, label: '进出库明细' },
     ],
   },
   {

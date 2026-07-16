@@ -4,12 +4,9 @@ const KEYS = {
   materials: 'wh_materials',
   supplyArchives: 'wh_supplyArchives',
   purchaseOrders: 'wh_purchaseOrders',
-  purchaseInbounds: 'wh_purchaseInbounds',
   batchCosts: 'wh_batchCosts',
-  assemblyInbounds: 'wh_assemblyInbounds',
-  returnInbounds: 'wh_returnInbounds',
-  salesOutbounds: 'wh_salesOutbounds',
-  internalOutbounds: 'wh_internalOutbounds',
+  ioRecords: 'wh_ioRecords',
+  partsCatalog: 'wh_partsCatalog',
   inventoryLedger: 'wh_inventoryLedger',
   monthlyChecks: 'wh_monthlyChecks',
   toolAssets: 'wh_toolAssets',
@@ -48,12 +45,17 @@ export function getData(key) {
     materials: defaultMaterials,
     supplyArchives: defaultSupplyArchives,
     purchaseOrders: [],
-    purchaseInbounds: [],
     batchCosts: [],
-    assemblyInbounds: [],
-    returnInbounds: [],
-    salesOutbounds: [],
-    internalOutbounds: [],
+    ioRecords: [
+      { id: 'IO001', dateTime: '2026/01/01 10:21', department: '硬件部', partCategory: '配件', partName: '摄像头', manufacturer: '海康威视', model: '海康02', version: '', quantity: 1, direction: '出库', status: '申请出库', handler: '杨杰峰', warehouseManager: '', remark: '' },
+      { id: 'IO002', dateTime: '2026/01/01 10:21', department: '硬件部', partCategory: '配件', partName: '天线', manufacturer: '金华天线厂', model: '2米', version: '', quantity: 5, direction: '入库', status: '待复核', handler: '钟玲', warehouseManager: '钟玲', remark: '' },
+      { id: 'IO003', dateTime: '2026/01/02 10:21', department: '采购部', partCategory: '配件', partName: '摄像头', manufacturer: '海康威视', model: '海康02', version: '', quantity: 10, direction: '入库', status: '已入库', handler: '钟玲', warehouseManager: '钟玲', remark: '' },
+    ],
+    partsCatalog: [
+      { id: 'P001', partName: '摄像头', category: '配件', manufacturer: '海康威视', model: '海康02', applicableProduct: ['通用'] },
+      { id: 'P002', partName: '电缆', category: '耗材品', manufacturer: '', model: '', applicableProduct: ['通用'] },
+      { id: 'P003', partName: '流量计', category: '配件', manufacturer: '', model: '', applicableProduct: ['油耗监控'] },
+    ],
     inventoryLedger: [],
     monthlyChecks: [],
     toolAssets: [],
@@ -82,16 +84,3 @@ export function getSupplierName(id) {
   const s = getData('suppliers').find(x => x.id === id);
   return s ? s.name : id;
 }
-// 本地存储工具函数
-const STORAGE_KEYS = {
-  categories: 'wh_categories',
-  products: 'wh_products',
-  suppliers: 'wh_suppliers',
-  purchaseOrders: 'wh_purchaseOrders',
-  purchaseInbounds: 'wh_purchaseInbounds',
-  partsOutbounds: 'wh_partsOutbounds',
-  assemblyInbounds: 'wh_assemblyInbounds',
-  salesOutbounds: 'wh_salesOutbounds',
-};
-
-// 初始化默认数据
