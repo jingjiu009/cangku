@@ -17,6 +17,7 @@ import Reports from './pages/Reports';
 import MaterialCategory from './pages/MaterialCategory';
 import MaterialInfo from './pages/MaterialInfo';
 import Warehouse from './pages/Warehouse';
+import ProductBom from './pages/ProductBom';
 
 function App() {
   return (
@@ -40,6 +41,7 @@ function App() {
             <Route path="material-category" element={<MaterialCategory />} />
             <Route path="material-info" element={<MaterialInfo />} />
             <Route path="warehouse" element={<Warehouse />} />
+            <Route path="product-bom" element={<ProductBom />} />
           </Route>
         </Routes>
       </BrowserRouter>

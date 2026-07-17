@@ -4,6 +4,7 @@ import {
   FileTextOutlined, ImportOutlined, BarcodeOutlined,
   UnorderedListOutlined, CalendarOutlined, SafetyCertificateOutlined,
   SearchOutlined, BarChartOutlined, AppstoreOutlined, HomeOutlined,
+  PartitionOutlined,
 } from '@ant-design/icons';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 
@@ -15,6 +16,7 @@ const menuItems = [
     children: [
       { key: '/material-category', icon: <AppstoreOutlined />, label: '物料分类' },
       { key: '/material-info', icon: <DatabaseOutlined />, label: '物料信息' },
+      { key: '/product-bom', icon: <PartitionOutlined />, label: '产品BOM' },
     ],
   },
   {

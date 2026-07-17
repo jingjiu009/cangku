@@ -15,6 +15,7 @@ const KEYS = {
   warehouses: 'wh_warehouses',
   warehouseAreas: 'wh_warehouseAreas',
   warehouseShelves: 'wh_warehouseShelves',
+  bomProducts: 'wh_bomProducts',
 };
 
 // 默认供应商数据
@@ -90,6 +91,24 @@ export function getData(key) {
       { id: 'SH001', areaId: 'AR001', name: '零件货架', code: 'A01-01-01', status: '启用', manager: '', createTime: '2022-12-04', updateTime: '2022-12-04' },
       { id: 'SH002', areaId: 'AR001', name: '线束货架', code: 'A01-01-02', status: '启用', manager: '', createTime: '2023-11-04', updateTime: '2023-11-04' },
       { id: 'SH003', areaId: 'AR001', name: '电源货架', code: 'A01-01-03', status: '启用', manager: '', createTime: '2023-11-18', updateTime: '2023-11-18' },
+    ],
+    bomProducts: [
+      {
+        id: 'BOM001', name: '货舱主控箱', category: '成品', code: '0001', attribute: '成品', status: '启用',
+        updater: '卫晓彤', updateTime: '2025-06-06 12:12:12',
+        bomItems: [
+          { id: 'BI001', category: '硬盘', name: '2T存储卡', manufacturer: '海康威视', version: 'HAI2026', code: '2566', model: '2T' },
+          { id: 'BI002', category: '交互机', name: '防爆摄像头', manufacturer: '海康威视', version: 'HAI2026', code: '2567', model: 'USR-S1210P' },
+          { id: 'BI003', category: '电源', name: '12V电源', manufacturer: '海康威视', version: 'HAI2026', code: '2569', model: '12v' },
+        ],
+      },
+      {
+        id: 'BOM002', name: '综合AI主控箱', category: '成品', code: '0002', attribute: '成品', status: '停用',
+        updater: '卫晓彤', updateTime: '2025-06-06 12:12:12',
+        bomItems: [
+          { id: 'BI004', category: '硬盘', name: '4T存储卡', manufacturer: '海康威视', version: 'HAI2026', code: '2570', model: '4T' },
+        ],
+      },
     ],
   };
   const val = defaults[key] || [];
