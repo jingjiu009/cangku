@@ -14,6 +14,9 @@ import MonthlyCheck from './pages/MonthlyCheck';
 import ToolAsset from './pages/ToolAsset';
 import Traceability from './pages/Traceability';
 import Reports from './pages/Reports';
+import MaterialCategory from './pages/MaterialCategory';
+import MaterialInfo from './pages/MaterialInfo';
+import Warehouse from './pages/Warehouse';
 
 function App() {
   return (
@@ -34,6 +37,9 @@ function App() {
             <Route path="tool-asset" element={<ToolAsset />} />
             <Route path="traceability" element={<Traceability />} />
             <Route path="reports" element={<Reports />} />
+            <Route path="material-category" element={<MaterialCategory />} />
+            <Route path="material-info" element={<MaterialInfo />} />
+            <Route path="warehouse" element={<Warehouse />} />
           </Route>
         </Routes>
       </BrowserRouter>

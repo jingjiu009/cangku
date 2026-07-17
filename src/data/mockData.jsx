@@ -10,6 +10,11 @@ const KEYS = {
   inventoryLedger: 'wh_inventoryLedger',
   monthlyChecks: 'wh_monthlyChecks',
   toolAssets: 'wh_toolAssets',
+  materialCategories: 'wh_materialCategories',
+  materialInfos: 'wh_materialInfos',
+  warehouses: 'wh_warehouses',
+  warehouseAreas: 'wh_warehouseAreas',
+  warehouseShelves: 'wh_warehouseShelves',
 };
 
 // 默认供应商数据
@@ -59,6 +64,33 @@ export function getData(key) {
     inventoryLedger: [],
     monthlyChecks: [],
     toolAssets: [],
+    materialCategories: [
+      { id: 'CAT001', name: '成品', parentId: null, updater: '罗永福', updateTime: '2025-09-01 12:12:51' },
+      { id: 'CAT002', name: '摄像头', parentId: 'CAT001', updater: '罗永福', updateTime: '2025-09-01 12:12:51' },
+      { id: 'CAT003', name: '流量计', parentId: 'CAT001', updater: '罗永福', updateTime: '2025-09-01 12:12:51' },
+      { id: 'CAT004', name: '主控箱', parentId: 'CAT001', updater: '罗永福', updateTime: '2025-09-01 12:12:51' },
+      { id: 'CAT005', name: '半成品', parentId: null, updater: '罗永福', updateTime: '2025-09-01 12:12:51' },
+      { id: 'CAT006', name: '交换机', parentId: 'CAT005', updater: '罗永福', updateTime: '2025-09-01 12:12:51' },
+    ],
+    materialInfos: [
+      { id: 'MI001', categoryName: '摄像头', name: '网络摄像头', code: '0001', attribute: '成品', unit: '台', manufacturer: '海康威视', manufacturerShort: '海康', model: 'DS-2CD2T26FWDA3-IS', version: 'V1.0', status: '启用', costPrice: 350, updater: '卫晓彤', updateTime: '2025-06-06 12:12:12', suppliers: [] },
+      { id: 'MI002', categoryName: '摄像头', name: '网络摄像头', code: '0002', attribute: '半成品', unit: '套', manufacturer: '海康威视', manufacturerShort: '海康', model: 'DS-2CD2T46FWDA3-IS', version: 'V2.0', status: '停用', costPrice: 520, updater: '卫晓彤', updateTime: '2025-06-06 12:12:12', suppliers: [] },
+    ],
+    warehouses: [
+      { id: 'WH001', name: '黄埔大道仓库', code: 'A01', status: '启用', type: '成品仓', manager: '钟玲', createTime: '2022-01-07', updateTime: '2022-01-07' },
+      { id: 'WH002', name: '天河仓', code: 'B02', status: '启用', type: '半成品仓', manager: '冯工', createTime: '2022-01-07', updateTime: '2022-01-07' },
+      { id: 'WH003', name: '新造仓', code: 'B03', status: '停用', type: '零配件仓', manager: '冯工', createTime: '2022-01-07', updateTime: '2022-01-07' },
+    ],
+    warehouseAreas: [
+      { id: 'AR001', warehouseId: 'WH001', name: '待入库区', code: 'A01-01', status: '启用', manager: '', createTime: '2023-12-23', updateTime: '2023-12-23' },
+      { id: 'AR002', warehouseId: 'WH001', name: '良品区', code: 'A01-02', status: '启用', manager: '', createTime: '2023-03-14', updateTime: '2023-03-14' },
+      { id: 'AR003', warehouseId: 'WH001', name: '报废区', code: 'A01-03', status: '启用', manager: '', createTime: '2023-03-14', updateTime: '2023-03-14' },
+    ],
+    warehouseShelves: [
+      { id: 'SH001', areaId: 'AR001', name: '零件货架', code: 'A01-01-01', status: '启用', manager: '', createTime: '2022-12-04', updateTime: '2022-12-04' },
+      { id: 'SH002', areaId: 'AR001', name: '线束货架', code: 'A01-01-02', status: '启用', manager: '', createTime: '2023-11-04', updateTime: '2023-11-04' },
+      { id: 'SH003', areaId: 'AR001', name: '电源货架', code: 'A01-01-03', status: '启用', manager: '', createTime: '2023-11-18', updateTime: '2023-11-18' },
+    ],
   };
   const val = defaults[key] || [];
   localStorage.setItem(KEYS[key], JSON.stringify(val));

@@ -3,13 +3,26 @@ import {
   TeamOutlined, DatabaseOutlined, FileSearchOutlined,
   FileTextOutlined, ImportOutlined, BarcodeOutlined,
   UnorderedListOutlined, CalendarOutlined, SafetyCertificateOutlined,
-  SearchOutlined, BarChartOutlined,
+  SearchOutlined, BarChartOutlined, AppstoreOutlined, HomeOutlined,
 } from '@ant-design/icons';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 
 const { Sider, Content, Header } = Layout;
 
 const menuItems = [
+  {
+    key: 'material-mgmt', label: '物料管理', type: 'group',
+    children: [
+      { key: '/material-category', icon: <AppstoreOutlined />, label: '物料分类' },
+      { key: '/material-info', icon: <DatabaseOutlined />, label: '物料信息' },
+    ],
+  },
+  {
+    key: 'warehouse-mgmt', label: '仓库管理', type: 'group',
+    children: [
+      { key: '/warehouse', icon: <HomeOutlined />, label: '仓库管理' },
+    ],
+  },
   {
     key: 'basic', label: '基础数据', type: 'group',
     children: [
@@ -63,7 +76,7 @@ export default function AppLayout() {
           theme="dark"
           mode="inline"
           selectedKeys={[location.pathname]}
-          defaultOpenKeys={['basic', 'purchase', 'outbound', 'inventory', 'query']}
+          defaultOpenKeys={['material-mgmt', 'warehouse-mgmt', 'basic', 'purchase', 'outbound', 'inventory', 'query']}
           items={menuItems}
           onClick={({ key }) => navigate(key)}
         />
