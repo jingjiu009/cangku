@@ -61,7 +61,7 @@ export default function ToolAsset() {
   ];
 
   return (
-    <Card title="低值循环工具资产台账">
+    <Card>
       <div style={{ marginBottom: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <Input prefix={<SearchOutlined />} placeholder="搜索工具名称/编号/状态/部门" value={search} onChange={e => setSearch(e.target.value)} style={{ width: 350 }} allowClear />
         <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>登记工具</Button>

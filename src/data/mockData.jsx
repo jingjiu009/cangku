@@ -4,6 +4,8 @@ const KEYS = {
   materials: 'wh_materials',
   supplyArchives: 'wh_supplyArchives',
   purchaseOrders: 'wh_purchaseOrders',
+  purchaseInbounds: 'wh_purchaseInbounds',
+  assemblyOutbounds: 'wh_assemblyOutbounds',
   batchCosts: 'wh_batchCosts',
   ioRecords: 'wh_ioRecords',
   partsCatalog: 'wh_partsCatalog',
@@ -27,12 +29,12 @@ const defaultSuppliers = [
 
 // 默认物料数据
 const defaultMaterials = [
-  { id: 'MAT001', name: '主控电路板V2', category: '配件', brand: '华为', manufacturer: '华为技术', model: 'PCB-M3', version: 'V2.0', spec: '100x80mm', unit: '件', safetyStock: 100, ageWarnDays: 90, defaultArea: '良品区', barcode: true, bomId: 'BOM-FP001', status: '正常', remark: '' },
-  { id: 'MAT002', name: 'M3螺丝', category: '配件', brand: '国标', manufacturer: '标准件厂', model: 'M3x8', version: 'V1.0', spec: 'M3x8mm', unit: '个', safetyStock: 5000, ageWarnDays: 365, defaultArea: '良品区', barcode: true, bomId: 'BOM-FP001', status: '正常', remark: '' },
+  { id: 'MAT001', name: '主控电路板V2', category: '物料', brand: '华为', manufacturer: '华为技术', model: 'PCB-M3', version: 'V2.0', spec: '100x80mm', unit: '件', safetyStock: 100, ageWarnDays: 90, defaultArea: '良品区', barcode: true, bomId: 'BOM-FP001', status: '正常', remark: '' },
+  { id: 'MAT002', name: 'M3螺丝', category: '物料', brand: '国标', manufacturer: '标准件厂', model: 'M3x8', version: 'V1.0', spec: 'M3x8mm', unit: '个', safetyStock: 5000, ageWarnDays: 365, defaultArea: '良品区', barcode: true, bomId: 'BOM-FP001', status: '正常', remark: '' },
   { id: 'MAT003', name: '智能终端S1', category: '成品', brand: '自研', manufacturer: '本公司', model: 'ST-S1', version: 'V1.0', spec: '标准型', unit: '套', safetyStock: 20, ageWarnDays: 180, defaultArea: '良品区', barcode: true, bomId: '', status: '正常', remark: '主力产品' },
   { id: 'MAT004', name: '电烙铁', category: '循环工具', brand: '白光', manufacturer: 'HAKKO', model: 'FX-880D', version: '', spec: '恒温', unit: '套', safetyStock: 5, ageWarnDays: 0, defaultArea: '良品区', barcode: false, bomId: '', status: '正常', remark: '' },
   { id: 'MAT005', name: '锡丝', category: '一次性低值耗材', brand: '安泰信', manufacturer: '安泰信', model: 'Sn63Pb37', version: '', spec: '0.8mm', unit: '米', safetyStock: 200, ageWarnDays: 0, defaultArea: '低值易耗品库', barcode: false, bomId: '', status: '正常', remark: '' },
-  { id: 'MAT006', name: '旧型号传感器', category: '配件', brand: '欧姆龙', manufacturer: 'OMRON', model: 'E3Z-T11', version: 'V1.0', spec: 'NPN', unit: '个', safetyStock: 50, ageWarnDays: 60, defaultArea: '良品区', barcode: true, bomId: '', status: '停产淘汰', remark: '已淘汰' },
+  { id: 'MAT006', name: '旧型号传感器', category: '物料', brand: '欧姆龙', manufacturer: 'OMRON', model: 'E3Z-T11', version: 'V1.0', spec: 'NPN', unit: '个', safetyStock: 50, ageWarnDays: 60, defaultArea: '良品区', barcode: true, bomId: '', status: '停产淘汰', remark: '已淘汰' },
 ];
 
 // 默认供货档案
@@ -53,14 +55,14 @@ export function getData(key) {
     purchaseOrders: [],
     batchCosts: [],
     ioRecords: [
-      { id: 'IO001', dateTime: '2026/01/01 10:21', department: '硬件部', partCategory: '配件', partName: '摄像头', manufacturer: '海康威视', model: '海康02', version: '', quantity: 1, direction: '出库', status: '申请出库', handler: '杨杰峰', warehouseManager: '', remark: '' },
-      { id: 'IO002', dateTime: '2026/01/01 10:21', department: '硬件部', partCategory: '配件', partName: '天线', manufacturer: '金华天线厂', model: '2米', version: '', quantity: 5, direction: '入库', status: '待复核', handler: '钟玲', warehouseManager: '钟玲', remark: '' },
-      { id: 'IO003', dateTime: '2026/01/02 10:21', department: '采购部', partCategory: '配件', partName: '摄像头', manufacturer: '海康威视', model: '海康02', version: '', quantity: 10, direction: '入库', status: '已入库', handler: '钟玲', warehouseManager: '钟玲', remark: '' },
+      { id: 'IO001', dateTime: '2026/01/01 10:21', department: '硬件部', partCategory: '物料', partName: '摄像头', manufacturer: '海康威视', model: '海康02', version: '', quantity: 1, direction: '出库', status: '申请出库', handler: '杨杰峰', warehouseManager: '', remark: '' },
+      { id: 'IO002', dateTime: '2026/01/01 10:21', department: '硬件部', partCategory: '物料', partName: '天线', manufacturer: '金华天线厂', model: '2米', version: '', quantity: 5, direction: '入库', status: '待复核', handler: '钟玲', warehouseManager: '钟玲', remark: '' },
+      { id: 'IO003', dateTime: '2026/01/02 10:21', department: '采购部', partCategory: '物料', partName: '摄像头', manufacturer: '海康威视', model: '海康02', version: '', quantity: 10, direction: '入库', status: '已入库', handler: '钟玲', warehouseManager: '钟玲', remark: '' },
     ],
     partsCatalog: [
-      { id: 'P001', partName: '摄像头', category: '配件', manufacturer: '海康威视', model: '海康02', applicableProduct: ['通用'] },
+      { id: 'P001', partName: '摄像头', category: '物料', manufacturer: '海康威视', model: '海康02', applicableProduct: ['通用'] },
       { id: 'P002', partName: '电缆', category: '耗材品', manufacturer: '', model: '', applicableProduct: ['通用'] },
-      { id: 'P003', partName: '流量计', category: '配件', manufacturer: '', model: '', applicableProduct: ['油耗监控'] },
+      { id: 'P003', partName: '流量计', category: '物料', manufacturer: '', model: '', applicableProduct: ['油耗监控'] },
     ],
     inventoryLedger: [],
     monthlyChecks: [],
@@ -80,7 +82,7 @@ export function getData(key) {
     warehouses: [
       { id: 'WH001', name: '黄埔大道仓库', code: 'A01', status: '启用', type: '成品仓', manager: '钟玲', createTime: '2022-01-07', updateTime: '2022-01-07' },
       { id: 'WH002', name: '天河仓', code: 'B02', status: '启用', type: '半成品仓', manager: '冯工', createTime: '2022-01-07', updateTime: '2022-01-07' },
-      { id: 'WH003', name: '新造仓', code: 'B03', status: '停用', type: '零配件仓', manager: '冯工', createTime: '2022-01-07', updateTime: '2022-01-07' },
+      { id: 'WH003', name: '新造仓', code: 'B03', status: '停用', type: '物料仓', manager: '冯工', createTime: '2022-01-07', updateTime: '2022-01-07' },
     ],
     warehouseAreas: [
       { id: 'AR001', warehouseId: 'WH001', name: '待入库区', code: 'A01-01', status: '启用', manager: '', createTime: '2023-12-23', updateTime: '2023-12-23' },
@@ -107,6 +109,24 @@ export function getData(key) {
         updater: '卫晓彤', updateTime: '2025-06-06 12:12:12',
         bomItems: [
           { id: 'BI004', category: '硬盘', name: '4T存储卡', manufacturer: '海康威视', version: 'HAI2026', code: '2570', model: '4T' },
+        ],
+      },
+      {
+        id: 'BOM003', name: '货舱监控-珠电版', category: '货舱监控', code: '0003', attribute: '2025', status: '启用',
+        updater: '卫晓彤', updateTime: '2025-06-06 12:12:12',
+        bomItems: [
+          { id: 'BI005', category: '摄像头', name: '海螺摄像头', manufacturer: '海康威视', version: 'V1.0', code: '2566', model: '1080p、高清摄像头' },
+          { id: 'BI006', category: '摄像头', name: '算法摄像头', manufacturer: '海康威视', version: 'V1.0', code: '2588', model: '150度、夜视、红外' },
+          { id: 'BI007', category: '存储', name: '存储', manufacturer: '闪迪', version: 'V1.0', code: '2599', model: '2T' },
+          { id: 'BI008', category: '主控箱', name: '货舱监控主控箱', manufacturer: '航易科技', version: 'V1.0', code: '009', model: '2T' },
+        ],
+      },
+      {
+        id: 'BOM004', name: '货舱监控-一体机版', category: '货舱监控', code: '0004', attribute: '成品', status: '启用',
+        updater: '卫晓彤', updateTime: '2025-06-06 12:12:12',
+        bomItems: [
+          { id: 'BI009', category: '摄像头', name: '海螺摄像头', manufacturer: '海康威视', version: 'V1.0', code: '2566', model: '1080p、高清摄像头' },
+          { id: 'BI010', category: '存储', name: '存储', manufacturer: '闪迪', version: 'V1.0', code: '2599', model: '2T' },
         ],
       },
     ],

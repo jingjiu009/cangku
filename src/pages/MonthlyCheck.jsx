@@ -56,7 +56,7 @@ export default function MonthlyCheck() {
   ];
 
   return (
-    <Card title="低值易耗品月度盘点">
+    <Card>
       <div style={{ marginBottom: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <Input prefix={<SearchOutlined />} placeholder="搜索盘点单号/月份/盘点人" value={search} onChange={e => setSearch(e.target.value)} style={{ width: 300 }} allowClear />
         <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>新增盘点单</Button>

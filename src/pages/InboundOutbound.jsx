@@ -4,7 +4,7 @@ import { PlusOutlined, SearchOutlined, UploadOutlined } from '@ant-design/icons'
 import { getData, setData, genId } from '../data/mockData';
 import dayjs from 'dayjs';
 
-const PART_CATEGORIES = ['配件', '成品', '循环工具', '一次性低值耗材'];
+const PART_CATEGORIES = ['物料', '成品', '循环工具', '一次性低值耗材'];
 const INBOUND_TYPES = ['采购入库', '装配入库', '退货入库'];
 const OUTBOUND_TYPES = ['销售出库', '内部领用', '工具领用'];
 const RETURN_REASONS = ['质量问题', '错发', '恶意损坏', '其他'];
@@ -37,7 +37,7 @@ export default function InboundOutbound() {
   const [outboundItems, setOutboundItems] = useState([]);
   const [outboundType, setOutboundType] = useState('销售出库');
 
-  // 配件编辑弹窗
+  // 物料编辑弹窗
   const [partEditOpen, setPartEditOpen] = useState(false);
   const [partEditForm] = Form.useForm();
 
@@ -67,14 +67,14 @@ export default function InboundOutbound() {
   };
 
   const addInboundItem = () => {
-    const name = prompt('请输入配件名称:');
+    const name = prompt('请输入物料名称:');
     if (!name) return;
     const existing = inboundItems.find(i => i.partName === name);
-    if (existing) { message.error('该配件已添加'); return; }
+    if (existing) { message.error('该物料已添加'); return; }
     const mat = materials.find(m => m.name === name);
     setInboundItems([...inboundItems, {
       partName: name,
-      category: mat?.category || '配件',
+      category: mat?.category || '物料',
       manufacturer: mat?.manufacturer || '',
       model: mat?.model || '',
       version: mat?.version || '',
@@ -158,14 +158,14 @@ export default function InboundOutbound() {
     if (batch.remainQty <= 0) { message.error('该批次库存不足'); return; }
     if (outboundItems.find(i => i.barcode === bc)) { message.error('该条码已添加'); return; }
     setOutboundItems([...outboundItems, {
-      barcode: bc, partName: batch.materialName, category: '配件',
+      barcode: bc, partName: batch.materialName, category: '物料',
       manufacturer: '', model: '', version: '',
       cost: batch.price, quantity: 1, sellPrice: 0,
     }]);
   };
 
   const addOutboundItemManual = () => {
-    const name = prompt('请输入配件/成品名称:');
+    const name = prompt('请输入物料/成品名称:');
     if (!name) return;
     const mat = materials.find(m => m.name === name);
     if (!mat) { message.error('物料不存在'); return; }
@@ -229,8 +229,8 @@ export default function InboundOutbound() {
     });
   };
 
-  // ========== 配件管理 ==========
-  // 配件管理弹窗
+  // ========== 物料管理 ==========
+  // 物料管理弹窗
   const [partsModalOpen, setPartsModalOpen] = useState(false);
   const [editingPart, setEditingPart] = useState(null);
   const [partsSearch, setPartsSearch] = useState('');
@@ -250,17 +250,17 @@ export default function InboundOutbound() {
     partEditForm.validateFields().then(v => {
       if (editingPart) {
         saveParts(partsCatalog.map(p => p.id === editingPart.id ? { ...p, ...v } : p));
-        message.success('配件修改成功');
+        message.success('物料修改成功');
       } else {
         saveParts([...partsCatalog, { ...v, id: genId('P') }]);
-        message.success('配件添加成功');
+        message.success('物料添加成功');
       }
       setPartEditOpen(false);
     });
   };
   const deletePart = (id) => {
     saveParts(partsCatalog.filter(p => p.id !== id));
-    message.success('配件已删除');
+    message.success('物料已删除');
   };
 
   const filteredParts = partsCatalog.filter(p => {
@@ -279,8 +279,8 @@ export default function InboundOutbound() {
   const mainColumns = [
     { title: '时间', dataIndex: 'dateTime', width: 160 },
     { title: '部门', dataIndex: 'department', width: 100 },
-    { title: '配件类别', dataIndex: 'partCategory', width: 100, render: v => <Tag>{v}</Tag> },
-    { title: '配件名称', dataIndex: 'partName', width: 130 },
+    { title: '物料类别', dataIndex: 'partCategory', width: 100, render: v => <Tag>{v}</Tag> },
+    { title: '物料名称', dataIndex: 'partName', width: 130 },
     { title: '厂家', dataIndex: 'manufacturer', width: 120 },
     { title: '型号', dataIndex: 'model', width: 100 },
     { title: '版本规格', dataIndex: 'version', width: 90 },
@@ -324,7 +324,7 @@ export default function InboundOutbound() {
                 {t}
               </Button>
             ))}
-            <Button onClick={() => setPartsModalOpen(true)}>增加配件</Button>
+            <Button onClick={() => setPartsModalOpen(true)}>增加物料</Button>
           </div>
           <Table columns={mainColumns.filter(c => c.dataIndex !== 'direction' || true)}
             dataSource={filteredRecords.filter(r => r.direction === '入库')}
@@ -361,12 +361,12 @@ export default function InboundOutbound() {
   ];
 
   return (
-    <Card title="进出库明细">
+    <Card>
       {/* 搜索区域 */}
       <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <Space>
           <DatePicker.RangePicker onChange={(dates) => setDateRange(dates)} placeholder={['开始时间', '结束时间']} />
-          <Input prefix={<SearchOutlined />} placeholder="搜索单号/部门/配件名称/厂家/型号/经办人"
+          <Input prefix={<SearchOutlined />} placeholder="搜索单号/部门/物料名称/厂家/型号/经办人"
             value={search} onChange={e => setSearch(e.target.value)} style={{ width: 350 }} allowClear />
         </Space>
       </div>
@@ -383,13 +383,13 @@ export default function InboundOutbound() {
             <Form.Item name="handler" label="经办人"><Input style={{ width: 120 }} /></Form.Item>
             <Form.Item name="warehouseManager" label="仓管"><Input style={{ width: 120 }} /></Form.Item>
           </Space>
-          <Form.Item label="配件明细">
-            <Button type="dashed" onClick={addInboundItem} block>+ 添加配件</Button>
+          <Form.Item label="物料明细">
+            <Button type="dashed" onClick={addInboundItem} block>+ 添加物料</Button>
             {inboundItems.length > 0 && (
               <Table size="small" dataSource={inboundItems} pagination={false} style={{ marginTop: 8 }}
                 columns={[
                   { title: '类别', dataIndex: 'category', width: 90 },
-                  { title: '配件名称', dataIndex: 'partName', width: 120 },
+                  { title: '物料名称', dataIndex: 'partName', width: 120 },
                   { title: '厂家', dataIndex: 'manufacturer', width: 100 },
                   { title: '型号', dataIndex: 'model', width: 90 },
                   { title: '版本规格', dataIndex: 'version', width: 90 },
@@ -424,7 +424,7 @@ export default function InboundOutbound() {
               <Table size="small" dataSource={outboundItems} pagination={false} style={{ marginTop: 8 }}
                 columns={[
                   { title: '序号', width: 60, render: (_, __, i) => i + 1 },
-                  { title: '配件名称', dataIndex: 'partName', width: 120 },
+                  { title: '物料名称', dataIndex: 'partName', width: 120 },
                   { title: '类别', dataIndex: 'category', width: 80 },
                   { title: '厂家', dataIndex: 'manufacturer', width: 100 },
                   { title: '型号', dataIndex: 'model', width: 90 },
@@ -439,21 +439,21 @@ export default function InboundOutbound() {
         </Form>
       </Modal>
 
-      {/* 配件管理弹窗 */}
-      <Modal title="配件管理" open={partsModalOpen} onOk={() => setPartsModalOpen(false)}
+      {/* 物料管理弹窗 */}
+      <Modal title="物料管理" open={partsModalOpen} onOk={() => setPartsModalOpen(false)}
         onCancel={() => setPartsModalOpen(false)} width={800} footer={null}>
         <div style={{ marginBottom: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <Space>
             <Select value={partsCatFilter} onChange={setPartsCatFilter} style={{ width: 120 }}
               options={[{ value: 'all', label: '全部类别' }, ...PART_CATEGORIES.map(c => ({ value: c, label: c }))]} />
-            <Input prefix={<SearchOutlined />} placeholder="搜索配件名称/厂家" value={partsSearch}
+            <Input prefix={<SearchOutlined />} placeholder="搜索物料名称/厂家" value={partsSearch}
               onChange={e => setPartsSearch(e.target.value)} style={{ width: 200 }} allowClear />
           </Space>
-          <Button type="primary" icon={<PlusOutlined />} onClick={() => openPartsModal()}>新增配件</Button>
+          <Button type="primary" icon={<PlusOutlined />} onClick={() => openPartsModal()}>新增物料</Button>
         </div>
         <Table size="small" dataSource={filteredParts} rowKey="id" pagination={{ pageSize: 8 }}
           columns={[
-            { title: '配件名称', dataIndex: 'partName', width: 120 },
+            { title: '物料名称', dataIndex: 'partName', width: 120 },
             { title: '类别', dataIndex: 'category', width: 90, render: v => <Tag>{v}</Tag> },
             { title: '厂家', dataIndex: 'manufacturer', width: 120 },
             { title: '型号', dataIndex: 'model', width: 100 },
@@ -470,12 +470,12 @@ export default function InboundOutbound() {
         />
       </Modal>
 
-      {/* 配件编辑弹窗 */}
-      <Modal title={editingPart ? '编辑配件' : '新增配件'} open={partEditOpen} onOk={handlePartsEditOk}
+      {/* 物料编辑弹窗 */}
+      <Modal title={editingPart ? '编辑物料' : '新增物料'} open={partEditOpen} onOk={handlePartsEditOk}
         onCancel={() => setPartEditOpen(false)} width={600}>
         <Form form={partEditForm} layout="vertical">
           <Space size="large">
-            <Form.Item name="partName" label="配件名称" rules={[{ required: true }]}><Input style={{ width: 150 }} /></Form.Item>
+            <Form.Item name="partName" label="物料名称" rules={[{ required: true }]}><Input style={{ width: 150 }} /></Form.Item>
             <Form.Item name="category" label="类别" rules={[{ required: true }]}>
               <Select style={{ width: 130 }} options={PART_CATEGORIES.map(c => ({ value: c, label: c }))} />
             </Form.Item>

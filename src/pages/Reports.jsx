@@ -80,13 +80,13 @@ export default function Reports() {
   const categoryData = Object.entries(stats.categoryStats).map(([category, data]) => ({ category, ...data }));
 
   return (
-    <Card title="统计报表">
+    <Card>
       <Space style={{ marginBottom: 24 }}>
         <RangePicker onChange={(dates) => setDateRange(dates)} placeholder={['开始日期', '结束日期']} />
         <Select value={category} onChange={setCategory} style={{ width: 150 }}
           options={[
             { value: 'all', label: '全部分类' },
-            { value: '配件', label: '配件' },
+            { value: '物料', label: '物料' },
             { value: '成品', label: '成品' },
             { value: '循环工具', label: '循环工具' },
             { value: '一次性低值耗材', label: '低值耗材' },

@@ -33,7 +33,7 @@ export default function BatchCost() {
   ];
 
   return (
-    <Card title="采购批次入库成本档案">
+    <Card>
       <div style={{ marginBottom: 12 }}><Input prefix={<SearchOutlined />} placeholder="搜索批次条码/物料编码/名称/供应商/采购单号" value={search} onChange={e => setSearch(e.target.value)} style={{ width: 400 }} allowClear /></div>
       <Table columns={columns} dataSource={filteredList} rowKey="id" pagination={{ pageSize: 10 }} scroll={{ x: 1600 }} />
     </Card>

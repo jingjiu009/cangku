@@ -79,7 +79,7 @@ export default function SupplyArchive() {
   const normalSuppliers = suppliers.filter(s => s.status === '正常');
 
   return (
-    <Card title="物料-供应商供货档案">
+    <Card>
       <div style={{ marginBottom: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <Input prefix={<SearchOutlined />} placeholder="搜索物料编码/名称/供应商" value={search} onChange={e => setSearch(e.target.value)} style={{ width: 350 }} allowClear />
         <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>新增供货档案</Button>

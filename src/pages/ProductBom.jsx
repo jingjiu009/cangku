@@ -5,7 +5,7 @@ import { getData, setData, genId } from '../data/mockData';
 import dayjs from 'dayjs';
 
 const STATUSES = ['启用', '停用'];
-const MATERIAL_ATTRIBUTES = ['成品', '半成品', '配件', '耗材'];
+const MATERIAL_ATTRIBUTES = ['成品', '半成品', '物料', '耗材'];
 
 export default function ProductBom() {
   const [bomProducts, setBomProducts] = useState(getData('bomProducts') || []);
@@ -187,10 +187,10 @@ export default function ProductBom() {
 
   const bomItemColumns = [
     { title: '物料分类', dataIndex: 'category', width: 100 },
-    { title: '配件名称', dataIndex: 'name', width: 130 },
+    { title: '物料名称', dataIndex: 'name', width: 130 },
     { title: '生产厂家', dataIndex: 'manufacturer', width: 120 },
-    { title: '配件版本', dataIndex: 'version', width: 100 },
-    { title: '配件编码', dataIndex: 'code', width: 100 },
+    { title: '物料版本', dataIndex: 'version', width: 100 },
+    { title: '物料编码', dataIndex: 'code', width: 100 },
     { title: '规格型号', dataIndex: 'model', width: 120 },
     {
       title: '操作', width: 80,
@@ -230,7 +230,7 @@ export default function ProductBom() {
   ];
 
   return (
-    <Card title="产品BOM管理">
+    <Card>
       {/* 搜索区域 */}
       <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <Space>

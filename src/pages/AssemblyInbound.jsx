@@ -21,7 +21,7 @@ export default function AssemblyInbound() {
   const handleAdd = () => { form.resetFields(); setParts([]); setModalOpen(true); };
 
   const addPart = () => {
-    const barcode = prompt('请输入配件批次条码（模拟扫码）:');
+    const barcode = prompt('请输入物料批次条码（模拟扫码）:');
     if (!barcode) return;
     const batch = batchCosts.find(b => b.barcode === barcode);
     if (!batch) { message.error('条码不存在'); return; }
@@ -45,7 +45,7 @@ export default function AssemblyInbound() {
         date: new Date().toLocaleString(), parts: [...parts],
       };
       save([...list, record]);
-      // 扣减配件批次库存
+      // 扣减物料批次库存
       const bcs = getData('batchCosts');
       parts.forEach(p => {
         const b = bcs.find(x => x.barcode === p.barcode);
@@ -70,7 +70,7 @@ export default function AssemblyInbound() {
   ];
 
   return (
-    <Card title="装配成品入库">
+    <Card>
       <div style={{ marginBottom: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <Input prefix={<SearchOutlined />} placeholder="搜索入库单号/成品名称/成品条码/工单号" value={search} onChange={e => setSearch(e.target.value)} style={{ width: 380 }} allowClear />
         <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>新增装配入库</Button>
@@ -88,13 +88,13 @@ export default function AssemblyInbound() {
             <Form.Item name="team" label="装配班组"><Input style={{ width: 120 }} /></Form.Item>
             <Form.Item name="area" label="目标库区" initialValue="良品区"><Select style={{ width: 120 }} options={['良品区', '待检区'].map(a => ({ value: a, label: a }))} /></Form.Item>
           </Space>
-          <Form.Item label="配件领用明细">
-            <Button type="dashed" onClick={addPart} block>+ 扫码录入配件批次</Button>
+          <Form.Item label="物料领用明细">
+            <Button type="dashed" onClick={addPart} block>+ 扫码录入物料批次</Button>
             {parts.length > 0 && (
               <Table size="small" dataSource={parts} pagination={false} style={{ marginTop: 8 }}
                 columns={[
                   { title: '批次条码', dataIndex: 'barcode', width: 140 },
-                  { title: '配件名称', dataIndex: 'materialName', width: 120 },
+                  { title: '物料名称', dataIndex: 'materialName', width: 120 },
                   { title: '单件成本', dataIndex: 'cost', width: 90, render: v => `¥${v}` },
                   { title: '领用数量', width: 100, render: (_, __, i) => <InputNumber min={1} value={parts[i].qty} onChange={v => updatePart(i, 'qty', v)} /> },
                   { title: '成本小计', width: 100, render: (_, r) => `¥${(r.cost * r.qty).toFixed(2)}` },

@@ -3,7 +3,7 @@ import { Table, Button, Modal, Form, Input, InputNumber, Select, Card, message, 
 import { PlusOutlined, EditOutlined, SearchOutlined } from '@ant-design/icons';
 import { getData, setData, genId } from '../data/mockData';
 
-const CATEGORIES = ['配件', '成品', '循环工具', '一次性低值耗材'];
+const CATEGORIES = ['物料', '成品', '循环工具', '一次性低值耗材'];
 const AREAS = ['良品区', '待检区', '不良品区', '退货区', '报废区', '低值易耗品库'];
 const UNITS = ['套', '件', '米', '个'];
 
@@ -50,7 +50,7 @@ export default function Material() {
   const columns = [
     { title: '物料编码', dataIndex: 'id', width: 100 },
     { title: '物料名称', dataIndex: 'name', width: 150 },
-    { title: '分类', dataIndex: 'category', width: 120, render: v => <Tag color={v === '成品' ? 'blue' : v === '配件' ? 'cyan' : v === '循环工具' ? 'orange' : 'default'}>{v}</Tag> },
+    { title: '分类', dataIndex: 'category', width: 120, render: v => <Tag color={v === '成品' ? 'blue' : v === '物料' ? 'cyan' : v === '循环工具' ? 'orange' : 'default'}>{v}</Tag> },
     { title: '原厂品牌', dataIndex: 'brand', width: 100 },
     { title: '型号', dataIndex: 'model', width: 100 },
     { title: '版本', dataIndex: 'version', width: 70 },
@@ -70,7 +70,7 @@ export default function Material() {
   ];
 
   return (
-    <Card title="物料主档案">
+    <Card>
       <div style={{ marginBottom: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <Space>
           <Input prefix={<SearchOutlined />} placeholder="搜索物料名称/编码/型号/品牌" value={search} onChange={e => setSearch(e.target.value)} style={{ width: 300 }} allowClear />

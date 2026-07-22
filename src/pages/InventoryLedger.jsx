@@ -42,7 +42,7 @@ export default function InventoryLedger() {
   const stagnantCount = ledgerData.filter(r => r.isStagnant).length;
 
   return (
-    <Card title="库存批次台账" extra={<Space><span style={{ color: '#888' }}>库存总金额: <b style={{ color: '#1890ff' }}>¥{totalValue.toFixed(2)}</b></span><span style={{ color: '#888' }}>呆滞: <b style={{ color: 'red' }}>{stagnantCount}</b> 项</span></Space>}>
+    <Card extra={<Space><span style={{ color: '#888' }}>库存总金额: <b style={{ color: '#1890ff' }}>¥{totalValue.toFixed(2)}</b></span><span style={{ color: '#888' }}>呆滞: <b style={{ color: 'red' }}>{stagnantCount}</b> 项</span></Space>}>
       <div style={{ marginBottom: 12 }}><Input prefix={<SearchOutlined />} placeholder="搜索物料名称/编码/条码" value={search} onChange={e => setSearch(e.target.value)} style={{ width: 300 }} allowClear /></div>
       <Table columns={columns} dataSource={ledgerData} rowKey="id" pagination={{ pageSize: 10 }} scroll={{ x: 1600 }} />
     </Card>

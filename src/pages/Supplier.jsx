@@ -61,7 +61,7 @@ export default function Supplier() {
   ];
 
   return (
-    <Card title="供应商基础档案">
+    <Card>
       <div style={{ marginBottom: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <Input prefix={<SearchOutlined />} placeholder="搜索供应商名称/编码/联系人/电话" value={search} onChange={e => setSearch(e.target.value)} style={{ width: 350 }} allowClear />
         <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>新增供应商</Button>

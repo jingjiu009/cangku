@@ -1,182 +1,435 @@
 import { useState } from 'react';
-import { Table, Button, Modal, Form, Select, InputNumber, DatePicker, Input, Card, message, Space, Tag, Descriptions } from 'antd';
+import { Table, Button, Modal, Form, Select, InputNumber, DatePicker, Input, Card, message, Space, Tag, Divider, Row, Col } from 'antd';
 import { PlusOutlined, SearchOutlined } from '@ant-design/icons';
 import { getData, setData, genId } from '../data/mockData';
 import dayjs from 'dayjs';
 
-const STATUS_FLOW = ['草稿', '待刘总审批', '待杨总审批', '审批通过', '已驳回', '已撤回'];
-const STATUS_COLOR = { '草稿': 'default', '待刘总审批': 'orange', '待杨总审批': 'blue', '审批通过': 'green', '已驳回': 'red', '已撤回': 'default' };
+const APPROVAL_STATUS = ['待提交', '总经理审批', '总经办审批', '审批通过', '不通过'];
+const STATUS_COLOR = { '待提交': 'default', '总经理审批': 'orange', '总经办审批': 'blue', '审批通过': 'green', '不通过': 'red' };
+const DEMAND_SOURCES = ['销售需求', '生产需求', '研发需求', '其他'];
 
 export default function PurchaseOrder() {
-  const [list, setList] = useState(getData('purchaseOrders'));
+  const [list, setList] = useState(getData('purchaseOrders') || []);
   const suppliers = getData('suppliers').filter(s => s.status === '正常');
-  const materials = getData('materials').filter(m => m.status === '正常' && m.category !== '循环工具' && m.category !== '一次性低值耗材');
-  const supplyArchives = getData('supplyArchives');
-  const [modalOpen, setModalOpen] = useState(false);
-  const [detailOpen, setDetailOpen] = useState(false);
-  const [currentOrder, setCurrentOrder] = useState(null);
-  const [rejectOpen, setRejectOpen] = useState(false);
-  const [rejectReason, setRejectReason] = useState('');
-  const [rejectingId, setRejectingId] = useState(null);
-  const [form] = Form.useForm();
-  const [search, setSearch] = useState('');
+  const materialInfos = getData('materialInfos') || [];
+
+  // 搜索
+  const [orderNoFilter, setOrderNoFilter] = useState('');
+  const [orderNameFilter, setOrderNameFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
 
-  const filteredList = list.filter(o => {
-    const matchSearch = !search || o.id.includes(search) || o.supplierName.includes(search) || o.applicant.includes(search);
-    const matchStatus = statusFilter === 'all' || o.status === statusFilter;
-    return matchSearch && matchStatus;
-  });
+  // 弹窗
+  const [modalOpen, setModalOpen] = useState(false);
+  const [viewOpen, setViewOpen] = useState(false);
+  const [form] = Form.useForm();
+  const [editing, setEditing] = useState(null);
+  const [currentOrder, setCurrentOrder] = useState(null);
+  const [materialRows, setMaterialRows] = useState([]);
 
   const save = (d) => { setList(d); setData('purchaseOrders', d); };
 
-  const handleAdd = () => {
+  // 过滤
+  const filteredList = list.filter(o => {
+    const matchNo = !orderNoFilter || o.orderNo.includes(orderNoFilter);
+    const matchName = !orderNameFilter || o.orderName.includes(orderNameFilter);
+    const matchStatus = statusFilter === 'all' || o.approvalStatus === statusFilter;
+    return matchNo && matchName && matchStatus;
+  });
+
+  // 生成采购单号
+  const genOrderNo = () => {
+    const now = dayjs();
+    const dateStr = now.format('YYYYMMDDHHmmss');
+    const random = Math.floor(Math.random() * 10000).toString().padStart(4, '0');
+    return dateStr + random;
+  };
+
+  // 打开新增弹窗
+  const openAddModal = () => {
+    setEditing(null);
+    setMaterialRows([]);
     form.resetFields();
-    form.setFieldsValue({ date: dayjs(), dept: '硬件研发', applicant: '当前用户', items: [{ materialId: undefined, price: 0, quantity: 1, taxRate: 13 }] });
+    form.setFieldsValue({ orderNo: genOrderNo(), demandSource: '销售需求' });
     setModalOpen(true);
   };
 
-  const handleOk = () => {
+  // 打开编辑弹窗
+  const openEditModal = (record) => {
+    setEditing(record);
+    setMaterialRows(record.items || []);
+    form.setFieldsValue({
+      orderNo: record.orderNo,
+      supplierId: record.supplierId,
+      orderName: record.orderName,
+      demandSource: record.demandSource,
+      description: record.description,
+      expectDate: record.expectDate ? dayjs(record.expectDate) : null,
+    });
+    setModalOpen(true);
+  };
+
+  // 打开查看弹窗
+  const openViewModal = (record) => {
+    setCurrentOrder(record);
+    setViewOpen(true);
+  };
+
+  // 添加物料行
+  const addMaterialRow = () => {
+    setMaterialRows([...materialRows, {
+      id: genId('MR'),
+      materialId: '',
+      materialName: '',
+      materialCode: '',
+      manufacturer: '',
+      version: '',
+      model: '',
+      currentStock: 0,
+      purchaseQty: 0,
+      unitPrice: 0,
+      subtotal: 0,
+    }]);
+  };
+
+  // 选择物料
+  const selectMaterial = (rowId) => {
+    // 打开物料选择（简化：直接用第一个未添加的物料）
+    const usedIds = materialRows.filter(r => r.materialId).map(r => r.materialId);
+    const available = materialInfos.filter(m => !usedIds.includes(m.id));
+    if (available.length === 0) {
+      message.warning('没有更多物料可选');
+      return;
+    }
+    // 简化：自动选第一个可用物料（实际项目应弹出选择器）
+    const mat = available[0];
+    setMaterialRows(materialRows.map(r =>
+      r.id === rowId ? {
+        ...r,
+        materialId: mat.id,
+        materialName: mat.name,
+        materialCode: mat.code,
+        manufacturer: mat.manufacturerShort || mat.manufacturer || '',
+        version: mat.version || '',
+        model: mat.model || '',
+        currentStock: 0,
+      } : r
+    ));
+  };
+
+  // 更新物料行
+  const updateMaterialRow = (rowId, field, value) => {
+    setMaterialRows(materialRows.map(r => {
+      if (r.id !== rowId) return r;
+      const updated = { ...r, [field]: value };
+      // 自动计算含税小计
+      if (field === 'purchaseQty' || field === 'unitPrice') {
+        updated.subtotal = (updated.purchaseQty || 0) * (updated.unitPrice || 0);
+      }
+      return updated;
+    }));
+  };
+
+  // 移除物料行
+  const removeMaterialRow = (rowId) => {
+    setMaterialRows(materialRows.filter(r => r.id !== rowId));
+  };
+
+  // 保存（草稿或提交）
+  const handleSave = (submitApproval) => {
     form.validateFields().then(v => {
+      if (materialRows.length === 0) {
+        message.warning('请至少添加一个物料');
+        return;
+      }
+      const hasEmptyMaterial = materialRows.some(r => !r.materialId);
+      if (hasEmptyMaterial) {
+        message.warning('请为所有物料行选择物料');
+        return;
+      }
+
       const supplier = suppliers.find(s => s.id === v.supplierId);
-      const items = v.items.map(item => {
-        const mat = materials.find(m => m.id === item.materialId);
-        const subtotal = item.price * item.quantity;
-        const tax = subtotal * (item.taxRate / 100);
-        return {
-          materialId: item.materialId,
-          materialName: mat?.name || '',
-          model: mat?.model || '',
-          version: mat?.version || '',
-          price: item.price,
-          quantity: item.quantity,
-          taxRate: item.taxRate,
-          subtotal,
-          tax,
-          historyPrices: supplyArchives.filter(a => a.materialId === item.materialId).map(a => a.price),
-        };
-      });
-      const totalAmount = items.reduce((s, i) => s + i.subtotal, 0);
-      const totalTax = items.reduce((s, i) => s + i.tax, 0);
-      const order = {
-        id: 'PO' + Date.now().toString(36).toUpperCase(),
-        dept: v.dept, applicant: v.applicant, date: v.date.format('YYYY-MM-DD'),
-        bomId: v.bomId || '', supplierId: v.supplierId, supplierName: supplier?.name || '',
-        expectDate: v.expectDate?.format('YYYY-MM-DD') || '', status: '草稿',
-        liuApproval: '', liuTime: '', yangApproval: '', yangTime: '',
-        totalAmount, totalTax, printed: '未打印', paid: '未支付', reimbursed: '未报销',
-        items, remark: v.remark || '', createdAt: new Date().toLocaleString(),
+      const now = dayjs().format('YYYY-MM-DD HH:mm:ss');
+      const orderData = {
+        orderNo: v.orderNo,
+        supplierId: v.supplierId,
+        supplierName: supplier?.name || '',
+        orderName: v.orderName,
+        demandSource: v.demandSource,
+        description: v.description || '',
+        expectDate: v.expectDate ? v.expectDate.format('YYYY-MM-DD') : '',
+        items: materialRows,
+        approvalStatus: submitApproval ? '总经理审批' : '待提交',
+        creator: '钟玲',
+        createTime: editing ? editing.createTime : now,
+        updateTime: now,
       };
-      save([...list, order]); message.success('采购单创建成功'); setModalOpen(false);
+
+      if (editing) {
+        save(list.map(o => o.orderNo === editing.orderNo ? { ...orderData } : o));
+        message.success(submitApproval ? '已提交审批' : '草稿已保存');
+      } else {
+        save([...list, orderData]);
+        message.success(submitApproval ? '采购申请已提交' : '草稿已保存');
+      }
+      setModalOpen(false);
     });
   };
 
-  const submitApproval = (id) => { save(list.map(o => o.id === id ? { ...o, status: '待刘总审批' } : o)); message.success('已提交审批'); };
-  const liuApprove = (id) => { save(list.map(o => o.id === id ? { ...o, status: '待杨总审批', liuApproval: '通过', liuTime: new Date().toLocaleString() } : o)); message.success('刘总审批通过'); };
-  const yangApprove = (id) => { save(list.map(o => o.id === id ? { ...o, status: '审批通过', yangApproval: '通过', yangTime: new Date().toLocaleString() } : o)); message.success('杨总终审通过，单价已锁定'); };
-  const handleReject = (id) => { setRejectingId(id); setRejectOpen(true); };
-  const confirmReject = () => { save(list.map(o => o.id === rejectingId ? { ...o, status: '已驳回', liuApproval: `驳回: ${rejectReason}` } : o)); message.success('已驳回'); setRejectOpen(false); setRejectReason(''); };
-  const handleWithdraw = (id) => { save(list.map(o => o.id === id ? { ...o, status: '已撤回' } : o)); message.success('已撤回'); };
-  const togglePrint = (id) => { save(list.map(o => o.id === id ? { ...o, printed: o.printed === '未打印' ? '已打印' : '未打印' } : o)); };
-  const togglePaid = (id) => { save(list.map(o => o.id === id ? { ...o, paid: o.paid === '未支付' ? '已支付' : '未支付' } : o)); };
-  const toggleReimbursed = (id) => { save(list.map(o => o.id === id ? { ...o, reimbursed: o.reimbursed === '未报销' ? '已报销' : '未报销' } : o)); };
+  // 撤回
+  const handleWithdraw = (record) => {
+    save(list.map(o => o.orderNo === record.orderNo ? { ...o, approvalStatus: '待提交', updateTime: dayjs().format('YYYY-MM-DD HH:mm:ss') } : o));
+    message.success('已撤回');
+  };
 
+  // 表格列
   const columns = [
-    { title: '采购单号', dataIndex: 'id', width: 120 },
-    { title: '供应商', dataIndex: 'supplierName', width: 160 },
-    { title: '申请人', dataIndex: 'applicant', width: 90 },
-    { title: '申请日期', dataIndex: 'date', width: 110 },
-    { title: '总金额', dataIndex: 'totalAmount', width: 120, render: v => `¥${v?.toFixed(2)}` },
-    { title: '税额', dataIndex: 'totalTax', width: 100, render: v => `¥${v?.toFixed(2)}` },
-    { title: '状态', dataIndex: 'status', width: 120, render: v => <Tag color={STATUS_COLOR[v]}>{v}</Tag> },
-    { title: '付款', dataIndex: 'paid', width: 80, render: (v, r) => r.status === '审批通过' ? <Tag color={v === '已支付' ? 'green' : 'default'}>{v}</Tag> : '-' },
+    { title: '序号', width: 60, render: (_, __, i) => i + 1 },
+    { title: '采购单号', dataIndex: 'orderNo', width: 160 },
+    { title: '订单名称', dataIndex: 'orderName', width: 120 },
+    { title: '采购供应商', dataIndex: 'supplierName', width: 160 },
+    { title: '到货需求日期', dataIndex: 'expectDate', width: 120 },
+    { title: '需求来源', dataIndex: 'demandSource', width: 100 },
+    { title: '创建时间', dataIndex: 'createTime', width: 160 },
+    { title: '创建人', dataIndex: 'creator', width: 80 },
     {
-      title: '操作', width: 300, fixed: 'right', render: (_, r) => (
-        <Space wrap size={[0, 4]}>
-          {r.status === '草稿' && <><Button type="link" size="small" onClick={() => submitApproval(r.id)}>提交审批</Button><Button type="link" size="small" danger onClick={() => handleWithdraw(r.id)}>撤回</Button></>}
-          {r.status === '待刘总审批' && <><Button type="link" size="small" onClick={() => liuApprove(r.id)}>刘总通过</Button><Button type="link" size="small" danger onClick={() => handleReject(r.id)}>驳回</Button></>}
-          {r.status === '待杨总审批' && <><Button type="link" size="small" onClick={() => yangApprove(r.id)}>杨总通过</Button><Button type="link" size="small" danger onClick={() => handleReject(r.id)}>驳回</Button></>}
-          {r.status === '审批通过' && <><Button type="link" size="small" onClick={() => togglePrint(r.id)}>{r.printed === '未打印' ? '打印支付单' : '已打印'}</Button><Button type="link" size="small" onClick={() => togglePaid(r.id)}>{r.paid}</Button><Button type="link" size="small" onClick={() => toggleReimbursed(r.id)}>{r.reimbursed}</Button></>}
-          <Button type="link" size="small" onClick={() => { setCurrentOrder(r); setDetailOpen(true); }}>详情</Button>
+      title: '审批状态', dataIndex: 'approvalStatus', width: 100,
+      render: v => <span style={{ color: v === '不通过' ? '#ff4d4f' : v === '审批通过' ? '#52c41a' : undefined }}>{v}</span>,
+    },
+    {
+      title: '操作', width: 120, fixed: 'right',
+      render: (_, record) => (
+        <Space>
+          {record.approvalStatus === '待提交' && (
+            <>
+              <Button type="link" size="small" onClick={() => openEditModal(record)}>编辑</Button>
+              <Button type="link" size="small" danger onClick={() => { save(list.filter(o => o.orderNo !== record.orderNo)); message.success('已删除'); }}>删除</Button>
+            </>
+          )}
+          {(record.approvalStatus === '总经理审批' || record.approvalStatus === '总经办审批') && (
+            <>
+              <Button type="link" size="small" onClick={() => openViewModal(record)}>查看</Button>
+              <Button type="link" size="small" danger onClick={() => handleWithdraw(record)}>撤回</Button>
+            </>
+          )}
+          {(record.approvalStatus === '审批通过' || record.approvalStatus === '不通过') && (
+            <Button type="link" size="small" onClick={() => openViewModal(record)}>查看</Button>
+          )}
         </Space>
       ),
     },
   ];
 
   return (
-    <Card title="采购管理">
-      <div style={{ marginBottom: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Space>
-          <Input prefix={<SearchOutlined />} placeholder="搜索采购单号/供应商/申请人" value={search} onChange={e => setSearch(e.target.value)} style={{ width: 300 }} allowClear />
-          <Select value={statusFilter} onChange={setStatusFilter} style={{ width: 140 }} options={[{ value: 'all', label: '全部状态' }, ...STATUS_FLOW.map(s => ({ value: s, label: s }))]} />
-        </Space>
-        <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>新建采购单</Button>
-      </div>
-      <Table columns={columns} dataSource={filteredList} rowKey="id" pagination={{ pageSize: 10 }} scroll={{ x: 1400 }}
-        expandable={{ expandedRowRender: (r) => (
-          <Table size="small" pagination={false} dataSource={r.items} rowKey="materialId"
-            columns={[
-              { title: '物料', dataIndex: 'materialName' }, { title: '型号', dataIndex: 'model' },
-              { title: '历史报价', dataIndex: 'historyPrices', render: v => v?.length ? v.map(p => `¥${p}`).join(', ') : '-' },
-              { title: '协商单价', dataIndex: 'price', render: v => `¥${v}` }, { title: '数量', dataIndex: 'quantity' },
-              { title: '税率%', dataIndex: 'taxRate' }, { title: '小计', dataIndex: 'subtotal', render: v => `¥${v?.toFixed(2)}` },
-            ]}
+    <Card>
+      {/* 搜索区域 */}
+      <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Space wrap>
+          <Input
+            placeholder="请输入采购订单编号"
+            value={orderNoFilter}
+            onChange={e => setOrderNoFilter(e.target.value)}
+            style={{ width: 200 }}
+            allowClear
           />
-        )}}
-      />
-      <Modal title="新建采购单" open={modalOpen} onOk={handleOk} onCancel={() => setModalOpen(false)} width={800}>
-        <Form form={form} layout="vertical">
-          <Space size="large">
-            <Form.Item name="dept" label="申请部门" rules={[{ required: true }]}><Select style={{ width: 150 }} options={['硬件研发', '生产部', '行政部'].map(d => ({ value: d, label: d }))} /></Form.Item>
-            <Form.Item name="applicant" label="申请人" rules={[{ required: true }]}><Input style={{ width: 120 }} /></Form.Item>
-            <Form.Item name="date" label="申请日期" rules={[{ required: true }]}><DatePicker /></Form.Item>
-          </Space>
-          <Space size="large">
-            <Form.Item name="supplierId" label="供应商" rules={[{ required: true }]}><Select style={{ width: 250 }} options={suppliers.map(s => ({ value: s.id, label: s.name }))} /></Form.Item>
-            <Form.Item name="expectDate" label="预计到货日期"><DatePicker /></Form.Item>
-            <Form.Item name="bomId" label="关联BOM版本"><Input style={{ width: 150 }} placeholder="可选" /></Form.Item>
-          </Space>
-          <Form.Item label="采购明细" required>
-            <Form.List name="items">
-              {(fields, { add, remove }) => (<>
-                {fields.map(f => (
-                  <Space key={f.key} align="baseline" style={{ display: 'flex', marginBottom: 8 }}>
-                    <Form.Item {...f} name={[f.name, 'materialId']} rules={[{ required: true, message: '选物料' }]}>
-                      <Select style={{ width: 200 }} showSearch optionFilterProp="label" options={materials.map(m => ({ value: m.id, label: `${m.id}-${m.name}` }))} />
-                    </Form.Item>
-                    <Form.Item {...f} name={[f.name, 'price']} rules={[{ required: true }]}><InputNumber min={0} precision={2} prefix="¥" placeholder="单价" /></Form.Item>
-                    <Form.Item {...f} name={[f.name, 'quantity']} rules={[{ required: true }]}><InputNumber min={1} placeholder="数量" /></Form.Item>
-                    <Form.Item {...f} name={[f.name, 'taxRate']}><InputNumber min={0} max={100} placeholder="税率%" /></Form.Item>
-                    {fields.length > 1 && <Button type="link" danger onClick={() => remove(f.name)}>删</Button>}
-                  </Space>
-                ))}
-                <Button type="dashed" onClick={() => add({ materialId: undefined, price: 0, quantity: 1, taxRate: 13 })} block>+ 添加物料</Button>
-              </>)}
-            </Form.List>
-          </Form.Item>
-          <Form.Item name="remark" label="备注"><Input.TextArea rows={2} /></Form.Item>
+          <Input
+            placeholder="请输入采购订单名称"
+            value={orderNameFilter}
+            onChange={e => setOrderNameFilter(e.target.value)}
+            style={{ width: 200 }}
+            allowClear
+          />
+          <Select
+            placeholder="流程状态"
+            value={statusFilter}
+            onChange={setStatusFilter}
+            style={{ width: 120 }}
+            allowClear
+          >
+            <Select.Option value="all">全部</Select.Option>
+            {APPROVAL_STATUS.map(s => <Select.Option key={s} value={s}>{s}</Select.Option>)}
+          </Select>
+          <Button type="primary" icon={<SearchOutlined />} onClick={() => {}}>查询</Button>
+          <Button onClick={() => { setOrderNoFilter(''); setOrderNameFilter(''); setStatusFilter('all'); }}>重置</Button>
+        </Space>
+        <Button type="primary" icon={<PlusOutlined />} onClick={openAddModal}>采购申请</Button>
+      </div>
+
+      {/* 列表 */}
+      <Table columns={columns} dataSource={filteredList} rowKey="orderNo" pagination={{ pageSize: 10 }} scroll={{ x: 1400 }} />
+
+      {/* 采购申请弹窗 */}
+      <Modal
+        title={<span style={{ fontSize: 16, fontWeight: 600 }}>采购申请</span>}
+        open={modalOpen}
+        onCancel={() => setModalOpen(false)}
+        width={1000}
+        footer={null}
+        styles={{ body: { maxHeight: '70vh', overflowY: 'auto', padding: '4px 24px 16px' } }}
+      >
+        <Form form={form} layout="vertical" requiredMark={false}>
+          {/* 基本信息 */}
+          <div style={{ marginBottom: 8 }}>
+            <Row gutter={[20, 0]}>
+              <Col span={8}>
+                <Form.Item name="orderNo" label={<span style={{ fontWeight: 500 }}>采购单号</span>}>
+                  <Input disabled style={{ background: '#f5f5f5' }} />
+                </Form.Item>
+              </Col>
+              <Col span={8}>
+                <Form.Item name="supplierId" label={<span><span style={{ color: 'red' }}>*</span> <span style={{ fontWeight: 500 }}>选择供应商</span></span>} rules={[{ required: true, message: '请选择供应商' }]}>
+                  <Select placeholder="请选择供应商" showSearch optionFilterProp="label">
+                    {suppliers.map(s => <Select.Option key={s.id} value={s.id}>{s.name}</Select.Option>)}
+                  </Select>
+                </Form.Item>
+              </Col>
+              <Col span={8}>
+                <Form.Item name="orderName" label={<span><span style={{ color: 'red' }}>*</span> <span style={{ fontWeight: 500 }}>订单名称</span></span>} rules={[{ required: true, message: '请输入订单名称' }]}>
+                  <Input placeholder="例如：采购10个摄像头" />
+                </Form.Item>
+              </Col>
+              <Col span={8}>
+                <Form.Item name="demandSource" label={<span><span style={{ color: 'red' }}>*</span> <span style={{ fontWeight: 500 }}>需求来源</span></span>} rules={[{ required: true, message: '请选择需求来源' }]}>
+                  <Select placeholder="请选择">
+                    {DEMAND_SOURCES.map(s => <Select.Option key={s} value={s}>{s}</Select.Option>)}
+                  </Select>
+                </Form.Item>
+              </Col>
+              <Col span={8}>
+                <Form.Item name="description" label={<span style={{ fontWeight: 500 }}>采购说明</span>}>
+                  <Input placeholder="请输入" />
+                </Form.Item>
+              </Col>
+              <Col span={8}>
+                <Form.Item name="expectDate" label={<span><span style={{ color: 'red' }}>*</span> <span style={{ fontWeight: 500 }}>到货需求日期</span></span>} rules={[{ required: true, message: '请选择日期' }]}>
+                  <DatePicker style={{ width: '100%' }} placeholder="请选择最迟到货日期" />
+                </Form.Item>
+              </Col>
+            </Row>
+          </div>
+
+          <Divider style={{ margin: '12px 0 16px' }} />
+
+          {/* 采购物料明细 */}
+          <div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+              <span style={{ fontWeight: 600, fontSize: 14 }}><span style={{ color: 'red' }}>*</span> 采购物料明细</span>
+              <Button type="primary" size="small" icon={<PlusOutlined />} onClick={addMaterialRow}>选择物料</Button>
+            </div>
+            {materialRows.length === 0 && (
+              <div style={{ textAlign: 'center', padding: '24px 0', color: '#bbb', fontSize: 13, border: '1px dashed #d9d9d9', borderRadius: 6 }}>
+                暂无物料，点击上方按钮添加
+              </div>
+            )}
+            {materialRows.length > 0 && (
+              <Table
+                size="small"
+                pagination={false}
+                dataSource={materialRows}
+                rowKey="id"
+                scroll={{ x: 1100 }}
+                columns={[
+                  { title: '序号', width: 50, render: (_, __, i) => i + 1 },
+                  { title: '物料名称', dataIndex: 'materialName', width: 110 },
+                  { title: '物料编码', dataIndex: 'materialCode', width: 80 },
+                  { title: '生产厂家', dataIndex: 'manufacturer', width: 90 },
+                  { title: '版本', dataIndex: 'version', width: 70 },
+                  { title: '规格型号', dataIndex: 'model', width: 110 },
+                  { title: '当前库存', dataIndex: 'currentStock', width: 70 },
+                  {
+                    title: '采购数量', width: 100,
+                    render: (_, record) => (
+                      <InputNumber
+                        min={0}
+                        value={record.purchaseQty}
+                        size="small"
+                        style={{ width: 80 }}
+                        onChange={v => updateMaterialRow(record.id, 'purchaseQty', v || 0)}
+                      />
+                    ),
+                  },
+                  {
+                    title: '采购单价（元）', width: 120,
+                    render: (_, record) => (
+                      <InputNumber
+                        min={0}
+                        precision={2}
+                        value={record.unitPrice}
+                        size="small"
+                        style={{ width: 100 }}
+                        onChange={v => updateMaterialRow(record.id, 'unitPrice', v || 0)}
+                      />
+                    ),
+                  },
+                  {
+                    title: '含税小计（元）', width: 110,
+                    render: (_, record) => record.subtotal ? `¥${record.subtotal.toFixed(2)}` : <span style={{ color: '#bbb' }}>自动计算</span>,
+                  },
+                  {
+                    title: '操作', width: 60,
+                    render: (_, record) => (
+                      <Button type="link" size="small" danger onClick={() => removeMaterialRow(record.id)}>移除</Button>
+                    ),
+                  },
+                ]}
+              />
+            )}
+          </div>
         </Form>
+
+        {/* 底部按钮 */}
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, marginTop: 20, paddingTop: 16, borderTop: '1px solid #f0f0f0' }}>
+          <Button onClick={() => setModalOpen(false)}>取消</Button>
+          <Button type="primary" style={{ background: '#52c41a', borderColor: '#52c41a' }} onClick={() => handleSave(false)}>保存草稿</Button>
+          <Button type="primary" onClick={() => handleSave(true)}>提交审批</Button>
+        </div>
       </Modal>
-      <Modal title="驳回原因" open={rejectOpen} onOk={confirmReject} onCancel={() => setRejectOpen(false)}>
-        <Input.TextArea rows={3} value={rejectReason} onChange={e => setRejectReason(e.target.value)} placeholder="请输入驳回原因" />
-      </Modal>
-      <Modal title="采购单详情" open={detailOpen} onCancel={() => setDetailOpen(false)} footer={null} width={800}>
-        {currentOrder && (<>
-          <Descriptions bordered size="small" column={3}>
-            <Descriptions.Item label="采购单号">{currentOrder.id}</Descriptions.Item>
-            <Descriptions.Item label="供应商">{currentOrder.supplierName}</Descriptions.Item>
-            <Descriptions.Item label="状态"><Tag color={STATUS_COLOR[currentOrder.status]}>{currentOrder.status}</Tag></Descriptions.Item>
-            <Descriptions.Item label="申请部门">{currentOrder.dept}</Descriptions.Item>
-            <Descriptions.Item label="申请人">{currentOrder.applicant}</Descriptions.Item>
-            <Descriptions.Item label="申请日期">{currentOrder.date}</Descriptions.Item>
-            <Descriptions.Item label="总金额">¥{currentOrder.totalAmount?.toFixed(2)}</Descriptions.Item>
-            <Descriptions.Item label="总税额">¥{currentOrder.totalTax?.toFixed(2)}</Descriptions.Item>
-            <Descriptions.Item label="付款状态">{currentOrder.paid}</Descriptions.Item>
-            <Descriptions.Item label="刘总审批">{currentOrder.liuApproval || '-'}</Descriptions.Item>
-            <Descriptions.Item label="杨总审批">{currentOrder.yangApproval || '-'}</Descriptions.Item>
-            <Descriptions.Item label="报销状态">{currentOrder.reimbursed}</Descriptions.Item>
-          </Descriptions>
-        </>)}
+
+      {/* 查看弹窗 */}
+      <Modal
+        title="采购订单详情"
+        open={viewOpen}
+        onCancel={() => setViewOpen(false)}
+        footer={null}
+        width={900}
+      >
+        {currentOrder && (
+          <div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12, marginBottom: 20 }}>
+              <div><b>采购单号：</b>{currentOrder.orderNo}</div>
+              <div><b>订单名称：</b>{currentOrder.orderName}</div>
+              <div><b>采购供应商：</b>{currentOrder.supplierName}</div>
+              <div><b>需求来源：</b>{currentOrder.demandSource}</div>
+              <div><b>到货需求日期：</b>{currentOrder.expectDate}</div>
+              <div><b>审批状态：</b>
+                <span style={{ color: currentOrder.approvalStatus === '不通过' ? '#ff4d4f' : currentOrder.approvalStatus === '审批通过' ? '#52c41a' : undefined }}>
+                  {currentOrder.approvalStatus}
+                </span>
+              </div>
+              <div><b>创建人：</b>{currentOrder.creator}</div>
+              <div><b>创建时间：</b>{currentOrder.createTime}</div>
+              <div><b>采购说明：</b>{currentOrder.description || '-'}</div>
+            </div>
+            <Divider />
+            <div style={{ fontWeight: 600, marginBottom: 8 }}>物料明细</div>
+            <Table
+              size="small"
+              pagination={false}
+              dataSource={currentOrder.items || []}
+              rowKey="id"
+              columns={[
+                { title: '序号', width: 50, render: (_, __, i) => i + 1 },
+                { title: '物料名称', dataIndex: 'materialName' },
+                { title: '物料编码', dataIndex: 'materialCode' },
+                { title: '生产厂家', dataIndex: 'manufacturer' },
+                { title: '版本', dataIndex: 'version' },
+                { title: '规格型号', dataIndex: 'model' },
+                { title: '采购数量', dataIndex: 'purchaseQty' },
+                { title: '采购单价', dataIndex: 'unitPrice', render: v => `¥${v}` },
+                { title: '含税小计', dataIndex: 'subtotal', render: v => `¥${v?.toFixed(2)}` },
+              ]}
+            />
+          </div>
+        )}
       </Modal>
     </Card>
   );

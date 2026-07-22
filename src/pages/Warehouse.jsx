@@ -4,7 +4,7 @@ import { PlusOutlined, SearchOutlined, FolderOutlined, FileOutlined } from '@ant
 import { getData, setData, genId } from '../data/mockData';
 import dayjs from 'dayjs';
 
-const WAREHOUSE_TYPES = ['成品仓', '半成品仓', '零配件仓', '原材料仓', '综合仓'];
+const WAREHOUSE_TYPES = ['成品仓', '半成品仓', '物料仓', '原材料仓', '综合仓'];
 const STATUSES = ['启用', '停用'];
 
 export default function Warehouse() {
@@ -178,7 +178,7 @@ export default function Warehouse() {
   ];
 
   return (
-    <Card title="仓库管理">
+    <Card>
       {/* 搜索区域 */}
       <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <Space>

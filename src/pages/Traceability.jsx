@@ -34,7 +34,7 @@ export default function Traceability() {
   };
 
   return (
-    <Card title="溯源管理查询">
+    <Card>
       <div style={{ marginBottom: 24 }}>
         <Space>
           <Input prefix={<SearchOutlined />} placeholder="输入物料编码/名称/批次条码/成品条码" value={keyword} onChange={e => setKeyword(e.target.value)} style={{ width: 400 }} onPressEnter={handleSearch} />
@@ -109,7 +109,7 @@ export default function Traceability() {
                   { title: '版本', dataIndex: 'version' },
                   { title: '生产成本', dataIndex: 'unitCost', render: v => `¥${v?.toFixed(2)}` },
                   { title: '装配日期', dataIndex: 'date' },
-                  { title: '配件明细', render: (_, r) => r.parts?.map(p => p.materialName).join(', ') || '-' },
+                  { title: '物料明细', render: (_, r) => r.parts?.map(p => p.materialName).join(', ') || '-' },
                 ]}
               />
             </Panel>

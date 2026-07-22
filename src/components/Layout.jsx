@@ -1,7 +1,7 @@
 import { Layout, Menu } from 'antd';
 import {
   TeamOutlined, DatabaseOutlined, FileSearchOutlined,
-  FileTextOutlined, ImportOutlined, BarcodeOutlined,
+  FileTextOutlined, ImportOutlined, ExportOutlined, BarcodeOutlined,
   UnorderedListOutlined, CalendarOutlined, SafetyCertificateOutlined,
   SearchOutlined, BarChartOutlined, AppstoreOutlined, HomeOutlined,
   PartitionOutlined,
@@ -36,7 +36,7 @@ const menuItems = [
   {
     key: 'purchase', label: '采购入库', type: 'group',
     children: [
-      { key: '/purchase-order', icon: <FileTextOutlined />, label: '采购管理' },
+      { key: '/purchase-order', icon: <FileTextOutlined />, label: '采购申请' },
       { key: '/purchase-inbound', icon: <ImportOutlined />, label: '采购入库' },
       { key: '/batch-cost', icon: <BarcodeOutlined />, label: '批次成本档案' },
     ],
@@ -45,6 +45,7 @@ const menuItems = [
     key: 'outbound', label: '进出库管理', type: 'group',
     children: [
       { key: '/inbound-outbound', icon: <ImportOutlined />, label: '进出库明细' },
+      { key: '/assembly-outbound', icon: <ExportOutlined />, label: '装配领用出库' },
     ],
   },
   {

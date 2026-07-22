@@ -18,6 +18,7 @@ import MaterialCategory from './pages/MaterialCategory';
 import MaterialInfo from './pages/MaterialInfo';
 import Warehouse from './pages/Warehouse';
 import ProductBom from './pages/ProductBom';
+import AssemblyOutbound from './pages/AssemblyOutbound';
 
 function App() {
   return (
@@ -42,6 +43,7 @@ function App() {
             <Route path="material-info" element={<MaterialInfo />} />
             <Route path="warehouse" element={<Warehouse />} />
             <Route path="product-bom" element={<ProductBom />} />
+            <Route path="assembly-outbound" element={<AssemblyOutbound />} />
           </Route>
         </Routes>
       </BrowserRouter>
