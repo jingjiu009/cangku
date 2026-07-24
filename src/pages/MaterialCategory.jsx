@@ -10,7 +10,10 @@ export default function MaterialCategory() {
   const [modalOpen, setModalOpen] = useState(false);
   const [form] = Form.useForm();
   const [editing, setEditing] = useState(null);
-  const [expandedKeys, setExpandedKeys] = useState([]);
+  const [expandedKeys, setExpandedKeys] = useState(() => {
+    const cats = getData('materialCategories') || [];
+    return cats.filter(c => !c.parentId).map(c => c.id);
+  });
 
   const save = (d) => { setCategories(d); setData('materialCategories', d); };
 

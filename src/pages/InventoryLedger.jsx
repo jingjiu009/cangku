@@ -6,17 +6,16 @@ import dayjs from 'dayjs';
 
 export default function InventoryLedger() {
   const batchCosts = getData('batchCosts');
-  const materials = getData('materials');
+  const materials = getData('materialInfos');
   const [search, setSearch] = useState('');
 
   // 合并批次成本档案为库存台账
   const ledgerData = batchCosts.map(b => {
     const mat = materials.find(m => m.id === b.materialId);
     const ageDays = dayjs().diff(dayjs(b.date), 'day');
-    const isStagnant = mat && mat.ageWarnDays > 0 && ageDays > mat.ageWarnDays;
     return {
-      ...b, isLowValue: mat?.category === '一次性低值耗材',
-      ageDays, isStagnant, stockValue: b.remainQty * b.price,
+      ...b, isLowValue: mat?.attribute === '其它',
+      ageDays, isStagnant: false, stockValue: b.remainQty * b.price,
     };
   }).filter(r => !search || r.materialName.includes(search) || r.barcode.includes(search) || r.materialId.includes(search));
 

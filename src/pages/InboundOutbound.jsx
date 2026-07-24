@@ -4,7 +4,7 @@ import { PlusOutlined, SearchOutlined, UploadOutlined } from '@ant-design/icons'
 import { getData, setData, genId } from '../data/mockData';
 import dayjs from 'dayjs';
 
-const PART_CATEGORIES = ['物料', '成品', '循环工具', '一次性低值耗材'];
+const PART_CATEGORIES = ['成品', '半成品', '零配件', '材料', '其它'];
 const INBOUND_TYPES = ['采购入库', '装配入库', '退货入库'];
 const OUTBOUND_TYPES = ['销售出库', '内部领用', '工具领用'];
 const RETURN_REASONS = ['质量问题', '错发', '恶意损坏', '其他'];
@@ -18,7 +18,7 @@ export default function InboundOutbound() {
   const [records, setRecords] = useState(getData('ioRecords') || []);
   const [partsCatalog, setPartsCatalog] = useState(getData('partsCatalog') || []);
   const [batchCosts, setBatchCosts] = useState(getData('batchCosts'));
-  const materials = getData('materials');
+  const materials = getData('materialInfos');
   const suppliers = getData('suppliers').filter(s => s.status === '正常');
 
   // 搜索
@@ -272,7 +272,7 @@ export default function InboundOutbound() {
   // ========== 库存查看 ==========
   const inventoryData = batchCosts.filter(b => b.remainQty > 0).map(b => {
     const mat = materials.find(m => m.id === b.materialId);
-    return { ...b, categoryName: mat?.category || '' };
+    return { ...b, categoryName: mat?.categoryName || '' };
   });
 
   // ========== 主列表列定义 ==========
@@ -486,7 +486,7 @@ export default function InboundOutbound() {
           </Space>
           <Form.Item name="applicableProduct" label="适用产品">
             <Select mode="multiple" style={{ width: '100%' }} placeholder="选择适用产品"
-              options={materials.filter(m => m.category === '成品').map(m => ({ value: m.name, label: m.name }))} />
+              options={materials.filter(m => m.attribute === '成品').map(m => ({ value: m.name, label: m.name }))} />
           </Form.Item>
         </Form>
       </Modal>

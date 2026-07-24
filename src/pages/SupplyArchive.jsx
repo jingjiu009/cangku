@@ -6,7 +6,7 @@ import dayjs from 'dayjs';
 
 export default function SupplyArchive() {
   const [list, setList] = useState(getData('supplyArchives'));
-  const materials = getData('materials');
+  const materials = getData('materialInfos');
   const suppliers = getData('suppliers');
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
@@ -75,7 +75,7 @@ export default function SupplyArchive() {
     },
   ];
 
-  const normalMaterials = materials.filter(m => m.status === '正常');
+  const normalMaterials = materials.filter(m => m.status === '启用');
   const normalSuppliers = suppliers.filter(s => s.status === '正常');
 
   return (

@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Table, Button, Modal, Form, Select, InputNumber, DatePicker, Input, Card, message, Space, Tag, Divider, Row, Col } from 'antd';
-import { PlusOutlined, SearchOutlined } from '@ant-design/icons';
+import { Table, Button, Modal, Form, Select, InputNumber, DatePicker, Input, Card, message, Space, Tag, Divider, Row, Col, Tree } from 'antd';
+import { PlusOutlined, SearchOutlined, FolderOutlined } from '@ant-design/icons';
 import { getData, setData, genId } from '../data/mockData';
 import dayjs from 'dayjs';
 
@@ -12,6 +12,8 @@ export default function PurchaseOrder() {
   const [list, setList] = useState(getData('purchaseOrders') || []);
   const suppliers = getData('suppliers').filter(s => s.status === '正常');
   const materialInfos = getData('materialInfos') || [];
+  const categories = getData('materialCategories') || [];
+  const supplyArchives = getData('supplyArchives') || [];
 
   // 搜索
   const [orderNoFilter, setOrderNoFilter] = useState('');
@@ -25,6 +27,12 @@ export default function PurchaseOrder() {
   const [editing, setEditing] = useState(null);
   const [currentOrder, setCurrentOrder] = useState(null);
   const [materialRows, setMaterialRows] = useState([]);
+
+  // 选择物料弹窗
+  const [selectModalOpen, setSelectModalOpen] = useState(false);
+  const [selectedKeys, setSelectedKeys] = useState([]);
+  const [selectSearch, setSelectSearch] = useState('');
+  const [selectCatFilter, setSelectCatFilter] = useState(null);
 
   const save = (d) => { setList(d); setData('purchaseOrders', d); };
 
@@ -91,30 +99,78 @@ export default function PurchaseOrder() {
     }]);
   };
 
-  // 选择物料
-  const selectMaterial = (rowId) => {
-    // 打开物料选择（简化：直接用第一个未添加的物料）
-    const usedIds = materialRows.filter(r => r.materialId).map(r => r.materialId);
-    const available = materialInfos.filter(m => !usedIds.includes(m.id));
-    if (available.length === 0) {
-      message.warning('没有更多物料可选');
+  // 构建分类树
+  const buildCategoryTree = (list) => {
+    const roots = list.filter(c => !c.parentId);
+    return roots.map(root => ({
+      key: root.id,
+      title: root.name,
+      icon: <FolderOutlined />,
+      children: list.filter(c => c.parentId === root.id).map(ch => ({
+        key: ch.id,
+        title: ch.name,
+        icon: <FolderOutlined />,
+        children: [],
+      })),
+    }));
+  };
+
+  const categoryTree = buildCategoryTree(categories);
+
+  // 打开选择物料弹窗
+  const openSelectMaterial = () => {
+    setSelectedKeys([]);
+    setSelectSearch('');
+    setSelectCatFilter(null);
+    setSelectModalOpen(true);
+  };
+
+  // 确认选择物料
+  const handleSelectConfirm = () => {
+    if (selectedKeys.length === 0) {
+      message.warning('请选择至少一个物料');
       return;
     }
-    // 简化：自动选第一个可用物料（实际项目应弹出选择器）
-    const mat = available[0];
-    setMaterialRows(materialRows.map(r =>
-      r.id === rowId ? {
-        ...r,
-        materialId: mat.id,
-        materialName: mat.name,
-        materialCode: mat.code,
-        manufacturer: mat.manufacturerShort || mat.manufacturer || '',
-        version: mat.version || '',
-        model: mat.model || '',
-        currentStock: 0,
-      } : r
-    ));
+    const usedIds = materialRows.filter(r => r.materialId).map(r => r.materialId);
+    const newRows = selectedKeys
+      .filter(key => !usedIds.includes(key))
+      .map(key => {
+        const mat = materialInfos.find(m => m.id === key);
+        return mat ? {
+          id: genId('MR'),
+          materialId: mat.id,
+          materialName: mat.name,
+          materialCode: mat.code,
+          manufacturer: mat.manufacturerShort || mat.manufacturer || '',
+          version: mat.version || '',
+          model: mat.model || '',
+          currentStock: 0,
+          purchaseQty: 0,
+          unitPrice: 0,
+          subtotal: 0,
+        } : null;
+      })
+      .filter(Boolean);
+    if (newRows.length === 0) {
+      message.warning('所选物料已全部添加');
+      return;
+    }
+    setMaterialRows([...materialRows, ...newRows]);
+    setSelectModalOpen(false);
+    message.success(`已添加 ${newRows.length} 个物料`);
   };
+
+  // 过滤选择物料列表（按供应商 + 分类 + 搜索）
+  const selectedSupplierId = form.getFieldValue('supplierId');
+  const supplierMaterialIds = selectedSupplierId
+    ? new Set(supplyArchives.filter(sa => sa.supplierId === selectedSupplierId).map(sa => sa.materialId))
+    : null;
+  const filteredMaterials = materialInfos.filter(m => {
+    const matchSearch = !selectSearch || m.name.includes(selectSearch) || m.code.includes(selectSearch);
+    const matchCat = !selectCatFilter || m.categoryName === categories.find(c => c.id === selectCatFilter)?.name;
+    const matchSupplier = !supplierMaterialIds || supplierMaterialIds.has(m.id);
+    return matchSearch && matchCat && matchSupplier;
+  });
 
   // 更新物料行
   const updateMaterialRow = (rowId, field, value) => {
@@ -313,7 +369,7 @@ export default function PurchaseOrder() {
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
               <span style={{ fontWeight: 600, fontSize: 14 }}><span style={{ color: 'red' }}>*</span> 采购物料明细</span>
-              <Button type="primary" size="small" icon={<PlusOutlined />} onClick={addMaterialRow}>选择物料</Button>
+              <Button type="primary" size="small" icon={<PlusOutlined />} onClick={openSelectMaterial}>选择物料</Button>
             </div>
             {materialRows.length === 0 && (
               <div style={{ textAlign: 'center', padding: '24px 0', color: '#bbb', fontSize: 13, border: '1px dashed #d9d9d9', borderRadius: 6 }}>
@@ -381,6 +437,55 @@ export default function PurchaseOrder() {
           <Button onClick={() => setModalOpen(false)}>取消</Button>
           <Button type="primary" style={{ background: '#52c41a', borderColor: '#52c41a' }} onClick={() => handleSave(false)}>保存草稿</Button>
           <Button type="primary" onClick={() => handleSave(true)}>提交审批</Button>
+        </div>
+      </Modal>
+
+      {/* 选择物料弹窗 */}
+      <Modal title="选择物料" open={selectModalOpen} onOk={handleSelectConfirm} onCancel={() => setSelectModalOpen(false)} width={1100}>
+        <div style={{ display: 'flex', gap: 16 }}>
+          {/* 左侧分类树 */}
+          <div style={{ width: 200, borderRight: '1px solid #f0f0f0', paddingRight: 16 }}>
+            <div style={{ fontWeight: 'bold', marginBottom: 8 }}>物料分类</div>
+            <Tree
+              treeData={categoryTree}
+              selectedKeys={selectCatFilter ? [selectCatFilter] : []}
+              onSelect={(keys) => setSelectCatFilter(keys[0] || null)}
+              defaultExpandAll
+            />
+          </div>
+          {/* 右侧物料列表 */}
+          <div style={{ flex: 1 }}>
+            <div style={{ marginBottom: 12, display: 'flex', gap: 8 }}>
+              <Input
+                placeholder="物料名称"
+                value={selectSearch}
+                onChange={e => setSelectSearch(e.target.value)}
+                style={{ width: 200 }}
+              />
+              <Button type="primary" onClick={() => {}}>查询</Button>
+            </div>
+            <Table
+              size="small"
+              rowSelection={{
+                type: 'checkbox',
+                selectedRowKeys: selectedKeys,
+                onChange: (keys) => setSelectedKeys(keys),
+              }}
+              columns={[
+                { title: '序号', width: 60, render: (_, __, i) => i + 1 },
+                { title: '物料名称', dataIndex: 'name', width: 130 },
+                { title: '物料编码', dataIndex: 'code', width: 100 },
+                { title: '属性', dataIndex: 'attribute', width: 80, render: v => <Tag>{v}</Tag> },
+                { title: '规格型号', dataIndex: 'model', width: 150 },
+                { title: '生产厂家', dataIndex: 'manufacturerShort', width: 120 },
+                { title: '物料图片', width: 80, render: () => '-' },
+              ]}
+              dataSource={filteredMaterials}
+              rowKey="id"
+              pagination={{ pageSize: 8 }}
+              scroll={{ x: 900 }}
+            />
+          </div>
         </div>
       </Modal>
 

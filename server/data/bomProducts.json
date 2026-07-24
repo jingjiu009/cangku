@@ -1,0 +1,140 @@
+[
+  {
+    "id": "BOM001",
+    "name": "货舱主控箱",
+    "category": "成品",
+    "code": "0001",
+    "attribute": "成品",
+    "status": "启用",
+    "updater": "卫晓彤",
+    "updateTime": "2025-06-06 12:12:12",
+    "bomItems": [
+      {
+        "id": "BI001",
+        "category": "硬盘",
+        "name": "2T存储卡",
+        "manufacturer": "海康威视",
+        "version": "HAI2026",
+        "code": "2566",
+        "model": "2T"
+      },
+      {
+        "id": "BI002",
+        "category": "交互机",
+        "name": "防爆摄像头",
+        "manufacturer": "海康威视",
+        "version": "HAI2026",
+        "code": "2567",
+        "model": "USR-S1210P"
+      },
+      {
+        "id": "BI003",
+        "category": "电源",
+        "name": "12V电源",
+        "manufacturer": "海康威视",
+        "version": "HAI2026",
+        "code": "2569",
+        "model": "12v"
+      }
+    ]
+  },
+  {
+    "id": "BOM002",
+    "name": "综合AI主控箱",
+    "category": "成品",
+    "code": "0002",
+    "attribute": "成品",
+    "status": "停用",
+    "updater": "卫晓彤",
+    "updateTime": "2025-06-06 12:12:12",
+    "bomItems": [
+      {
+        "id": "BI004",
+        "category": "硬盘",
+        "name": "4T存储卡",
+        "manufacturer": "海康威视",
+        "version": "HAI2026",
+        "code": "2570",
+        "model": "4T"
+      }
+    ]
+  },
+  {
+    "id": "BOM003",
+    "name": "货舱监控-珠电版",
+    "category": "货舱监控",
+    "code": "0003",
+    "attribute": "2025",
+    "status": "启用",
+    "updater": "卫晓彤",
+    "updateTime": "2025-06-06 12:12:12",
+    "bomItems": [
+      {
+        "id": "BI005",
+        "category": "摄像头",
+        "name": "海螺摄像头",
+        "manufacturer": "海康威视",
+        "version": "V1.0",
+        "code": "2566",
+        "model": "1080p、高清摄像头"
+      },
+      {
+        "id": "BI006",
+        "category": "摄像头",
+        "name": "算法摄像头",
+        "manufacturer": "海康威视",
+        "version": "V1.0",
+        "code": "2588",
+        "model": "150度、夜视、红外"
+      },
+      {
+        "id": "BI007",
+        "category": "存储",
+        "name": "存储",
+        "manufacturer": "闪迪",
+        "version": "V1.0",
+        "code": "2599",
+        "model": "2T"
+      },
+      {
+        "id": "BI008",
+        "category": "主控箱",
+        "name": "货舱监控主控箱",
+        "manufacturer": "航易科技",
+        "version": "V1.0",
+        "code": "009",
+        "model": "2T"
+      }
+    ]
+  },
+  {
+    "id": "BOM004",
+    "name": "货舱监控-一体机版",
+    "category": "货舱监控",
+    "code": "0004",
+    "attribute": "成品",
+    "status": "启用",
+    "updater": "卫晓彤",
+    "updateTime": "2025-06-06 12:12:12",
+    "bomItems": [
+      {
+        "id": "BI009",
+        "category": "摄像头",
+        "name": "海螺摄像头",
+        "manufacturer": "海康威视",
+        "version": "V1.0",
+        "code": "2566",
+        "model": "1080p、高清摄像头"
+      },
+      {
+        "id": "BI010",
+        "category": "存储",
+        "name": "存储",
+        "manufacturer": "闪迪",
+        "version": "V1.0",
+        "code": "2599",
+        "model": "2T"
+      }
+    ]
+  }
+]

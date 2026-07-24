@@ -11,7 +11,7 @@ const OUTBOUND_TYPES = ['组装产品', '领零配件'];
 export default function AssemblyOutbound() {
   const [list, setList] = useState(getData('assemblyOutbounds') || []);
   const bomProducts = getData('bomProducts') || [];
-  const materials = getData('materials') || [];
+  const materials = getData('materialInfos') || [];
 
   // 搜索
   const [orderNoFilter, setOrderNoFilter] = useState('');

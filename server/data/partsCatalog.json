@@ -1,0 +1,32 @@
+[
+  {
+    "id": "P001",
+    "partName": "摄像头",
+    "category": "物料",
+    "manufacturer": "海康威视",
+    "model": "海康02",
+    "applicableProduct": [
+      "通用"
+    ]
+  },
+  {
+    "id": "P002",
+    "partName": "电缆",
+    "category": "耗材品",
+    "manufacturer": "",
+    "model": "",
+    "applicableProduct": [
+      "通用"
+    ]
+  },
+  {
+    "id": "P003",
+    "partName": "流量计",
+    "category": "物料",
+    "manufacturer": "",
+    "model": "",
+    "applicableProduct": [
+      "油耗监控"
+    ]
+  }
+]

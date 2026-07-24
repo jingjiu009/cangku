@@ -7,7 +7,7 @@ const STATUS = ['在库', '领用中', '丢失', '报废'];
 
 export default function ToolAsset() {
   const [list, setList] = useState(getData('toolAssets'));
-  const materials = getData('materials').filter(m => m.category === '循环工具');
+  const materials = getData('materialInfos').filter(m => m.attribute === '材料');
   const [modalOpen, setModalOpen] = useState(false);
   const [form] = Form.useForm();
   const [search, setSearch] = useState('');

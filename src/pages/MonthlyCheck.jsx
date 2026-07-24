@@ -6,7 +6,7 @@ import dayjs from 'dayjs';
 
 export default function MonthlyCheck() {
   const [list, setList] = useState(getData('monthlyChecks'));
-  const materials = getData('materials').filter(m => m.category === '一次性低值耗材');
+  const materials = getData('materialInfos').filter(m => m.attribute === '其它');
   const [modalOpen, setModalOpen] = useState(false);
   const [form] = Form.useForm();
   const [items, setItems] = useState([]);

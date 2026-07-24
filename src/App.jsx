@@ -1,9 +1,10 @@
+import { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { ConfigProvider } from 'antd';
 import zhCN from 'antd/locale/zh_CN';
 import AppLayout from './components/Layout';
+import { initData } from './data/mockData';
 import Supplier from './pages/Supplier';
-import Material from './pages/Material';
 import SupplyArchive from './pages/SupplyArchive';
 import PurchaseOrder from './pages/PurchaseOrder';
 import PurchaseInbound from './pages/PurchaseInbound';
@@ -21,6 +22,8 @@ import ProductBom from './pages/ProductBom';
 import AssemblyOutbound from './pages/AssemblyOutbound';
 
 function App() {
+  useEffect(() => { initData(); }, []);
+
   return (
     <ConfigProvider locale={zhCN}>
       <BrowserRouter>
@@ -28,7 +31,6 @@ function App() {
           <Route path="/" element={<AppLayout />}>
             <Route index element={<Navigate to="/supplier" replace />} />
             <Route path="supplier" element={<Supplier />} />
-            <Route path="material" element={<Material />} />
             <Route path="supply-archive" element={<SupplyArchive />} />
             <Route path="purchase-order" element={<PurchaseOrder />} />
             <Route path="purchase-inbound" element={<PurchaseInbound />} />

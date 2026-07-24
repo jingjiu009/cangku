@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Table, Button, Modal, Form, Input, InputNumber, Select, Card, message, Space, Tag } from 'antd';
-import { PlusOutlined, EditOutlined, SearchOutlined } from '@ant-design/icons';
+import { PlusOutlined, EditOutlined, SearchOutlined, DeleteOutlined } from '@ant-design/icons';
 import { getData, setData, genId } from '../data/mockData';
 
 const STATUS_MAP = { '正常': 'green', '停用': 'default', '黑名单': 'red' };
@@ -26,6 +26,20 @@ export default function Supplier() {
     message.success(`已标记为${status}`);
   };
 
+  const handleDelete = (record) => {
+    Modal.confirm({
+      title: '确认删除',
+      content: `确认删除供应商「${record.name}」？删除后供货档案中的关联数据将保留但不再显示该供应商信息。`,
+      okText: '确认删除',
+      okType: 'danger',
+      cancelText: '取消',
+      onOk: () => {
+        save(list.filter(s => s.id !== record.id));
+        message.success('供应商已删除');
+      },
+    });
+  };
+
   const handleOk = () => {
     form.validateFields().then(v => {
       if (editing) {
@@ -49,12 +63,13 @@ export default function Supplier() {
     { title: '状态', dataIndex: 'status', width: 100, render: v => <Tag color={STATUS_MAP[v]}>{v}</Tag> },
     { title: '备注', dataIndex: 'remark', width: 120, ellipsis: true },
     {
-      title: '操作', width: 240, render: (_, r) => (
+      title: '操作', width: 280, render: (_, r) => (
         <Space>
           <Button type="link" icon={<EditOutlined />} onClick={() => handleEdit(r)}>编辑</Button>
           {r.status !== '停用' && <Button type="link" onClick={() => handleStatus(r.id, '停用')}>停用</Button>}
           {r.status !== '黑名单' && <Button type="link" danger onClick={() => handleStatus(r.id, '黑名单')}>黑名单</Button>}
           {r.status !== '正常' && <Button type="link" onClick={() => handleStatus(r.id, '正常')}>恢复</Button>}
+          <Button type="link" danger icon={<DeleteOutlined />} onClick={() => handleDelete(r)}>删除</Button>
         </Space>
       ),
     },

@@ -15,7 +15,7 @@ export default function Reports() {
   const internalOutbounds = getData('internalOutbounds');
   const batchCosts = getData('batchCosts');
   const assemblyInbounds = getData('assemblyInbounds');
-  const materials = getData('materials');
+  const materials = getData('materialInfos');
 
   const stats = useMemo(() => {
     const inRange = (date) => {
@@ -47,7 +47,7 @@ export default function Reports() {
     const categoryStats = {};
     activeBatches.forEach(b => {
       const mat = materials.find(m => m.id === b.materialId);
-      const cat = mat?.category || '未分类';
+      const cat = mat?.categoryName || '未分类';
       if (!categoryStats[cat]) categoryStats[cat] = { qty: 0, value: 0, batches: 0 };
       categoryStats[cat].qty += b.remainQty;
       categoryStats[cat].value += b.totalCost;
@@ -86,10 +86,11 @@ export default function Reports() {
         <Select value={category} onChange={setCategory} style={{ width: 150 }}
           options={[
             { value: 'all', label: '全部分类' },
-            { value: '物料', label: '物料' },
             { value: '成品', label: '成品' },
-            { value: '循环工具', label: '循环工具' },
-            { value: '一次性低值耗材', label: '低值耗材' },
+            { value: '半成品', label: '半成品' },
+            { value: '零配件', label: '零配件' },
+            { value: '材料', label: '材料' },
+            { value: '其它', label: '其它' },
           ]}
         />
       </Space>

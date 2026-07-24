@@ -29,7 +29,6 @@ const menuItems = [
     key: 'basic', label: '基础数据', type: 'group',
     children: [
       { key: '/supplier', icon: <TeamOutlined />, label: '供应商档案' },
-      { key: '/material', icon: <DatabaseOutlined />, label: '物料主档案' },
       { key: '/supply-archive', icon: <FileSearchOutlined />, label: '供货档案' },
     ],
   },

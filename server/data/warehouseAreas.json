@@ -1,0 +1,32 @@
+[
+  {
+    "id": "AR001",
+    "warehouseId": "WH001",
+    "name": "待入库区",
+    "code": "A01-01",
+    "status": "启用",
+    "manager": "",
+    "createTime": "2023-12-23",
+    "updateTime": "2023-12-23"
+  },
+  {
+    "id": "AR002",
+    "warehouseId": "WH001",
+    "name": "良品区",
+    "code": "A01-02",
+    "status": "启用",
+    "manager": "",
+    "createTime": "2023-03-14",
+    "updateTime": "2023-03-14"
+  },
+  {
+    "id": "AR003",
+    "warehouseId": "WH001",
+    "name": "报废区",
+    "code": "A01-03",
+    "status": "启用",
+    "manager": "",
+    "createTime": "2023-03-14",
+    "updateTime": "2023-03-14"
+  }
+]

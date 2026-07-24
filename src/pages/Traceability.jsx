@@ -11,7 +11,7 @@ export default function Traceability() {
 
   const handleSearch = () => {
     if (!keyword.trim()) return;
-    const materials = getData('materials');
+    const materials = getData('materialInfos');
     const batchCosts = getData('batchCosts');
     const purchaseInbounds = getData('purchaseInbounds');
     const assemblyInbounds = getData('assemblyInbounds');
@@ -51,13 +51,12 @@ export default function Traceability() {
             <Descriptions bordered size="small" column={3}>
               <Descriptions.Item label="物料编码">{results.mat.id}</Descriptions.Item>
               <Descriptions.Item label="物料名称">{results.mat.name}</Descriptions.Item>
-              <Descriptions.Item label="分类"><Tag>{results.mat.category}</Tag></Descriptions.Item>
-              <Descriptions.Item label="原厂品牌">{results.mat.brand}</Descriptions.Item>
+              <Descriptions.Item label="分类"><Tag>{results.mat.categoryName}</Tag></Descriptions.Item>
+              <Descriptions.Item label="原厂品牌">{results.mat.manufacturer}</Descriptions.Item>
               <Descriptions.Item label="型号">{results.mat.model}</Descriptions.Item>
               <Descriptions.Item label="版本">{results.mat.version}</Descriptions.Item>
-              <Descriptions.Item label="规格">{results.mat.spec}</Descriptions.Item>
-              <Descriptions.Item label="状态"><Tag color={results.mat.status === '正常' ? 'green' : 'red'}>{results.mat.status}</Tag></Descriptions.Item>
-              <Descriptions.Item label="安全库存">{results.mat.safetyStock}</Descriptions.Item>
+              <Descriptions.Item label="规格型号">{results.mat.model}</Descriptions.Item>
+              <Descriptions.Item label="状态"><Tag color={results.mat.status === '启用' ? 'green' : 'red'}>{results.mat.status}</Tag></Descriptions.Item>
             </Descriptions>
           </Panel>
 

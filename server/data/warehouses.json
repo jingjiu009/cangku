@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WH001",
+    "name": "黄埔大道仓库",
+    "code": "A01",
+    "status": "启用",
+    "type": "成品仓",
+    "manager": "钟玲",
+    "createTime": "2022-01-07",
+    "updateTime": "2022-01-07"
+  },
+  {
+    "id": "WH002",
+    "name": "天河仓",
+    "code": "B02",
+    "status": "启用",
+    "type": "半成品仓",
+    "manager": "冯工",
+    "createTime": "2022-01-07",
+    "updateTime": "2022-01-07"
+  },
+  {
+    "id": "WH003",
+    "name": "新造仓",
+    "code": "B03",
+    "status": "停用",
+    "type": "物料仓",
+    "manager": "冯工",
+    "createTime": "2022-01-07",
+    "updateTime": "2022-01-07"
+  }
+]

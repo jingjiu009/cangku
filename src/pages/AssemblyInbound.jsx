@@ -5,7 +5,7 @@ import { getData, setData, genId } from '../data/mockData';
 
 export default function AssemblyInbound() {
   const [list, setList] = useState(getData('assemblyInbounds'));
-  const materials = getData('materials').filter(m => m.category === '成品' && m.status === '正常');
+  const materials = getData('materialInfos').filter(m => m.attribute === '成品' && m.status === '启用');
   const batchCosts = getData('batchCosts');
   const [modalOpen, setModalOpen] = useState(false);
   const [form] = Form.useForm();

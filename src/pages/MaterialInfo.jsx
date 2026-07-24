@@ -1,10 +1,10 @@
 import { useState, useEffect, useRef } from 'react';
 import { Table, Button, Modal, Form, Select, Input, InputNumber, Card, message, Space, Tag, Upload, Divider, Row, Col } from 'antd';
-import { PlusOutlined, SearchOutlined, UploadOutlined, DeleteOutlined, ShopOutlined } from '@ant-design/icons';
+import { PlusOutlined, SearchOutlined, UploadOutlined, DeleteOutlined, ShopOutlined, UserAddOutlined } from '@ant-design/icons';
 import { getData, setData, genId } from '../data/mockData';
 import dayjs from 'dayjs';
 
-const MATERIAL_ATTRIBUTES = ['成品', '半成品', '材料', '其它'];
+const MATERIAL_ATTRIBUTES = ['成品', '半成品', '零配件', '材料', '其它'];
 const UNITS = ['台', '套', '件', '个', '米', '箱'];
 const STATUSES = ['启用', '停用'];
 
@@ -28,7 +28,44 @@ export default function MaterialInfo() {
   const [fileList, setFileList] = useState([]);
   const modalRef = useRef(null);
 
+  // 选择已有供应商弹窗
+  const [selectSupModalOpen, setSelectSupModalOpen] = useState(false);
+  const [supSearch, setSupSearch] = useState('');
+  const [supSelectedKeys, setSupSelectedKeys] = useState([]);
+  const [supArchiveList, setSupArchiveList] = useState([]);
+
   const save = (d) => { setMaterials(d); setData('materialInfos', d); };
+
+  // 一次性同步：把物料信息中已有的供应商全部导入供应商档案
+  useEffect(() => {
+    const allMaterials = getData('materialInfos') || [];
+    const archiveList = getData('suppliers') || [];
+    let changed = false;
+    for (const m of allMaterials) {
+      if (!m.suppliers || !Array.isArray(m.suppliers)) continue;
+      for (const s of m.suppliers) {
+        if (!s.name) continue;
+        const existIdx = archiveList.findIndex(a => a.name === s.name);
+        if (existIdx < 0) {
+          archiveList.push({
+            id: genId('SUP'),
+            name: s.name,
+            contact: s.contact || '',
+            phone: s.phone || '',
+            address: s.address || '',
+            supplyDays: s.deliveryDays ? Number(s.deliveryDays) : 0,
+            status: '正常',
+            remark: '',
+          });
+          changed = true;
+        }
+      }
+    }
+    if (changed) {
+      setData('suppliers', archiveList);
+      console.log('[物料信息] 已同步供应商到档案，当前共', archiveList.length, '条');
+    }
+  }, []);
 
   // 粘贴上传
   useEffect(() => {
@@ -66,9 +103,25 @@ export default function MaterialInfo() {
     return matchCat && matchName && matchMfr && matchStatus;
   });
 
-  // 获取分类选项（只显示一级分类）
-  const rootCategories = categories.filter(c => !c.parentId);
-  const allCategories = categories.filter(c => c.name !== '成品' && c.name !== '半成品');
+  // 获取分类层级路径
+  const getCategoryPath = (categoryId, cats = categories) => {
+    const cat = cats.find(c => c.id === categoryId);
+    if (!cat) return '';
+    if (!cat.parentId || cat.parentId === cat.id) return cat.name;
+    const parentPath = getCategoryPath(cat.parentId, cats);
+    return parentPath ? `${parentPath} > ${cat.name}` : cat.name;
+  };
+
+  // 只显示二级分类（父级是一级分类，且自己不是一级分类）
+  const rootCategoryIds = new Set(
+    categories.filter(c => !c.parentId || c.parentId === c.id).map(c => c.id)
+  );
+  const allCategories = categories
+    .filter(c => c.parentId && rootCategoryIds.has(c.parentId) && c.parentId !== c.id)
+    .map(c => ({
+      ...c,
+      fullPath: getCategoryPath(c.id),
+    }));
 
   // 新增
   const openAddModal = () => {
@@ -113,9 +166,48 @@ export default function MaterialInfo() {
         save([...materials, { ...newRecord, fileList }]);
         message.success('物料添加成功');
       }
+      // 同步供应商到供应商档案
+      syncSuppliersToArchive(suppliers);
       setModalOpen(false);
       setFileList([]);
     });
+  };
+
+  // 将物料中的供应商同步到供应商档案
+  const syncSuppliersToArchive = (supplierList) => {
+    const archiveList = getData('suppliers') || [];
+    let changed = false;
+    for (const s of supplierList) {
+      if (!s.name) continue;
+      const existIdx = archiveList.findIndex(a => a.name === s.name);
+      if (existIdx >= 0) {
+        // 已存在，更新信息
+        archiveList[existIdx] = {
+          ...archiveList[existIdx],
+          contact: s.contact || archiveList[existIdx].contact,
+          phone: s.phone || archiveList[existIdx].phone,
+          address: s.address || archiveList[existIdx].address,
+          supplyDays: s.deliveryDays ? Number(s.deliveryDays) : archiveList[existIdx].supplyDays,
+        };
+        changed = true;
+      } else {
+        // 不存在，新增
+        archiveList.push({
+          id: genId('SUP'),
+          name: s.name,
+          contact: s.contact || '',
+          phone: s.phone || '',
+          address: s.address || '',
+          supplyDays: s.deliveryDays ? Number(s.deliveryDays) : 0,
+          status: '正常',
+          remark: '',
+        });
+        changed = true;
+      }
+    }
+    if (changed) {
+      setData('suppliers', archiveList);
+    }
   };
 
   const handleDelete = (record) => {
@@ -176,8 +268,8 @@ export default function MaterialInfo() {
       {/* 搜索区域 */}
       <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <Space wrap>
-          <Select placeholder="物料类别" value={catFilter} onChange={setCatFilter} style={{ width: 120 }} allowClear>
-            {rootCategories.map(c => <Select.Option key={c.id} value={c.name}>{c.name}</Select.Option>)}
+          <Select placeholder="物料类别" value={catFilter} onChange={setCatFilter} style={{ width: 140 }} allowClear>
+            {allCategories.map(c => <Select.Option key={c.id} value={c.name}>{c.fullPath}</Select.Option>)}
           </Select>
           <Input placeholder="物料名称" value={nameFilter} onChange={e => setNameFilter(e.target.value)} style={{ width: 150 }} allowClear />
           <Input placeholder="生产厂家简称" value={mfrFilter} onChange={e => setMfrFilter(e.target.value)} style={{ width: 150 }} allowClear />
@@ -219,7 +311,7 @@ export default function MaterialInfo() {
               <Col span={8}>
                 <Form.Item name="categoryName" label={<span style={{ fontWeight: 500 }}>物料类别</span>} rules={[{ required: true, message: '请选择物料类别' }]}>
                   <Select placeholder="请选择" style={{ height: 36 }}>
-                    {allCategories.map(c => <Select.Option key={c.id} value={c.name}>{c.name}</Select.Option>)}
+                    {allCategories.map(c => <Select.Option key={c.id} value={c.name}>{c.fullPath}</Select.Option>)}
                   </Select>
                 </Form.Item>
               </Col>
@@ -262,11 +354,6 @@ export default function MaterialInfo() {
               <Col span={8}>
                 <Form.Item name="code" label={<span style={{ fontWeight: 500 }}>物料编码</span>}>
                   <Input disabled placeholder="系统自动生成" style={{ background: '#f9f9f9' }} />
-                </Form.Item>
-              </Col>
-              <Col span={8}>
-                <Form.Item name="costPrice" label={<span style={{ fontWeight: 500 }}>采购成本价</span>}>
-                  <InputNumber min={0} precision={2} style={{ width: '100%' }} addonAfter="元" placeholder="请输入" />
                 </Form.Item>
               </Col>
             </Row>
@@ -339,9 +426,14 @@ export default function MaterialInfo() {
                 <ShopOutlined style={{ fontSize: 14 }} />
                 供应商信息
               </div>
-              <Button type="primary" ghost size="small" icon={<PlusOutlined />} onClick={addSupplier}>
-                添加供应商
-              </Button>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <Button size="small" icon={<UserAddOutlined />} onClick={() => { setSupSearch(''); setSupSelectedKeys([]); setSupArchiveList(getData('suppliers') || []); setSelectSupModalOpen(true); }}>
+                  选择已有供应商
+                </Button>
+                <Button type="primary" ghost size="small" icon={<PlusOutlined />} onClick={addSupplier}>
+                  添加供应商
+                </Button>
+              </div>
             </div>
             {suppliers.length === 0 && (
               <div style={{ textAlign: 'center', padding: '24px 0', color: '#bbb', fontSize: 13 }}>
@@ -411,6 +503,70 @@ export default function MaterialInfo() {
         </Form>
       </Modal>
 
+      {/* 选择已有供应商弹窗 */}
+      <Modal
+        title="选择已有供应商"
+        open={selectSupModalOpen}
+        onCancel={() => setSelectSupModalOpen(false)}
+        width={600}
+        okText="确认添加"
+        cancelText="取消"
+        onOk={() => {
+          console.log('[选择供应商] 选中keys:', supSelectedKeys, '档案列表:', supArchiveList.length);
+          const selected = supArchiveList.filter(s => supSelectedKeys.includes(s.id));
+          console.log('[选择供应商] 筛选出的供应商:', selected);
+          const existNames = new Set(suppliers.map(s => s.name));
+          const newSuppliers = selected.filter(s => !existNames.has(s.name)).map(s => ({
+            id: genId('S'),
+            name: s.name,
+            contact: s.contact || '',
+            phone: s.phone || '',
+            address: s.address || '',
+            quote: '',
+            deliveryDays: s.supplyDays ? String(s.supplyDays) : '',
+          }));
+          console.log('[选择供应商] 去重后新增:', newSuppliers, '当前suppliers:', suppliers);
+          if (newSuppliers.length > 0) {
+            const updated = [...suppliers, ...newSuppliers];
+            setSuppliers(updated);
+            console.log('[选择供应商] 更新后suppliers:', updated);
+            message.success(`已添加 ${newSuppliers.length} 个供应商`);
+          } else {
+            message.info('所选供应商已存在，或未选择供应商');
+          }
+          setSelectSupModalOpen(false);
+        }}
+      >
+        <Input
+          placeholder="搜索供应商名称"
+          value={supSearch}
+          onChange={e => setSupSearch(e.target.value)}
+          prefix={<SearchOutlined style={{ color: '#bbb' }} />}
+          allowClear
+          style={{ marginBottom: 12 }}
+        />
+        <Table
+          rowSelection={{
+            selectedRowKeys: supSelectedKeys,
+            onChange: keys => {
+              console.log('[选择供应商] 勾选变化:', keys);
+              setSupSelectedKeys(keys);
+            },
+          }}
+          columns={[
+            { title: '供应商名称', dataIndex: 'name', width: 160 },
+            { title: '联系人', dataIndex: 'contact', width: 100 },
+            { title: '电话', dataIndex: 'phone', width: 120 },
+            { title: '状态', dataIndex: 'status', width: 80, render: v => <Tag color={v === '正常' ? 'green' : 'red'}>{v}</Tag> },
+          ]}
+          dataSource={supArchiveList.filter(s => !supSearch || s.name.includes(supSearch))}
+          rowKey="id"
+          size="small"
+          pagination={false}
+          scroll={{ y: 320 }}
+        />
+      </Modal>
+
       {/* 查看弹窗 */}
       <Modal title="查看物料信息" open={viewModalOpen} onCancel={() => setViewModalOpen(false)} footer={null} width={700}>
         {viewRecord && (
@@ -423,7 +579,6 @@ export default function MaterialInfo() {
             <div><b>生产厂家：</b>{viewRecord.manufacturer}</div>
             <div><b>型号规格：</b>{viewRecord.model}</div>
             <div><b>状态：</b>{viewRecord.status}</div>
-            <div><b>采购成本价：</b>¥{viewRecord.costPrice || 0}</div>
             <div><b>备注：</b>{viewRecord.remark || '-'}</div>
           </div>
         )}

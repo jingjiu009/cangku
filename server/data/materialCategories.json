@@ -1,0 +1,117 @@
+[
+  {
+    "id": "CAT001",
+    "name": "摄像头",
+    "sort": 2,
+    "updater": "当前操作员",
+    "updateTime": "2026-07-24 11:24:46"
+  },
+  {
+    "id": "CAT002",
+    "name": "算法摄像头",
+    "parentId": "CAT001",
+    "sort": 1,
+    "updater": "当前操作员",
+    "updateTime": "2026-07-24 11:25:52"
+  },
+  {
+    "id": "CAT003",
+    "name": "半球摄像头",
+    "parentId": "CAT001",
+    "sort": 2,
+    "updater": "当前操作员",
+    "updateTime": "2026-07-24 11:26:08"
+  },
+  {
+    "id": "CAT004",
+    "name": "球形摄像头",
+    "parentId": "CAT001",
+    "sort": 3,
+    "updater": "当前操作员",
+    "updateTime": "2026-07-24 11:26:16"
+  },
+  {
+    "id": "CAT005",
+    "name": "主机",
+    "sort": 1,
+    "updater": "当前操作员",
+    "updateTime": "2026-07-24 11:24:37"
+  },
+  {
+    "id": "CAT006",
+    "name": "终端主机",
+    "parentId": "CAT005",
+    "sort": 1,
+    "updater": "当前操作员",
+    "updateTime": "2026-07-24 11:35:36"
+  },
+  {
+    "id": "CATmrydp1r3vchi6",
+    "name": "存储",
+    "sort": 3,
+    "updater": "当前操作员",
+    "updateTime": "2026-07-24 11:26:26"
+  },
+  {
+    "id": "CATmrydpc3k6lyb8",
+    "parentId": "CATmrydp1r3vchi6",
+    "name": "存储卡",
+    "sort": 1,
+    "updater": "当前操作员",
+    "updateTime": "2026-07-24 11:37:51"
+  },
+  {
+    "id": "CATmrydplrqa5hkb",
+    "parentId": "CATmrydp1r3vchi6",
+    "name": "固态硬盘",
+    "sort": 2,
+    "updater": "当前操作员",
+    "updateTime": "2026-07-24 11:38:02"
+  },
+  {
+    "id": "CATmrydq08mtjij0",
+    "parentId": "CAT001",
+    "name": "防暴摄像头",
+    "sort": 4,
+    "updater": "当前操作员",
+    "updateTime": "2026-07-24 11:27:11"
+  },
+  {
+    "id": "CATmrydqtxi53rlj",
+    "name": "通讯卡",
+    "sort": 4,
+    "updater": "当前操作员",
+    "updateTime": "2026-07-24 11:27:50"
+  },
+  {
+    "id": "CATmrydr41ifryl1",
+    "parentId": "CATmrydqtxi53rlj",
+    "name": "物联网卡",
+    "sort": 1,
+    "updater": "当前操作员",
+    "updateTime": "2026-07-24 11:40:15"
+  },
+  {
+    "id": "CATmrydreg77swwh",
+    "name": "线束",
+    "sort": 5,
+    "updater": "当前操作员",
+    "updateTime": "2026-07-24 11:28:16"
+  },
+  {
+    "id": "CATmrydrkjjo6lyc",
+    "parentId": "CATmrydreg77swwh",
+    "name": "网线",
+    "sort": 1,
+    "updater": "当前操作员",
+    "updateTime": "2026-07-24 11:28:24"
+  },
+  {
+    "id": "CATmrydrq0vf4ru6",
+    "parentId": "CATmrydreg77swwh",
+    "name": "电源线",
+    "sort": 2,
+    "updater": "当前操作员",
+    "updateTime": "2026-07-24 11:28:31"
+  }
+]

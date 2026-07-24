@@ -1,0 +1,32 @@
+[
+  {
+    "id": "SH001",
+    "areaId": "AR001",
+    "name": "零件货架",
+    "code": "A01-01-01",
+    "status": "启用",
+    "manager": "",
+    "createTime": "2022-12-04",
+    "updateTime": "2022-12-04"
+  },
+  {
+    "id": "SH002",
+    "areaId": "AR001",
+    "name": "线束货架",
+    "code": "A01-01-02",
+    "status": "启用",
+    "manager": "",
+    "createTime": "2023-11-04",
+    "updateTime": "2023-11-04"
+  },
+  {
+    "id": "SH003",
+    "areaId": "AR001",
+    "name": "电源货架",
+    "code": "A01-01-03",
+    "status": "启用",
+    "manager": "",
+    "createTime": "2023-11-18",
+    "updateTime": "2023-11-18"
+  }
+]
