@@ -1,5 +1,5 @@
-// 仓管系统 数据层 - 后端 API + localStorage 缓存
-const API_BASE = 'http://localhost:3001/api';
+// 仓管系统 数据层 - 同源后端 API + localStorage 缓存
+const API_BASE = '/api';
 
 const TABLE_MAP = {
   suppliers: 'suppliers',
