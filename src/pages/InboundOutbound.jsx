@@ -1,495 +1,145 @@
 import { useState } from 'react';
-import { Table, Button, Modal, Form, Select, InputNumber, DatePicker, Input, Card, message, Space, Tag, Tabs, Upload } from 'antd';
-import { PlusOutlined, SearchOutlined, UploadOutlined } from '@ant-design/icons';
-import { getData, setData, genId } from '../data/mockData';
+import { Table, Card, Input, Button, Select, DatePicker, Tag, message } from 'antd';
+import { SearchOutlined, DownloadOutlined } from '@ant-design/icons';
+import { getData } from '../data/mockData';
 import dayjs from 'dayjs';
 
-const PART_CATEGORIES = ['成品', '半成品', '零配件', '材料', '其它'];
-const INBOUND_TYPES = ['采购入库', '装配入库', '退货入库'];
-const OUTBOUND_TYPES = ['销售出库', '内部领用', '工具领用'];
-const RETURN_REASONS = ['质量问题', '错发', '恶意损坏', '其他'];
-const INSPECTION_RESULTS = ['合格重新入库', '维修返工', '报废', '客户索赔'];
-const AREAS = ['良品区', '待检区', '不良品区', '退货区', '报废区', '低值易耗品库'];
-const DEPARTMENTS = ['硬件研发', '生产部', '行政部', '采购部'];
-const RETURN_STATUSES = ['未归还', '已归还', '丢失报废'];
+const { RangePicker } = DatePicker;
 
 export default function InboundOutbound() {
-  const [activeTab, setActiveTab] = useState('inbound');
-  const [records, setRecords] = useState(getData('ioRecords') || []);
-  const [partsCatalog, setPartsCatalog] = useState(getData('partsCatalog') || []);
-  const [batchCosts, setBatchCosts] = useState(getData('batchCosts'));
-  const materials = getData('materialInfos');
-  const suppliers = getData('suppliers').filter(s => s.status === '正常');
+  const ioRecords = getData('ioRecords') || [];
+  const materialInfos = getData('materialInfos') || [];
+  const warehouses = getData('warehouses') || [];
 
   // 搜索
-  const [search, setSearch] = useState('');
+  const [orderNoFilter, setOrderNoFilter] = useState('');
+  const [directionFilter, setDirectionFilter] = useState('');
   const [dateRange, setDateRange] = useState(null);
+  const [warehouseFilter, setWarehouseFilter] = useState('');
+  const [materialFilter, setMaterialFilter] = useState('');
 
-  // 入库弹窗
-  const [inboundModalOpen, setInboundModalOpen] = useState(false);
-  const [inboundForm] = Form.useForm();
-  const [inboundItems, setInboundItems] = useState([]);
-  const [inboundType, setInboundType] = useState('采购入库');
+  // 所有数据统一从 ioRecords 读取（所有出入库操作最终都会写入 ioRecords）
+  const allRecords = ioRecords.map(r => ({
+    ...r,
+    businessType: r.type || r.remark?.split(' - ')[0] || '-',
+  }));
 
-  // 出库弹窗
-  const [outboundModalOpen, setOutboundModalOpen] = useState(false);
-  const [outboundForm] = Form.useForm();
-  const [outboundItems, setOutboundItems] = useState([]);
-  const [outboundType, setOutboundType] = useState('销售出库');
-
-  // 物料编辑弹窗
-  const [partEditOpen, setPartEditOpen] = useState(false);
-  const [partEditForm] = Form.useForm();
-
-  const saveRecords = (d) => { setRecords(d); setData('ioRecords', d); };
-  const saveParts = (d) => { setPartsCatalog(d); setData('partsCatalog', d); };
-  const saveBatchCosts = (d) => { setBatchCosts(d); setData('batchCosts', d); };
-
-  // ========== 主列表过滤 ==========
-  const filteredRecords = records.filter(r => {
-    const matchSearch = !search ||
-      r.id.includes(search) || r.department.includes(search) ||
-      r.partName.includes(search) || r.manufacturer.includes(search) ||
-      r.model.includes(search) || r.handler.includes(search);
-    const matchDate = !dateRange || (
-      dayjs(r.dateTime).isAfter(dateRange[0].startOf('day')) &&
-      dayjs(r.dateTime).isBefore(dateRange[1].endOf('day'))
-    );
-    return matchSearch && matchDate;
+  // 按物料+仓库分组，按时间排序，计算期初/本期/期末
+  const groupKey = (r) => `${r.materialCode || r.materialName}_${r.warehouseName}`;
+  const groups = {};
+  allRecords.forEach(r => {
+    const key = groupKey(r);
+    if (!groups[key]) groups[key] = [];
+    groups[key].push(r);
   });
 
-  // ========== 入库操作 ==========
-  const openInboundModal = (type) => {
-    setInboundType(type);
-    inboundForm.resetFields();
-    setInboundItems([]);
-    setInboundModalOpen(true);
-  };
-
-  const addInboundItem = () => {
-    const name = prompt('请输入物料名称:');
-    if (!name) return;
-    const existing = inboundItems.find(i => i.partName === name);
-    if (existing) { message.error('该物料已添加'); return; }
-    const mat = materials.find(m => m.name === name);
-    setInboundItems([...inboundItems, {
-      partName: name,
-      category: mat?.category || '物料',
-      manufacturer: mat?.manufacturer || '',
-      model: mat?.model || '',
-      version: mat?.version || '',
-      supplier: '',
-      unitPrice: 0,
-      quantity: 1,
-      applicant: '',
-    }]);
-  };
-
-  const updateInboundItem = (idx, field, val) => {
-    const it = [...inboundItems];
-    it[idx][field] = val;
-    setInboundItems(it);
-  };
-
-  const removeInboundItem = (idx) => {
-    setInboundItems(inboundItems.filter((_, i) => i !== idx));
-  };
-
-  const handleInboundOk = () => {
-    inboundForm.validateFields().then(v => {
-      const now = new Date().toLocaleString();
-      const newRecords = inboundItems.map(item => ({
-        id: genId('IO'),
-        dateTime: now,
-        department: v.department || '',
-        partCategory: item.category,
-        partName: item.partName,
-        manufacturer: item.manufacturer,
-        model: item.model,
-        version: item.version,
-        quantity: item.quantity,
-        direction: '入库',
-        status: '已入库',
-        handler: v.handler || '当前操作员',
-        warehouseManager: v.warehouseManager || '',
-        inboundType,
-        remark: v.remark || '',
-        supplier: item.supplier,
-        unitPrice: item.unitPrice,
-      }));
-      saveRecords([...records, ...newRecords]);
-
-      // 如果是采购入库，生成批次条码
-      if (inboundType === '采购入库') {
-        const newBatches = inboundItems.filter(i => i.quantity > 0).map(item => {
-          const barcode = 'BC' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).substr(2, 3).toUpperCase();
-          return {
-            id: genId('BAT'), barcode,
-            materialId: item.partName, materialName: item.partName,
-            supplierName: item.supplier, price: item.unitPrice,
-            goodQty: item.quantity, remainQty: item.quantity,
-            totalCost: item.quantity * item.unitPrice,
-            date: new Date().toLocaleDateString(),
-            warehouse: '主仓库', area: '良品区', shelf: '',
-            status: '良品', warrantyEnd: '', source: '采购入库',
-          };
-        });
-        saveBatchCosts([...batchCosts, ...newBatches]);
-      }
-
-      message.success(`入库成功，共 ${newRecords.length} 条记录`);
-      setInboundModalOpen(false);
-    });
-  };
-
-  // ========== 出库操作 ==========
-  const openOutboundModal = (type) => {
-    setOutboundType(type);
-    outboundForm.resetFields();
-    setOutboundItems([]);
-    setOutboundModalOpen(true);
-  };
-
-  const scanOutboundBarcode = () => {
-    const bc = prompt('请输入物料/成品条码（模拟扫码）:');
-    if (!bc) return;
-    const batch = batchCosts.find(b => b.barcode === bc);
-    if (!batch) { message.error('条码不存在'); return; }
-    if (batch.remainQty <= 0) { message.error('该批次库存不足'); return; }
-    if (outboundItems.find(i => i.barcode === bc)) { message.error('该条码已添加'); return; }
-    setOutboundItems([...outboundItems, {
-      barcode: bc, partName: batch.materialName, category: '物料',
-      manufacturer: '', model: '', version: '',
-      cost: batch.price, quantity: 1, sellPrice: 0,
-    }]);
-  };
-
-  const addOutboundItemManual = () => {
-    const name = prompt('请输入物料/成品名称:');
-    if (!name) return;
-    const mat = materials.find(m => m.name === name);
-    if (!mat) { message.error('物料不存在'); return; }
-    if (outboundItems.find(i => i.partName === name)) { message.error('该物料已添加'); return; }
-    setOutboundItems([...outboundItems, {
-      barcode: '', partName: name, category: mat.category,
-      manufacturer: mat.manufacturer || '', model: mat.model || '', version: mat.version || '',
-      cost: 0, quantity: 1, sellPrice: 0,
-    }]);
-  };
-
-  const updateOutboundItem = (idx, field, val) => {
-    const it = [...outboundItems];
-    it[idx][field] = val;
-    setOutboundItems(it);
-  };
-
-  const removeOutboundItem = (idx) => {
-    setOutboundItems(outboundItems.filter((_, i) => i !== idx));
-  };
-
-  const handleOutboundOk = () => {
-    outboundForm.validateFields().then(v => {
-      const now = new Date().toLocaleString();
-      const totalCost = outboundItems.reduce((s, i) => s + i.cost * i.quantity, 0);
-      const totalSales = outboundItems.reduce((s, i) => s + i.sellPrice * i.quantity, 0);
-      const newRecords = outboundItems.map(item => ({
-        id: genId('IO'),
-        dateTime: now,
-        department: v.department || '',
-        partCategory: item.category,
-        partName: item.partName,
-        manufacturer: item.manufacturer,
-        model: item.model,
-        version: item.version,
-        quantity: item.quantity,
-        direction: '出库',
-        status: '已出库',
-        handler: v.handler || '当前操作员',
-        warehouseManager: v.warehouseManager || '',
-        outboundType,
-        customer: v.customer || '',
-        totalCost: item.cost * item.quantity,
-        totalSales: item.sellPrice * item.quantity,
-        remark: v.remark || '',
-      }));
-      saveRecords([...records, ...newRecords]);
-
-      // 扣减批次库存
-      const bcs = getData('batchCosts');
-      outboundItems.forEach(i => {
-        if (i.barcode) {
-          const b = bcs.find(x => x.barcode === i.barcode);
-          if (b) b.remainQty -= i.quantity;
-        }
+  const calculatedRecords = [];
+  Object.values(groups).forEach(group => {
+    group.sort((a, b) => dayjs(a.time).valueOf() - dayjs(b.time).valueOf());
+    let runningStock = 0;
+    group.forEach(r => {
+      const beginStock = runningStock;
+      const change = r.direction === '入库' ? (r.quantity || 0) : -(r.quantity || 0);
+      const endStock = beginStock + change;
+      const mat = materialInfos.find(m => m.code === r.materialCode || m.name === r.materialName);
+      calculatedRecords.push({
+        ...r,
+        beginStock,
+        change,
+        endStock,
+        materialCategory: mat?.categoryName || r.materialCategory || '',
       });
-      saveBatchCosts(bcs);
-
-      message.success(`出库成功，共 ${newRecords.length} 条记录`);
-      setOutboundModalOpen(false);
+      runningStock = endStock;
     });
-  };
-
-  // ========== 物料管理 ==========
-  // 物料管理弹窗
-  const [partsModalOpen, setPartsModalOpen] = useState(false);
-  const [editingPart, setEditingPart] = useState(null);
-  const [partsSearch, setPartsSearch] = useState('');
-  const [partsCatFilter, setPartsCatFilter] = useState('all');
-
-  const openPartsModal = (part = null) => {
-    setEditingPart(part);
-    if (part) {
-      partEditForm.setFieldsValue(part);
-    } else {
-      partEditForm.resetFields();
-    }
-    setPartEditOpen(true);
-  };
-
-  const handlePartsEditOk = () => {
-    partEditForm.validateFields().then(v => {
-      if (editingPart) {
-        saveParts(partsCatalog.map(p => p.id === editingPart.id ? { ...p, ...v } : p));
-        message.success('物料修改成功');
-      } else {
-        saveParts([...partsCatalog, { ...v, id: genId('P') }]);
-        message.success('物料添加成功');
-      }
-      setPartEditOpen(false);
-    });
-  };
-  const deletePart = (id) => {
-    saveParts(partsCatalog.filter(p => p.id !== id));
-    message.success('物料已删除');
-  };
-
-  const filteredParts = partsCatalog.filter(p => {
-    const matchSearch = !partsSearch || p.partName.includes(partsSearch) || p.manufacturer.includes(partsSearch);
-    const matchCat = partsCatFilter === 'all' || p.category === partsCatFilter;
-    return matchSearch && matchCat;
   });
 
-  // ========== 库存查看 ==========
-  const inventoryData = batchCosts.filter(b => b.remainQty > 0).map(b => {
-    const mat = materials.find(m => m.id === b.materialId);
-    return { ...b, categoryName: mat?.categoryName || '' };
+  // 过滤
+  const filteredRecords = calculatedRecords.filter(r => {
+    if (orderNoFilter && !r.orderNo.includes(orderNoFilter)) return false;
+    if (directionFilter && r.direction !== directionFilter) return false;
+    if (warehouseFilter && r.warehouseName !== warehouseFilter) return false;
+    if (materialFilter && !r.materialName.includes(materialFilter)) return false;
+    if (dateRange && !dayjs(r.time).isBetween(dateRange[0], dateRange[1], 'day', '[]')) return false;
+    return true;
   });
 
-  // ========== 主列表列定义 ==========
-  const mainColumns = [
-    { title: '时间', dataIndex: 'dateTime', width: 160 },
-    { title: '部门', dataIndex: 'department', width: 100 },
-    { title: '物料类别', dataIndex: 'partCategory', width: 100, render: v => <Tag>{v}</Tag> },
-    { title: '物料名称', dataIndex: 'partName', width: 130 },
-    { title: '厂家', dataIndex: 'manufacturer', width: 120 },
-    { title: '型号', dataIndex: 'model', width: 100 },
-    { title: '版本规格', dataIndex: 'version', width: 90 },
-    { title: '数量', dataIndex: 'quantity', width: 80 },
-    { title: '方向', dataIndex: 'direction', width: 80, render: v => <Tag color={v === '入库' ? 'green' : 'blue'}>{v}</Tag> },
-    { title: '状态', dataIndex: 'status', width: 90, render: v => <Tag color={v.includes('已') ? 'green' : 'orange'}>{v}</Tag> },
-    { title: '经办人', dataIndex: 'handler', width: 100 },
-    { title: '仓管', dataIndex: 'warehouseManager', width: 90 },
-    {
-      title: '操作', width: 100, render: (_, r) => (
-        <Button type="link" size="small" danger onClick={() => {
-          saveRecords(records.filter(x => x.id !== r.id));
-          message.success('记录已删除');
-        }}>删除</Button>
-      ),
-    },
-  ];
+  // 排序：按时间倒序
+  filteredRecords.sort((a, b) => dayjs(b.time).valueOf() - dayjs(a.time).valueOf());
 
-  const inventoryColumns = [
-    { title: '批次条码', dataIndex: 'barcode', width: 140, render: v => <Tag color="blue">{v}</Tag> },
-    { title: '物料名称', dataIndex: 'materialName', width: 130 },
-    { title: '分类', dataIndex: 'categoryName', width: 100 },
-    { title: '供应商', dataIndex: 'supplierName', width: 150 },
-    { title: '采购单价', dataIndex: 'price', width: 100, render: v => `¥${v}` },
-    { title: '入库数量', dataIndex: 'goodQty', width: 90 },
-    { title: '剩余库存', dataIndex: 'remainQty', width: 90, render: v => <Tag color={v > 0 ? 'green' : 'red'}>{v}</Tag> },
-    { title: '批次总成本', dataIndex: 'totalCost', width: 120, render: v => `¥${v?.toFixed(2)}` },
-    { title: '库区', dataIndex: 'area', width: 90 },
-    { title: '入库日期', dataIndex: 'date', width: 110 },
-  ];
+  const handleExport = () => {
+    message.success('导出功能开发中');
+  };
 
-  const tabItems = [
+  const columns = [
+    { title: '序号', key: 'index', width: 60, render: (_, __, i) => filteredRecords.length - i },
+    { title: '单号', dataIndex: 'orderNo', width: 160 },
+    { title: '业务类型', dataIndex: 'businessType', width: 110 },
     {
-      key: 'inbound',
-      label: '入库登记',
-      children: (
-        <>
-          <div style={{ marginBottom: 16, display: 'flex', gap: 8 }}>
-            {INBOUND_TYPES.map(t => (
-              <Button key={t} type="primary" onClick={() => openInboundModal(t)}>
-                {t}
-              </Button>
-            ))}
-            <Button onClick={() => setPartsModalOpen(true)}>增加物料</Button>
-          </div>
-          <Table columns={mainColumns.filter(c => c.dataIndex !== 'direction' || true)}
-            dataSource={filteredRecords.filter(r => r.direction === '入库')}
-            rowKey="id" pagination={{ pageSize: 10 }} scroll={{ x: 1400 }} />
-        </>
-      ),
+      title: '方向', dataIndex: 'direction', width: 80,
+      render: v => <Tag color={v === '入库' ? 'blue' : 'orange'}>{v}</Tag>,
     },
+    { title: '入库仓库', dataIndex: 'warehouseName', width: 110 },
+    { title: '物料类别', dataIndex: 'materialCategory', width: 100 },
+    { title: '物料名称', dataIndex: 'materialName', width: 110 },
+    { title: '物料编码', dataIndex: 'materialCode', width: 100 },
+    { title: '期初库存数', dataIndex: 'beginStock', width: 100, align: 'center' },
     {
-      key: 'outbound',
-      label: '去出库',
-      children: (
-        <>
-          <div style={{ marginBottom: 16, display: 'flex', gap: 8 }}>
-            {OUTBOUND_TYPES.map(t => (
-              <Button key={t} type="primary" onClick={() => openOutboundModal(t)}>
-                {t}
-              </Button>
-            ))}
-          </div>
-          <Table columns={mainColumns}
-            dataSource={filteredRecords.filter(r => r.direction === '出库')}
-            rowKey="id" pagination={{ pageSize: 10 }} scroll={{ x: 1400 }} />
-        </>
-      ),
+      title: '本期办理数', dataIndex: 'change', width: 100, align: 'center',
+      render: v => <span style={{ color: v > 0 ? '#52c41a' : v < 0 ? '#ff4d4f' : '' }}>{v > 0 ? `+${v}` : v}</span>,
     },
-    {
-      key: 'inventory',
-      label: '库存查看',
-      children: (
-        <Table columns={inventoryColumns} dataSource={inventoryData}
-          rowKey="id" pagination={{ pageSize: 10 }} scroll={{ x: 1400 }} />
-      ),
-    },
+    { title: '期末库存数', dataIndex: 'endStock', width: 100, align: 'center' },
+    { title: '办理时间', dataIndex: 'time', width: 160 },
+    { title: '办理人', dataIndex: 'handler', width: 90 },
   ];
 
   return (
-    <Card>
-      {/* 搜索区域 */}
-      <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Space>
-          <DatePicker.RangePicker onChange={(dates) => setDateRange(dates)} placeholder={['开始时间', '结束时间']} />
-          <Input prefix={<SearchOutlined />} placeholder="搜索单号/部门/物料名称/厂家/型号/经办人"
-            value={search} onChange={e => setSearch(e.target.value)} style={{ width: 350 }} allowClear />
-        </Space>
-      </div>
-
-      {/* Tab切换 */}
-      <Tabs activeKey={activeTab} onChange={setActiveTab} items={tabItems} />
-
-      {/* 入库登记弹窗 */}
-      <Modal title={`${inboundType} - 入库登记`} open={inboundModalOpen} onOk={handleInboundOk}
-        onCancel={() => setInboundModalOpen(false)} width={900}>
-        <Form form={inboundForm} layout="vertical">
-          <Space size="large" wrap>
-            <Form.Item name="department" label="部门"><Select style={{ width: 130 }} options={DEPARTMENTS.map(d => ({ value: d, label: d }))} /></Form.Item>
-            <Form.Item name="handler" label="经办人"><Input style={{ width: 120 }} /></Form.Item>
-            <Form.Item name="warehouseManager" label="仓管"><Input style={{ width: 120 }} /></Form.Item>
-          </Space>
-          <Form.Item label="物料明细">
-            <Button type="dashed" onClick={addInboundItem} block>+ 添加物料</Button>
-            {inboundItems.length > 0 && (
-              <Table size="small" dataSource={inboundItems} pagination={false} style={{ marginTop: 8 }}
-                columns={[
-                  { title: '类别', dataIndex: 'category', width: 90 },
-                  { title: '物料名称', dataIndex: 'partName', width: 120 },
-                  { title: '厂家', dataIndex: 'manufacturer', width: 100 },
-                  { title: '型号', dataIndex: 'model', width: 90 },
-                  { title: '版本规格', dataIndex: 'version', width: 90 },
-                  { title: '供应商', width: 120, render: (_, __, i) => <Input value={inboundItems[i].supplier} onChange={e => updateInboundItem(i, 'supplier', e.target.value)} style={{ width: 110 }} /> },
-                  { title: '单价', width: 100, render: (_, __, i) => <InputNumber min={0} precision={2} value={inboundItems[i].unitPrice} onChange={v => updateInboundItem(i, 'unitPrice', v)} prefix="¥" style={{ width: 90 }} /> },
-                  { title: '数量', width: 80, render: (_, __, i) => <InputNumber min={1} value={inboundItems[i].quantity} onChange={v => updateInboundItem(i, 'quantity', v)} style={{ width: 70 }} /> },
-                  { title: '操作', width: 60, render: (_, __, i) => <Button type="link" danger size="small" onClick={() => removeInboundItem(i)}>删除</Button> },
-                ]}
-              />
-            )}
-          </Form.Item>
-          <Form.Item name="remark" label="备注"><Input.TextArea rows={2} /></Form.Item>
-        </Form>
-      </Modal>
-
-      {/* 出库办理弹窗 */}
-      <Modal title={`${outboundType} - 出库办理`} open={outboundModalOpen} onOk={handleOutboundOk}
-        onCancel={() => setOutboundModalOpen(false)} width={900}>
-        <Form form={outboundForm} layout="vertical">
-          <Space size="large" wrap>
-            <Form.Item name="department" label="部门"><Select style={{ width: 130 }} options={DEPARTMENTS.map(d => ({ value: d, label: d }))} /></Form.Item>
-            <Form.Item name="handler" label="经办人"><Input style={{ width: 120 }} /></Form.Item>
-            <Form.Item name="warehouseManager" label="仓管"><Input style={{ width: 120 }} /></Form.Item>
-            <Form.Item name="customer" label="客户"><Input style={{ width: 120 }} /></Form.Item>
-          </Space>
-          <Form.Item label="出库明细">
-            <Space style={{ marginBottom: 8 }}>
-              <Button type="dashed" onClick={scanOutboundBarcode}>+ 扫码添加</Button>
-              <Button type="dashed" onClick={addOutboundItemManual}>+ 手工添加</Button>
-            </Space>
-            {outboundItems.length > 0 && (
-              <Table size="small" dataSource={outboundItems} pagination={false} style={{ marginTop: 8 }}
-                columns={[
-                  { title: '序号', width: 60, render: (_, __, i) => i + 1 },
-                  { title: '物料名称', dataIndex: 'partName', width: 120 },
-                  { title: '类别', dataIndex: 'category', width: 80 },
-                  { title: '厂家', dataIndex: 'manufacturer', width: 100 },
-                  { title: '型号', dataIndex: 'model', width: 90 },
-                  { title: '版本规格', dataIndex: 'version', width: 90 },
-                  { title: '数量', width: 80, render: (_, __, i) => <InputNumber min={1} value={outboundItems[i].quantity} onChange={v => updateOutboundItem(i, 'quantity', v)} style={{ width: 70 }} /> },
-                  { title: '操作', width: 60, render: (_, __, i) => <Button type="link" danger size="small" onClick={() => removeOutboundItem(i)}>删除</Button> },
-                ]}
-              />
-            )}
-          </Form.Item>
-          <Form.Item name="remark" label="备注"><Input.TextArea rows={2} /></Form.Item>
-        </Form>
-      </Modal>
-
-      {/* 物料管理弹窗 */}
-      <Modal title="物料管理" open={partsModalOpen} onOk={() => setPartsModalOpen(false)}
-        onCancel={() => setPartsModalOpen(false)} width={800} footer={null}>
-        <div style={{ marginBottom: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Space>
-            <Select value={partsCatFilter} onChange={setPartsCatFilter} style={{ width: 120 }}
-              options={[{ value: 'all', label: '全部类别' }, ...PART_CATEGORIES.map(c => ({ value: c, label: c }))]} />
-            <Input prefix={<SearchOutlined />} placeholder="搜索物料名称/厂家" value={partsSearch}
-              onChange={e => setPartsSearch(e.target.value)} style={{ width: 200 }} allowClear />
-          </Space>
-          <Button type="primary" icon={<PlusOutlined />} onClick={() => openPartsModal()}>新增物料</Button>
+    <div>
+      {/* 搜索区 */}
+      <Card style={{ marginBottom: 16 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span style={{ minWidth: 50 }}>单号</span>
+            <Input placeholder="请输入单号" value={orderNoFilter} onChange={e => setOrderNoFilter(e.target.value)} style={{ width: 180 }} />
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span style={{ minWidth: 50 }}>方向</span>
+            <Select placeholder="全部" value={directionFilter} onChange={setDirectionFilter} style={{ width: 150 }} allowClear>
+              <Select.Option value="入库">入库</Select.Option>
+              <Select.Option value="出库">出库</Select.Option>
+            </Select>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span style={{ minWidth: 70 }}>办理时间</span>
+            <RangePicker value={dateRange} onChange={setDateRange} style={{ width: 240 }} />
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span style={{ minWidth: 50 }}>仓库</span>
+            <Select placeholder="全部" value={warehouseFilter} onChange={setWarehouseFilter} style={{ width: 150 }} allowClear>
+              {warehouses.map(w => <Select.Option key={w.id} value={w.name}>{w.name}</Select.Option>)}
+            </Select>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span style={{ minWidth: 70 }}>物料名称</span>
+            <Input placeholder="请输入" value={materialFilter} onChange={e => setMaterialFilter(e.target.value)} style={{ width: 150 }} />
+          </div>
+          <div style={{ display: 'flex', gap: 8, marginLeft: 'auto' }}>
+            <Button type="primary" icon={<DownloadOutlined />} onClick={handleExport}>导出</Button>
+            <Button type="primary" icon={<SearchOutlined />}>查询</Button>
+            <Button onClick={() => { setOrderNoFilter(''); setDirectionFilter(''); setDateRange(null); setWarehouseFilter(''); setMaterialFilter(''); }}>重置</Button>
+          </div>
         </div>
-        <Table size="small" dataSource={filteredParts} rowKey="id" pagination={{ pageSize: 8 }}
-          columns={[
-            { title: '物料名称', dataIndex: 'partName', width: 120 },
-            { title: '类别', dataIndex: 'category', width: 90, render: v => <Tag>{v}</Tag> },
-            { title: '厂家', dataIndex: 'manufacturer', width: 120 },
-            { title: '型号', dataIndex: 'model', width: 100 },
-            { title: '适用产品', dataIndex: 'applicableProduct', width: 120 },
-            {
-              title: '操作', width: 120, render: (_, r) => (
-                <Space>
-                  <Button type="link" size="small" onClick={() => openPartsModal(r)}>编辑</Button>
-                  <Button type="link" size="small" danger onClick={() => deletePart(r.id)}>删除</Button>
-                </Space>
-              ),
-            },
-          ]}
-        />
-      </Modal>
+      </Card>
 
-      {/* 物料编辑弹窗 */}
-      <Modal title={editingPart ? '编辑物料' : '新增物料'} open={partEditOpen} onOk={handlePartsEditOk}
-        onCancel={() => setPartEditOpen(false)} width={600}>
-        <Form form={partEditForm} layout="vertical">
-          <Space size="large">
-            <Form.Item name="partName" label="物料名称" rules={[{ required: true }]}><Input style={{ width: 150 }} /></Form.Item>
-            <Form.Item name="category" label="类别" rules={[{ required: true }]}>
-              <Select style={{ width: 130 }} options={PART_CATEGORIES.map(c => ({ value: c, label: c }))} />
-            </Form.Item>
-          </Space>
-          <Space size="large">
-            <Form.Item name="manufacturer" label="厂家"><Input style={{ width: 150 }} /></Form.Item>
-            <Form.Item name="model" label="型号"><Input style={{ width: 120 }} /></Form.Item>
-          </Space>
-          <Form.Item name="applicableProduct" label="适用产品">
-            <Select mode="multiple" style={{ width: '100%' }} placeholder="选择适用产品"
-              options={materials.filter(m => m.attribute === '成品').map(m => ({ value: m.name, label: m.name }))} />
-          </Form.Item>
-        </Form>
-      </Modal>
-    </Card>
+      {/* 表格 */}
+      <Card>
+        <Table
+          columns={columns}
+          dataSource={filteredRecords}
+          rowKey="id"
+          pagination={{ pageSize: 10, showTotal: t => `共 ${t} 条` }}
+          scroll={{ x: 1500 }}
+        />
+      </Card>
+    </div>
   );
 }

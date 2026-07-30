@@ -13,18 +13,19 @@
     "manufacturerShort": "同进科技",
     "suppliers": [
       {
-        "id": "Smrydza1419sh5",
+        "id": "Sms2yaa31m6a98",
         "name": "广东同进科技有限公司",
         "contact": "张三",
-        "address": "广州天河中山大道11号",
         "phone": "15569698888",
-        "quote": "3000",
+        "address": "广州天河中山大道11号",
+        "quote": "",
         "deliveryDays": "7"
       }
     ],
     "updater": "当前操作员",
-    "updateTime": "2026-07-24 11:35:55",
-    "fileList": []
+    "updateTime": "2026-07-27 16:13:59",
+    "fileList": [],
+    "factoryPrice": 2400
   },
   {
     "id": "MI002",
@@ -40,24 +41,27 @@
     "manufacturerShort": "海康",
     "suppliers": [
       {
-        "id": "Smrye26r5y8oc4",
+        "id": "Sms2yak595c16g",
         "name": "广州海康威视科技有限公司",
         "contact": "李四",
-        "address": "广州黄埔香雪大道11号",
         "phone": "15893635227",
-        "quote": "400",
+        "address": "广州黄埔香雪大道11号",
+        "quote": "",
         "deliveryDays": "3"
       }
     ],
     "updater": "当前操作员",
-    "updateTime": "2026-07-24 11:37:16",
-    "fileList": []
+    "updateTime": "2026-07-27 16:14:08",
+    "fileList": [],
+    "factoryPrice": 350
   },
   {
     "id": "MImrye6c04qlfou",
     "categoryName": "存储卡",
     "name": "128g存储卡",
     "attribute": "零配件",
+    "model": "DS-2CD2T46FWDA3-IS",
+    "version": "V2.0",
     "unit": "件",
     "status": "启用",
     "code": "0003",
@@ -65,18 +69,19 @@
     "manufacturerShort": "闪迪",
     "suppliers": [
       {
-        "id": "Smrye7jbth2246",
+        "id": "Sms2ybiu56bsgi",
         "name": "闪迪科技有限公司",
         "contact": "王五",
-        "address": "",
         "phone": "",
-        "quote": "200",
+        "address": "",
+        "quote": "",
         "deliveryDays": "7"
       }
     ],
     "updater": "当前操作员",
-    "updateTime": "2026-07-24 12:49:21",
-    "fileList": []
+    "updateTime": "2026-07-27 16:14:53",
+    "fileList": [],
+    "factoryPrice": 180
   },
   {
     "id": "MImrye7bb91ec3u",
@@ -100,7 +105,8 @@
     ],
     "updater": "当前操作员",
     "updateTime": "2026-07-24 11:46:37",
-    "fileList": []
+    "fileList": [],
+    "factoryPrice": 20
   },
   {
     "id": "MImrye9tstbpbvm",
@@ -124,7 +130,8 @@
     ],
     "updater": "当前操作员",
     "updateTime": "2026-07-24 11:46:52",
-    "fileList": []
+    "fileList": [],
+    "factoryPrice": 1.5
   },
   {
     "id": "MImryeaw2ka2zy6",
@@ -148,6 +155,7 @@
     ],
     "updater": "当前操作员",
     "updateTime": "2026-07-24 11:47:03",
-    "fileList": []
+    "fileList": [],
+    "factoryPrice": 0.8
   }
 ]

@@ -5,13 +5,16 @@ export const TABLES = [
   'partsCatalog', 'inventoryLedger', 'monthlyChecks', 'toolAssets',
   'materialCategories', 'materialInfos', 'warehouses',
   'warehouseAreas', 'warehouseShelves', 'bomProducts',
+  'salesOutbounds', 'salesDeliveries', 'salesImplementations',
+  'purchaseReturns', 'ioProcessQueue', 'quotationTemplates',
+  'purchaseRequests', 'purchaseDemands', 'paymentTemplates',
 ];
 
 export const DEFAULTS = {
   suppliers: [
-    { id: 'SUP001', name: '深圳科技有限公司', contact: '张三', phone: '13800138001', address: '深圳市南山区', supplyDays: 7, status: '正常', remark: '' },
-    { id: 'SUP002', name: '上海贸易公司', contact: '李四', phone: '13800138002', address: '上海市浦东新区', supplyDays: 5, status: '正常', remark: '' },
-    { id: 'SUP003', name: '广州制造厂', contact: '王五', phone: '13800138003', address: '广州市白云区', supplyDays: 10, status: '停用', remark: '合同到期' },
+    { id: 'GYS001', name: '深圳同进科技有限公司', contact: '张三', phone: '15569698888', address: '广州天河中山大道11号', deliveryDays: 7, status: '正常', remark: '', shortName: '同进科技' },
+    { id: 'GYS002', name: '广州海康威视数字技术有限公司', contact: '李四', phone: '15893635227', address: '广州黄埔香雪大道11号', deliveryDays: 3, status: '正常', remark: '', shortName: '海康威视' },
+    { id: 'GYS003', name: '中国移动通信集团广东有限公司广州分公司', contact: '赵六', phone: '15569698888', address: '广州珠江新城11号', deliveryDays: 2, status: '正常', remark: '', shortName: '广州移动' },
   ],
   materials: [
     { id: 'MAT001', name: '主控电路板V2', category: '物料', brand: '华为', manufacturer: '华为技术', model: 'PCB-M3', version: 'V2.0', spec: '100x80mm', unit: '件', safetyStock: 100, ageWarnDays: 90, defaultArea: '良品区', barcode: true, bomId: 'BOM-FP001', status: '正常', remark: '' },
@@ -22,20 +25,21 @@ export const DEFAULTS = {
     { id: 'MAT006', name: '旧型号传感器', category: '物料', brand: '欧姆龙', manufacturer: 'OMRON', model: 'E3Z-T11', version: 'V1.0', spec: 'NPN', unit: '个', safetyStock: 50, ageWarnDays: 60, defaultArea: '良品区', barcode: true, bomId: '', status: '停产淘汰', remark: '已淘汰' },
   ],
   supplyArchives: [
-    { materialId: 'MI001', supplierId: 'SUP001', supplierName: '深圳科技有限公司', price: 350, minOrder: 10, supplyDays: 7, isDefault: true, startDate: '2025-01-01', endDate: '2026-12-31', warrantyDays: 365, packageSpec: '箱装', badPay: '不良品全额赔付', updater: '张三', updateTime: '2025-01-15' },
-    { materialId: 'MI001', supplierId: 'SUP002', supplierName: '上海贸易公司', price: 380, minOrder: 5, supplyDays: 5, isDefault: false, startDate: '2025-03-01', endDate: '2026-06-30', warrantyDays: 180, packageSpec: '散装', badPay: '不良品换货', updater: '李四', updateTime: '2025-03-10' },
-    { materialId: 'MI002', supplierId: 'SUP001', supplierName: '深圳科技有限公司', price: 520, minOrder: 5, supplyDays: 7, isDefault: true, startDate: '2025-01-01', endDate: '2026-12-31', warrantyDays: 365, packageSpec: '箱装', badPay: '不良品全额赔付', updater: '张三', updateTime: '2025-01-15' },
-    { materialId: 'MI002', supplierId: 'SUP003', supplierName: '广州制造厂', price: 490, minOrder: 10, supplyDays: 10, isDefault: false, startDate: '2025-01-01', endDate: '2026-12-31', warrantyDays: 180, packageSpec: '箱装', badPay: '不良品退换', updater: '王五', updateTime: '2025-02-20' },
+    { materialId: 'MI001', supplierId: 'GYS001', supplierName: '深圳同进科技有限公司', price: 350, minOrder: 10, supplyDays: 7, isDefault: true, startDate: '2025-01-01', endDate: '2026-12-31', warrantyDays: 365, packageSpec: '箱装', badPay: '不良品全额赔付', updater: '张三', updateTime: '2025-01-15' },
+    { materialId: 'MI001', supplierId: 'GYS002', supplierName: '广州海康威视数字技术有限公司', price: 380, minOrder: 5, supplyDays: 5, isDefault: false, startDate: '2025-03-01', endDate: '2026-06-30', warrantyDays: 180, packageSpec: '散装', badPay: '不良品换货', updater: '李四', updateTime: '2025-03-10' },
+    { materialId: 'MI002', supplierId: 'GYS001', supplierName: '深圳同进科技有限公司', price: 520, minOrder: 5, supplyDays: 7, isDefault: true, startDate: '2025-01-01', endDate: '2026-12-31', warrantyDays: 365, packageSpec: '箱装', badPay: '不良品全额赔付', updater: '张三', updateTime: '2025-01-15' },
+    { materialId: 'MI002', supplierId: 'GYS003', supplierName: '中国移动通信集团广东有限公司广州分公司', price: 490, minOrder: 10, supplyDays: 10, isDefault: false, startDate: '2025-01-01', endDate: '2026-12-31', warrantyDays: 180, packageSpec: '箱装', badPay: '不良品退换', updater: '王五', updateTime: '2025-02-20' },
   ],
   purchaseOrders: [],
+  purchaseRequests: [],
+  purchaseDemands: [],
+  paymentTemplates: [
+    { id: 'PT001', printTitle: '采购付款单', showTaxNo: true, showSeal: true, footerNote: '请核对信息后付款' },
+  ],
   purchaseInbounds: [],
   assemblyOutbounds: [],
   batchCosts: [],
-  ioRecords: [
-    { id: 'IO001', dateTime: '2026/01/01 10:21', department: '硬件部', partCategory: '物料', partName: '摄像头', manufacturer: '海康威视', model: '海康02', version: '', quantity: 1, direction: '出库', status: '申请出库', handler: '杨杰峰', warehouseManager: '', remark: '' },
-    { id: 'IO002', dateTime: '2026/01/01 10:21', department: '硬件部', partCategory: '物料', partName: '天线', manufacturer: '金华天线厂', model: '2米', version: '', quantity: 5, direction: '入库', status: '待复核', handler: '钟玲', warehouseManager: '钟玲', remark: '' },
-    { id: 'IO003', dateTime: '2026/01/02 10:21', department: '采购部', partCategory: '物料', partName: '摄像头', manufacturer: '海康威视', model: '海康02', version: '', quantity: 10, direction: '入库', status: '已入库', handler: '钟玲', warehouseManager: '钟玲', remark: '' },
-  ],
+  ioRecords: [],
   partsCatalog: [
     { id: 'P001', partName: '摄像头', category: '物料', manufacturer: '海康威视', model: '海康02', applicableProduct: ['通用'] },
     { id: 'P002', partName: '电缆', category: '耗材品', manufacturer: '', model: '', applicableProduct: ['通用'] },
@@ -106,5 +110,44 @@ export const DEFAULTS = {
         { id: 'BI010', category: '存储', name: '存储', manufacturer: '闪迪', version: 'V1.0', code: '2599', model: '2T' },
       ],
     },
+  ],
+  salesOutbounds: [
+    { id: 'SO001', outboundTime: '2026-04-11 15:37:29', outboundNo: '20260602121516002', productCode: 'cphc000003', quantity: 1, productVersion: '货舱监控-珠电版', productCategory: '货舱监控', implementNo: 'xs0000001-02', salesperson: '吴红柳', customer: '中交三航', vesselName: '中交01', actualPrice: 5000, equipmentCost: 5000, installCost: 0, materialCost: 0, travelCost: 0 },
+    { id: 'SO002', outboundTime: '2026-04-11 15:37:29', outboundNo: '20260602121516002', productCode: 'cphc000004', quantity: 1, productVersion: '江船简易版', productCategory: '客渡船智能监控', implementNo: 'xs0000001-02', salesperson: '吴红柳', customer: '中交三航', vesselName: '中交02', actualPrice: 5000, equipmentCost: 5000, installCost: 0, materialCost: 0, travelCost: 0 },
+    { id: 'SO003', outboundTime: '2026-04-11 15:37:29', outboundNo: '20260602121516002', productCode: 'cphc000005', quantity: 1, productVersion: '江船简易版', productCategory: '客渡船智能监控', implementNo: 'xs0000001-02', salesperson: '吴红柳', customer: '中交三航', vesselName: '中交03', actualPrice: 5000, equipmentCost: 5000, installCost: 1800, materialCost: 19, travelCost: 720 },
+    { id: 'SO004', outboundTime: '2026-04-11 15:37:29', outboundNo: '20260602121516002', productCode: 'cphc000006', quantity: 1, productVersion: '江船简易版', productCategory: '客渡船智能监控', implementNo: 'xs0000001-02', salesperson: '吴红柳', customer: '中交三航', vesselName: '中交08', actualPrice: 5000, equipmentCost: 5000, installCost: 1800, materialCost: 19, travelCost: 720 },
+  ],
+  salesDeliveries: [
+    { id: 'SD002', orderNo: '20260602121516002', implementationId: 'SI002', implementationNo: 'CGY-01-20260601009', customerName: '中远海运', vesselName: '船舶99', productCategory: '货舱监控', productName: '货舱监控-珠电版', contact: '罗永福', contactPhone: '15521237881', mailAddress: '广州南沙区南沙大道99号', status: '已发货', creator: '吴经理', createTime: '2026-04-11 15:37:29' },
+    { id: 'SD003', orderNo: '20260602121516002', implementationId: 'SI002', implementationNo: 'CGY-01-20260601009', customerName: '中远海运', vesselName: '船舶88', productCategory: '货舱监控', productName: '货舱监控-珠电版', contact: '罗永福', contactPhone: '15521237881', mailAddress: '广州南沙区南沙大道99号', status: '已发货', creator: '吴经理', createTime: '2026-04-11 15:37:29' },
+    { id: 'SD004', orderNo: '20260602121516002', implementationId: 'SI002', implementationNo: 'CGY-01-20260601009', customerName: '中远海运', vesselName: '船舶99', productCategory: '货舱监控', productName: '货舱监控-珠电版', contact: '罗永福', contactPhone: '15521237881', mailAddress: '广州南沙区南沙大道99号', status: '已发货', creator: '吴经理', createTime: '2026-04-11 15:37:29' },
+  ],
+  salesImplementations: [
+    { id: 'SI001', projectName: '货舱视频监控监控系统-珠电', companyName: '中远海运', product: '智能监控-专业版(危化品船)', salesAmount: 5000, deviceManager: '', constructionPlanner: '', constructionManager: '', systemConfigManager: '', deliveryManager: '', estimatedShipTime: '', constructionCompleteTime: '', deliveryAcceptTime: '', status: '待处理', stage: '草稿', createTime: '2026-07-17 10:14:03', vessels: [{ id: 'V001', vesselName: '', vesselType: '', productType: '', equipmentConfig: '', contact: '', contactPhone: '', annualFee: '', annualFeeDesc: '', annualFeeStart: '', annualFeeEnd: '', mmsi: '', platforms: [], mailAddress: '' }] },
+    { id: 'SI002', orderNo: 'CGY-01-20260601009', projectName: 'xxxx公司实施申请单', companyName: '中远海运', product: '货舱监控-珠电版', productCategory: '货舱监控', salesAmount: 8000, status: '待发货', stage: '已提交', createTime: '2025-06-06 12:12:12', creator: '吴经理', vessels: [
+      { id: 'V001', vesselName: '船舶88', vesselType: '货船', productType: '货舱监控-珠电版', equipmentConfig: '标配', contact: '罗永福', contactPhone: '15521237881', mailAddress: '广州南沙区南沙大道99号', platforms: [] },
+      { id: 'V002', vesselName: '船舶99', vesselType: '货船', productType: '货舱监控-珠电版', equipmentConfig: '标配', contact: '罗永福', contactPhone: '15521237881', mailAddress: '广州南沙区南沙大道99号', platforms: [] },
+      { id: 'V003', vesselName: '船舶100', vesselType: '货船', productType: '货舱监控-珠电版', equipmentConfig: '标配', contact: '罗永福', contactPhone: '15521237881', mailAddress: '广州南沙区南沙大道99号', platforms: [] },
+    ]},
+    { id: 'SI003', orderNo: 'CGY-01-20260601010', projectName: 'xxxx公司实施申请单', companyName: '中远海运', product: '货舱监控-珠电版', productCategory: '货舱监控', salesAmount: 6000, status: '待发货', stage: '已提交', createTime: '2025-06-06 12:12:12', creator: '吴经理', vessels: [
+      { id: 'V001', vesselName: '船舶1', vesselType: '货船', productType: '货舱监控-珠电版', equipmentConfig: '标配', contact: '罗永福', contactPhone: '15521237881', mailAddress: '广州南沙区南沙大道99号', platforms: [] },
+      { id: 'V002', vesselName: '船舶2', vesselType: '货船', productType: '货舱监控-珠电版', equipmentConfig: '标配', contact: '罗永福', contactPhone: '15521237881', mailAddress: '广州南沙区南沙大道99号', platforms: [] },
+      { id: 'V003', vesselName: '船舶3', vesselType: '货船', productType: '货舱监控-珠电版', equipmentConfig: '标配', contact: '罗永福', contactPhone: '15521237881', mailAddress: '广州南沙区南沙大道99号', platforms: [] },
+    ]},
+  ],
+  purchaseReturns: [
+    { id: 'PR001', orderNo: '20260602121516002', orderName: '录像机采购', supplierName: '海康威视', reason: '物料损坏', warehouseName: '天河仓', createTime: '2026-04-11 15:37:29', creator: '钟玲', status: '已退货', items: [{ materialName: '海螺摄像头', materialCode: '2566', model: '1080p、高清摄像头', orderQty: 100, returnableQty: 20, returnQty: 5, warehouseName: '天河仓' }] },
+    { id: 'PR002', orderNo: '20260602121516002', orderName: '录像机采购', supplierName: '海康威视', reason: '物料损坏', warehouseName: '天河仓', createTime: '2026-04-11 15:37:29', creator: '钟玲', status: '已退货', items: [{ materialName: '算法摄像头', materialCode: '2588', model: '150度、夜视、红外', orderQty: 100, returnableQty: 20, returnQty: 3, warehouseName: '天河仓' }] },
+    { id: 'PR003', orderNo: '20260602121516002', orderName: '录像机采购', supplierName: '海康威视', reason: '物料损坏', warehouseName: '天河仓', createTime: '2026-04-11 15:37:29', creator: '钟玲', status: '已退货', items: [{ materialName: '海螺摄像头', materialCode: '2566', model: '1080p、高清摄像头', orderQty: 100, returnableQty: 20, returnQty: 2, warehouseName: '天河仓' }] },
+    { id: 'PR004', orderNo: '20260602121516002', orderName: '录像机采购', supplierName: '海康威视', reason: '物料损坏', warehouseName: '天河仓', createTime: '2026-04-11 15:37:29', creator: '钟玲', status: '已退货', items: [{ materialName: '算法摄像头', materialCode: '2588', model: '150度、夜视、红外', orderQty: 100, returnableQty: 20, returnQty: 1, warehouseName: '天河仓' }] },
+  ],
+  ioProcessQueue: [],
+  quotationTemplates: [
+    { id: 'QT001', name: 'bbbbbbb', category: '油耗监控系统', version: '整船消耗量监控', status: '启用', updater: '张龙飞', updateTime: '2026-07-27 14:29:22', items: [
+      { id: 'QI001', materialId: 'MI001', materialName: '终端主机3068', materialCode: '0001', model: 'DS-2CD2T26FWDA3-IS', purchaseMethod: '航易采购', manufacturer: '同进科技', quantity: 1, unitPrice: 2400 },
+      { id: 'QI002', materialId: 'MI002', materialName: '终端主机3069', materialCode: '0002', model: 'DS-2CD2T46FWDA3-IS', purchaseMethod: '航易采购', manufacturer: '同进科技', quantity: 1, unitPrice: 2400 },
+      { id: 'QI003', materialId: 'MI003', materialName: '海螺摄像头', materialCode: '2566', model: '1080p', purchaseMethod: '客户自购', manufacturer: '海康', quantity: 1, unitPrice: 0 },
+    ]},
+    { id: 'QT002', name: 'yyyyyyyyy', category: '货舱监控', version: '多镜头分体机（基础版）', status: '启用', updater: '张龙飞', updateTime: '2026-07-27 14:21:04', items: [] },
   ],
 };

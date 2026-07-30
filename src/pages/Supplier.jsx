@@ -46,7 +46,12 @@ export default function Supplier() {
         save(list.map(s => s.id === editing.id ? { ...s, ...v } : s));
         message.success('修改成功');
       } else {
-        save([...list, { ...v, id: 'SUP' + String(list.length + 1).padStart(3, '0'), status: '正常' }]);
+        const maxNum = list.reduce((max, s) => {
+          const num = parseInt(s.id.replace('GYS', ''), 10);
+          return isNaN(num) ? max : Math.max(max, num);
+        }, 0);
+        const newId = 'GYS' + String(maxNum + 1).padStart(3, '0');
+        save([...list, { ...v, id: newId, status: '正常' }]);
         message.success('添加成功');
       }
       setModalOpen(false);
@@ -56,10 +61,10 @@ export default function Supplier() {
   const columns = [
     { title: '供应商编码', dataIndex: 'id', width: 110 },
     { title: '供应商全称', dataIndex: 'name', width: 200 },
+    { title: '简称', dataIndex: 'shortName', width: 120 },
     { title: '联系人', dataIndex: 'contact', width: 100 },
     { title: '联系电话', dataIndex: 'phone', width: 130 },
     { title: '收货地址', dataIndex: 'address', width: 180, ellipsis: true },
-    { title: '供货周期(天)', dataIndex: 'supplyDays', width: 110 },
     { title: '状态', dataIndex: 'status', width: 100, render: v => <Tag color={STATUS_MAP[v]}>{v}</Tag> },
     { title: '备注', dataIndex: 'remark', width: 120, ellipsis: true },
     {
@@ -85,10 +90,10 @@ export default function Supplier() {
       <Modal title={editing ? '编辑供应商' : '新增供应商'} open={modalOpen} onOk={handleOk} onCancel={() => setModalOpen(false)} width={600}>
         <Form form={form} layout="vertical">
           <Form.Item name="name" label="供应商全称" rules={[{ required: true, message: '请输入' }]}><Input /></Form.Item>
+          <Form.Item name="shortName" label="简称"><Input /></Form.Item>
           <Space size="large">
             <Form.Item name="contact" label="联系人" rules={[{ required: true }]}><Input /></Form.Item>
             <Form.Item name="phone" label="联系电话" rules={[{ required: true }]}><Input /></Form.Item>
-            <Form.Item name="supplyDays" label="供货周期(天)"><InputNumber min={0} /></Form.Item>
           </Space>
           <Form.Item name="address" label="收货地址"><Input /></Form.Item>
           <Form.Item name="remark" label="备注"><Input.TextArea rows={2} /></Form.Item>

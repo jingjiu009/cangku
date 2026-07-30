@@ -1,10 +1,11 @@
 [
   {
     "id": "CAT001",
-    "name": "摄像头",
+    "name": "网线",
     "sort": 2,
     "updater": "当前操作员",
-    "updateTime": "2026-07-24 11:24:46"
+    "updateTime": "2026-07-28 17:29:12",
+    "parentId": "CAT005"
   },
   {
     "id": "CAT002",
@@ -32,41 +33,41 @@
   },
   {
     "id": "CAT005",
-    "name": "主机",
+    "name": "通用物料",
     "sort": 1,
     "updater": "当前操作员",
-    "updateTime": "2026-07-24 11:24:37"
+    "updateTime": "2026-07-28 17:28:39"
   },
   {
     "id": "CAT006",
-    "name": "终端主机",
+    "name": "电源",
     "parentId": "CAT005",
     "sort": 1,
     "updater": "当前操作员",
-    "updateTime": "2026-07-24 11:35:36"
+    "updateTime": "2026-07-28 17:32:24"
   },
   {
     "id": "CATmrydp1r3vchi6",
-    "name": "存储",
+    "name": "视频监控物料",
     "sort": 3,
     "updater": "当前操作员",
-    "updateTime": "2026-07-24 11:26:26"
+    "updateTime": "2026-07-28 17:30:21"
   },
   {
     "id": "CATmrydpc3k6lyb8",
     "parentId": "CATmrydp1r3vchi6",
-    "name": "存储卡",
+    "name": "摄像头",
     "sort": 1,
     "updater": "当前操作员",
-    "updateTime": "2026-07-24 11:37:51"
+    "updateTime": "2026-07-28 17:30:47"
   },
   {
     "id": "CATmrydplrqa5hkb",
     "parentId": "CATmrydp1r3vchi6",
-    "name": "固态硬盘",
+    "name": "录像机",
     "sort": 2,
     "updater": "当前操作员",
-    "updateTime": "2026-07-24 11:38:02"
+    "updateTime": "2026-07-28 17:30:56"
   },
   {
     "id": "CATmrydq08mtjij0",
@@ -78,40 +79,57 @@
   },
   {
     "id": "CATmrydqtxi53rlj",
-    "name": "通讯卡",
+    "name": "油耗监控物料",
     "sort": 4,
     "updater": "当前操作员",
-    "updateTime": "2026-07-24 11:27:50"
+    "updateTime": "2026-07-28 17:31:35"
   },
   {
     "id": "CATmrydr41ifryl1",
     "parentId": "CATmrydqtxi53rlj",
-    "name": "物联网卡",
+    "name": "液位流量计",
     "sort": 1,
     "updater": "当前操作员",
-    "updateTime": "2026-07-24 11:40:15"
+    "updateTime": "2026-07-28 17:31:47"
   },
   {
-    "id": "CATmrydreg77swwh",
-    "name": "线束",
+    "id": "CATms4gf7rf67uv6",
+    "parentId": "CAT005",
+    "name": "电源线",
+    "sort": 3,
+    "updater": "当前操作员",
+    "updateTime": "2026-07-28 17:29:23"
+  },
+  {
+    "id": "CATms4gff161hlju",
+    "parentId": "CAT005",
+    "name": "存储",
+    "sort": 4,
+    "updater": "当前操作员",
+    "updateTime": "2026-07-28 17:32:31"
+  },
+  {
+    "id": "CATms4gfu0ioqzbq",
+    "parentId": "CAT005",
+    "name": "SIM卡",
     "sort": 5,
     "updater": "当前操作员",
-    "updateTime": "2026-07-24 11:28:16"
+    "updateTime": "2026-07-28 17:29:52"
   },
   {
-    "id": "CATmrydrkjjo6lyc",
-    "parentId": "CATmrydreg77swwh",
-    "name": "网线",
-    "sort": 1,
+    "id": "CATms4gilj6nfqxs",
+    "parentId": "CAT005",
+    "name": "交换机",
+    "sort": 6,
     "updater": "当前操作员",
-    "updateTime": "2026-07-24 11:28:24"
+    "updateTime": "2026-07-28 17:32:01"
   },
   {
-    "id": "CATmrydrq0vf4ru6",
-    "parentId": "CATmrydreg77swwh",
-    "name": "电源线",
-    "sort": 2,
+    "id": "CATms4gk37x4zqzp",
+    "parentId": "CAT005",
+    "name": "终端主机",
+    "sort": 7,
     "updater": "当前操作员",
-    "updateTime": "2026-07-24 11:28:31"
+    "updateTime": "2026-07-28 17:33:11"
   }
 ]

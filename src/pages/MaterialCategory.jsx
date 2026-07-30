@@ -136,29 +136,29 @@ export default function MaterialCategory() {
       title: '物料类别',
       dataIndex: 'name',
       width: 200,
-      render: (text, record) => (
-        <Space>
-          {!record.parentId && <Tag color="green">一级</Tag>}
-          {record.children ? <FolderOutlined /> : <FileOutlined />}
-          {text}
-          {record.children && record.children.length > 0 && (
-            <Button
-              type="text"
-              size="small"
-              style={{ padding: '0 4px', fontSize: 14, color: '#999' }}
-              onClick={(e) => { e.stopPropagation(); toggleExpand(record); }}
-            >
-              {expandedKeys.includes(record.id) ? '－' : '＋'}
-            </Button>
-          )}
-        </Space>
-      ),
-    },
-    {
-      title: '下级数量',
-      dataIndex: 'childCount',
-      width: 120,
-      render: v => v || 0,
+      render: (text, record) => {
+        const isChild = !!record.parentId;
+        return (
+          <div style={{ paddingLeft: isChild ? 24 : 0 }}>
+            <Space>
+              {!record.parentId && <Tag color="green">一级</Tag>}
+              {record.parentId && <Tag color="blue" style={{ fontSize: 11 }}>二级</Tag>}
+              {record.children ? <FolderOutlined /> : <FileOutlined />}
+              {text}
+              {record.children && record.children.length > 0 && (
+                <Button
+                  type="text"
+                  size="small"
+                  style={{ padding: '0 4px', fontSize: 14, color: '#999' }}
+                  onClick={(e) => { e.stopPropagation(); toggleExpand(record); }}
+                >
+                  {expandedKeys.includes(record.id) ? '－' : '＋'}
+                </Button>
+              )}
+            </Space>
+          </div>
+        );
+      },
     },
     {
       title: '更新人',
@@ -221,6 +221,7 @@ export default function MaterialCategory() {
         dataSource={filteredTree}
         rowKey="id"
         pagination={false}
+        indentSize={32}
         expandable={{
           expandedRowKeys: expandedKeys,
           onExpand: (expanded, record) => toggleExpand(record),

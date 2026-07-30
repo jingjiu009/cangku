@@ -4,7 +4,8 @@ import {
   FileTextOutlined, ImportOutlined, ExportOutlined, BarcodeOutlined,
   UnorderedListOutlined, CalendarOutlined, SafetyCertificateOutlined,
   SearchOutlined, BarChartOutlined, AppstoreOutlined, HomeOutlined,
-  PartitionOutlined,
+  PartitionOutlined, StockOutlined, DollarOutlined, SendOutlined, CarOutlined,
+  EditOutlined, CheckOutlined, FileProtectOutlined,
 } from '@ant-design/icons';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 
@@ -16,7 +17,6 @@ const menuItems = [
     children: [
       { key: '/material-category', icon: <AppstoreOutlined />, label: '物料分类' },
       { key: '/material-info', icon: <DatabaseOutlined />, label: '物料信息' },
-      { key: '/product-bom', icon: <PartitionOutlined />, label: '产品BOM' },
     ],
   },
   {
@@ -26,33 +26,50 @@ const menuItems = [
     ],
   },
   {
-    key: 'basic', label: '基础数据', type: 'group',
+    key: 'basic', label: '供应商管理', type: 'group',
     children: [
       { key: '/supplier', icon: <TeamOutlined />, label: '供应商档案' },
       { key: '/supply-archive', icon: <FileSearchOutlined />, label: '供货档案' },
     ],
   },
   {
-    key: 'purchase', label: '采购入库', type: 'group',
+    key: 'purchase', label: '采购管理', type: 'group',
     children: [
-      { key: '/purchase-order', icon: <FileTextOutlined />, label: '采购申请' },
+      { key: '/purchase-request', icon: <FileTextOutlined />, label: '采购申请' },
+      { key: '/purchase-demand', icon: <UnorderedListOutlined />, label: '采购需求单' },
+      { key: '/purchase-order', icon: <FileProtectOutlined />, label: '采购订单' },
       { key: '/purchase-inbound', icon: <ImportOutlined />, label: '采购入库' },
-      { key: '/batch-cost', icon: <BarcodeOutlined />, label: '批次成本档案' },
+      { key: '/purchase-return', icon: <ExportOutlined />, label: '采购退货' },
     ],
   },
   {
-    key: 'outbound', label: '进出库管理', type: 'group',
+    key: 'inventory', label: '库存管理', type: 'group',
     children: [
-      { key: '/inbound-outbound', icon: <ImportOutlined />, label: '进出库明细' },
-      { key: '/assembly-outbound', icon: <ExportOutlined />, label: '装配领用出库' },
+      { key: '/inventory-manage', icon: <StockOutlined />, label: '库存查询' },
+      { key: '/io-process', icon: <CheckOutlined />, label: '出入库办理' },
+      { key: '/inbound-outbound', icon: <ImportOutlined />, label: '出入库明细记录' },
     ],
   },
   {
-    key: 'inventory', label: '库存盘点', type: 'group',
+    key: 'outbound', label: '装配管理', type: 'group',
     children: [
-      { key: '/inventory-ledger', icon: <UnorderedListOutlined />, label: '库存批次台账' },
-      { key: '/monthly-check', icon: <CalendarOutlined />, label: '月度盘点' },
-      { key: '/tool-asset', icon: <SafetyCertificateOutlined />, label: '循环工具台账' },
+      { key: '/assembly-outbound', icon: <ExportOutlined />, label: '装配实施' },
+    ],
+  },
+  {
+    key: 'sales', label: '销售管理', type: 'group',
+    children: [
+      { key: '/quotation-template', icon: <FileProtectOutlined />, label: '报价模板管理' },
+      { key: '/sales-implementation', icon: <EditOutlined />, label: '销售实施申请单' },
+      { key: '/sales-delivery', icon: <CarOutlined />, label: '销售发货' },
+      { key: '/equipment-mailing', icon: <SendOutlined />, label: '设备邮寄' }
+    ],
+  },
+  {
+    key: 'finance', label: '财务管理', type: 'group',
+    children: [
+      { key: '/sales-outbound', icon: <ExportOutlined />, label: '销售出库（成本）' },
+      { key: '/revenue-stats', icon: <DollarOutlined />, label: '营收统计' },
     ],
   },
   {
@@ -60,6 +77,14 @@ const menuItems = [
     children: [
       { key: '/traceability', icon: <SearchOutlined />, label: '溯源查询' },
       { key: '/reports', icon: <BarChartOutlined />, label: '统计报表' },
+    ],
+  },
+  {
+    key: 'backup', label: '备用页面', type: 'group',
+    children: [
+      { key: '/other-io', icon: <ImportOutlined />, label: '其它出入库申请' },
+      { key: '/inventory-ledger', icon: <UnorderedListOutlined />, label: '库存批次台账' },
+      { key: '/monthly-check', icon: <CalendarOutlined />, label: '年度盘点' },
     ],
   },
 ];
@@ -78,7 +103,7 @@ export default function AppLayout() {
           theme="dark"
           mode="inline"
           selectedKeys={[location.pathname]}
-          defaultOpenKeys={['material-mgmt', 'warehouse-mgmt', 'basic', 'purchase', 'outbound', 'inventory', 'query']}
+          defaultOpenKeys={['material-mgmt', 'warehouse-mgmt', 'basic', 'purchase', 'inventory', 'outbound', 'sales', 'finance', 'query', 'backup']}
           items={menuItems}
           onClick={({ key }) => navigate(key)}
         />

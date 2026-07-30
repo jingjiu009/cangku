@@ -1,8 +1,8 @@
 [
   {
     "materialId": "MI001",
-    "supplierId": "SUP001",
-    "supplierName": "深圳科技有限公司",
+    "supplierId": "GYS001",
+    "supplierName": "深圳同进科技有限公司",
     "price": 350,
     "minOrder": 10,
     "supplyDays": 7,
@@ -17,8 +17,8 @@
   },
   {
     "materialId": "MI001",
-    "supplierId": "SUP002",
-    "supplierName": "上海贸易公司",
+    "supplierId": "GYS002",
+    "supplierName": "广州海康威视数字技术有限公司",
     "price": 380,
     "minOrder": 5,
     "supplyDays": 5,
@@ -33,8 +33,8 @@
   },
   {
     "materialId": "MI002",
-    "supplierId": "SUP001",
-    "supplierName": "深圳科技有限公司",
+    "supplierId": "GYS001",
+    "supplierName": "深圳同进科技有限公司",
     "price": 520,
     "minOrder": 5,
     "supplyDays": 7,
@@ -49,8 +49,8 @@
   },
   {
     "materialId": "MI002",
-    "supplierId": "SUP003",
-    "supplierName": "广州制造厂",
+    "supplierId": "GYS003",
+    "supplierName": "中国移动通信集团广东有限公司广州分公司",
     "price": 490,
     "minOrder": 10,
     "supplyDays": 10,

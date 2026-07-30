@@ -1,91 +1,106 @@
 [
   {
-    "id": "SUP001",
-    "name": "深圳科技有限公司",
+    "id": "GYS001",
+    "name": "深圳同进科技有限公司",
     "contact": "张三",
-    "phone": "13800138001",
-    "address": "深圳市南山区",
-    "supplyDays": 7,
+    "phone": "15569698888",
+    "address": "广州天河中山大道11号",
+    "deliveryDays": 7,
     "status": "正常",
-    "remark": ""
+    "remark": "",
+    "shortName": "同进科技"
   },
   {
-    "id": "SUP002",
-    "name": "上海贸易公司",
+    "id": "GYS002",
+    "name": "广州海康威视数字技术有限公司",
     "contact": "李四",
-    "phone": "13800138002",
-    "address": "上海市浦东新区",
-    "supplyDays": 5,
+    "phone": "15893635227",
+    "address": "广州黄埔香雪大道11号",
+    "deliveryDays": 3,
     "status": "正常",
-    "remark": ""
+    "remark": "",
+    "shortName": "海康威视"
   },
   {
-    "id": "SUP003",
-    "name": "广州制造厂",
+    "id": "GYS003",
+    "name": "中国移动通信集团广东有限公司广州分公司",
+    "contact": "赵六",
+    "phone": "15569698888",
+    "address": "广州珠江新城11号",
+    "deliveryDays": 2,
+    "status": "正常",
+    "remark": "",
+    "shortName": "广州移动"
+  },
+  {
+    "id": "GYS004",
+    "name": "广州市航易信息科技有限公司",
+    "contact": "罗永福",
+    "phone": "15569698888",
+    "address": "黄埔大道88号",
+    "deliveryDays": 1,
+    "status": "正常",
+    "remark": "",
+    "shortName": "航易科技"
+  },
+  {
+    "id": "GYS005",
+    "name": "深圳市闪迪科技有限公司",
     "contact": "王五",
-    "phone": "13800138003",
-    "address": "广州市白云区",
-    "supplyDays": 10,
-    "status": "停用",
-    "remark": "合同到期"
+    "phone": "15893635227",
+    "address": "深圳南山创业园",
+    "deliveryDays": 7,
+    "status": "正常",
+    "remark": "",
+    "shortName": "闪迪"
   },
   {
-    "id": "SUPmryele71q6f4n",
+    "id": "GYS006",
     "name": "广东同进科技有限公司",
     "contact": "张三",
     "phone": "15569698888",
     "address": "广州天河中山大道11号",
-    "supplyDays": 7,
+    "deliveryDays": 7,
     "status": "正常",
     "remark": ""
   },
   {
-    "id": "SUPmryele71pz00m",
+    "id": "GYS007",
     "name": "广州海康威视科技有限公司",
     "contact": "李四",
     "phone": "15893635227",
     "address": "广州黄埔香雪大道11号",
-    "supplyDays": 3,
+    "deliveryDays": 3,
     "status": "正常",
     "remark": ""
   },
   {
-    "id": "SUPmryele711rcvd",
-    "name": "闪迪",
-    "contact": "王五",
-    "phone": "",
-    "address": "",
-    "supplyDays": 7,
-    "status": "正常",
-    "remark": ""
-  },
-  {
-    "id": "SUPmryele71ycxf4",
-    "name": "广州移动",
-    "contact": "赵六",
-    "phone": "",
-    "address": "",
-    "supplyDays": 2,
-    "status": "正常",
-    "remark": ""
-  },
-  {
-    "id": "SUPmryele711zn9k",
-    "name": "航易科技",
-    "contact": "罗永福",
-    "phone": "",
-    "address": "",
-    "supplyDays": 1,
-    "status": "正常",
-    "remark": ""
-  },
-  {
-    "id": "SUPmrygno2bfsin3",
+    "id": "GYS008",
     "name": "闪迪科技有限公司",
     "contact": "王五",
     "phone": "",
     "address": "",
-    "supplyDays": 7,
+    "deliveryDays": 7,
+    "status": "正常",
+    "remark": ""
+  },
+  {
+    "id": "GYS009",
+    "name": "广州移动",
+    "contact": "赵六",
+    "phone": "",
+    "address": "",
+    "deliveryDays": 2,
+    "status": "正常",
+    "remark": ""
+  },
+  {
+    "id": "GYS010",
+    "name": "航易科技",
+    "contact": "罗永福",
+    "phone": "",
+    "address": "",
+    "deliveryDays": 1,
     "status": "正常",
     "remark": ""
   }

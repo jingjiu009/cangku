@@ -1,1 +1,30 @@
-[]
+[
+  {
+    "orderNo": "202607271629268875",
+    "supplierId": "GYS002",
+    "supplierName": "广州海康威视科技有限公司",
+    "orderName": "采购10个摄像头",
+    "demandSource": "销售需求",
+    "description": "按照销售订单需求申请采购",
+    "expectDate": "2026-07-31",
+    "items": [
+      {
+        "id": "MRms2yv2md4ze5n",
+        "materialId": "MI002",
+        "materialName": "疲劳算法摄像头",
+        "materialCode": "0002",
+        "manufacturer": "海康",
+        "version": "V2.0",
+        "model": "DS-2CD2T46FWDA3-IS",
+        "currentStock": 0,
+        "purchaseQty": 50,
+        "unitPrice": 200,
+        "subtotal": 10000
+      }
+    ],
+    "approvalStatus": "待提交",
+    "creator": "钟玲",
+    "createTime": "2026-07-27 16:30:26",
+    "updateTime": "2026-07-28 16:04:43"
+  }
+]

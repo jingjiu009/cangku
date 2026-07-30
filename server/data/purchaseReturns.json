@@ -1,0 +1,90 @@
+[
+  {
+    "id": "PR001",
+    "orderNo": "20260602121516002",
+    "orderName": "录像机采购",
+    "supplierName": "海康威视",
+    "reason": "物料损坏",
+    "warehouseName": "天河仓",
+    "createTime": "2026-04-11 15:37:29",
+    "creator": "钟玲",
+    "status": "已退货",
+    "items": [
+      {
+        "materialName": "海螺摄像头",
+        "materialCode": "2566",
+        "model": "1080p、高清摄像头",
+        "orderQty": 100,
+        "returnableQty": 20,
+        "returnQty": 5,
+        "warehouseName": "天河仓"
+      }
+    ]
+  },
+  {
+    "id": "PR002",
+    "orderNo": "20260602121516002",
+    "orderName": "录像机采购",
+    "supplierName": "海康威视",
+    "reason": "物料损坏",
+    "warehouseName": "天河仓",
+    "createTime": "2026-04-11 15:37:29",
+    "creator": "钟玲",
+    "status": "已退货",
+    "items": [
+      {
+        "materialName": "算法摄像头",
+        "materialCode": "2588",
+        "model": "150度、夜视、红外",
+        "orderQty": 100,
+        "returnableQty": 20,
+        "returnQty": 3,
+        "warehouseName": "天河仓"
+      }
+    ]
+  },
+  {
+    "id": "PR003",
+    "orderNo": "20260602121516002",
+    "orderName": "录像机采购",
+    "supplierName": "海康威视",
+    "reason": "物料损坏",
+    "warehouseName": "天河仓",
+    "createTime": "2026-04-11 15:37:29",
+    "creator": "钟玲",
+    "status": "已退货",
+    "items": [
+      {
+        "materialName": "海螺摄像头",
+        "materialCode": "2566",
+        "model": "1080p、高清摄像头",
+        "orderQty": 100,
+        "returnableQty": 20,
+        "returnQty": 2,
+        "warehouseName": "天河仓"
+      }
+    ]
+  },
+  {
+    "id": "PR004",
+    "orderNo": "20260602121516002",
+    "orderName": "录像机采购",
+    "supplierName": "海康威视",
+    "reason": "物料损坏",
+    "warehouseName": "天河仓",
+    "createTime": "2026-04-11 15:37:29",
+    "creator": "钟玲",
+    "status": "已退货",
+    "items": [
+      {
+        "materialName": "算法摄像头",
+        "materialCode": "2588",
+        "model": "150度、夜视、红外",
+        "orderQty": 100,
+        "returnableQty": 20,
+        "returnQty": 1,
+        "warehouseName": "天河仓"
+      }
+    ]
+  }
+]

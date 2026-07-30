@@ -1,0 +1,56 @@
+[
+  {
+    "id": "QT001",
+    "name": "bbbbbbb",
+    "category": "油耗监控系统",
+    "version": "整船消耗量监控",
+    "status": "启用",
+    "updater": "张龙飞",
+    "updateTime": "2026-07-27 14:29:22",
+    "items": [
+      {
+        "id": "QI001",
+        "materialId": "MI001",
+        "materialName": "终端主机3068",
+        "materialCode": "0001",
+        "model": "DS-2CD2T26FWDA3-IS",
+        "purchaseMethod": "航易采购",
+        "manufacturer": "同进科技",
+        "quantity": 1,
+        "unitPrice": 2400
+      },
+      {
+        "id": "QI002",
+        "materialId": "MI002",
+        "materialName": "终端主机3069",
+        "materialCode": "0002",
+        "model": "DS-2CD2T46FWDA3-IS",
+        "purchaseMethod": "航易采购",
+        "manufacturer": "同进科技",
+        "quantity": 1,
+        "unitPrice": 2400
+      },
+      {
+        "id": "QI003",
+        "materialId": "MI003",
+        "materialName": "海螺摄像头",
+        "materialCode": "2566",
+        "model": "1080p",
+        "purchaseMethod": "客户自购",
+        "manufacturer": "海康",
+        "quantity": 1,
+        "unitPrice": 0
+      }
+    ]
+  },
+  {
+    "id": "QT002",
+    "name": "yyyyyyyyy",
+    "category": "货舱监控",
+    "version": "多镜头分体机（基础版）",
+    "status": "启用",
+    "updater": "张龙飞",
+    "updateTime": "2026-07-27 14:21:04",
+    "items": []
+  }
+]

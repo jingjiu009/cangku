@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
-import { Table, Button, Modal, Form, Select, Input, InputNumber, Card, message, Space, Tag, Upload, Divider, Row, Col } from 'antd';
-import { PlusOutlined, SearchOutlined, UploadOutlined, DeleteOutlined, ShopOutlined, UserAddOutlined } from '@ant-design/icons';
+import { Table, Button, Modal, Form, Select, Input, InputNumber, Card, message, Space, Tag, Upload, Divider, Row, Col, DatePicker } from 'antd';
+import { PlusOutlined, SearchOutlined, UploadOutlined, DeleteOutlined, ShopOutlined, UserAddOutlined, EyeOutlined, EyeInvisibleOutlined } from '@ant-design/icons';
 import { getData, setData, genId } from '../data/mockData';
 import dayjs from 'dayjs';
 
@@ -26,6 +26,7 @@ export default function MaterialInfo() {
   const [viewRecord, setViewRecord] = useState(null);
   const [suppliers, setSuppliers] = useState([]);
   const [fileList, setFileList] = useState([]);
+  const [showPrice, setShowPrice] = useState(false);
   const modalRef = useRef(null);
 
   // 选择已有供应商弹窗
@@ -53,7 +54,7 @@ export default function MaterialInfo() {
             contact: s.contact || '',
             phone: s.phone || '',
             address: s.address || '',
-            supplyDays: s.deliveryDays ? Number(s.deliveryDays) : 0,
+            deliveryDays: s.deliveryDays ? Number(s.deliveryDays) : 0,
             status: '正常',
             remark: '',
           });
@@ -96,7 +97,7 @@ export default function MaterialInfo() {
 
   // 过滤
   const filteredList = materials.filter(m => {
-    const matchCat = !catFilter || m.category === catFilter;
+    const matchCat = !catFilter || m.categoryName === catFilter;
     const matchName = !nameFilter || m.name.includes(nameFilter);
     const matchMfr = !mfrFilter || (m.manufacturerShort || '').includes(mfrFilter);
     const matchStatus = !statusFilter || m.status === statusFilter;
@@ -187,7 +188,7 @@ export default function MaterialInfo() {
           contact: s.contact || archiveList[existIdx].contact,
           phone: s.phone || archiveList[existIdx].phone,
           address: s.address || archiveList[existIdx].address,
-          supplyDays: s.deliveryDays ? Number(s.deliveryDays) : archiveList[existIdx].supplyDays,
+          deliveryDays: s.deliveryDays ? Number(s.deliveryDays) : archiveList[existIdx].deliveryDays,
         };
         changed = true;
       } else {
@@ -198,7 +199,7 @@ export default function MaterialInfo() {
           contact: s.contact || '',
           phone: s.phone || '',
           address: s.address || '',
-          supplyDays: s.deliveryDays ? Number(s.deliveryDays) : 0,
+          deliveryDays: s.deliveryDays ? Number(s.deliveryDays) : 0,
           status: '正常',
           remark: '',
         });
@@ -234,12 +235,15 @@ export default function MaterialInfo() {
     { title: '序号', width: 60, render: (_, __, i) => i + 1 },
     { title: '物料类别', dataIndex: 'categoryName', width: 100 },
     { title: '物料名称', dataIndex: 'name', width: 120 },
-    { title: '物料编码', dataIndex: 'code', width: 100 },
     {
       title: '物料属性', dataIndex: 'attribute', width: 100,
       render: v => <Tag color={v === '成品' ? 'green' : v === '半成品' ? 'orange' : 'blue'}>{v}</Tag>,
     },
     { title: '单位', dataIndex: 'unit', width: 60 },
+    {
+      title: '出厂价', width: 100,
+      render: (_, record) => showPrice && record.factoryPrice ? `¥${record.factoryPrice.toFixed(2)}` : '****',
+    },
     {
       title: '物料图片', width: 80,
       render: () => <div style={{ width: 40, height: 40, background: '#f5f5f5', borderRadius: 4, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#999' }}>无</div>,
@@ -268,6 +272,9 @@ export default function MaterialInfo() {
       {/* 搜索区域 */}
       <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <Space wrap>
+          <Button type={showPrice ? 'primary' : 'default'} icon={showPrice ? <EyeInvisibleOutlined /> : <EyeOutlined />} onClick={() => setShowPrice(!showPrice)}>
+            {showPrice ? '隐藏金额' : '显示金额'}
+          </Button>
           <Select placeholder="物料类别" value={catFilter} onChange={setCatFilter} style={{ width: 140 }} allowClear>
             {allCategories.map(c => <Select.Option key={c.id} value={c.name}>{c.fullPath}</Select.Option>)}
           </Select>
@@ -352,7 +359,12 @@ export default function MaterialInfo() {
                 </Form.Item>
               </Col>
               <Col span={8}>
-                <Form.Item name="code" label={<span style={{ fontWeight: 500 }}>物料编码</span>}>
+                <Form.Item name="factoryPrice" label={<span style={{ fontWeight: 500 }}>出厂价</span>}>
+                  <InputNumber min={0} precision={2} style={{ width: '100%' }} placeholder="请输入出厂价" />
+                </Form.Item>
+              </Col>
+              <Col span={8}>
+                <Form.Item name="code" label={<span style={{ fontWeight: 500 }}>物料编码</span>} style={{ display: 'none' }}>
                   <Input disabled placeholder="系统自动生成" style={{ background: '#f9f9f9' }} />
                 </Form.Item>
               </Col>
@@ -444,15 +456,16 @@ export default function MaterialInfo() {
               <div
                 key={s.id}
                 style={{
-                  marginBottom: 16,
-                  padding: '20px 24px',
+                  marginBottom: 24,
+                  padding: '24px 28px',
                   background: '#fafbfc',
-                  borderRadius: 8,
-                  border: '1px solid #f0f0f0',
+                  borderRadius: 10,
+                  border: '1px solid #e8e8e8',
+                  boxShadow: '0 1px 4px rgba(0,0,0,0.04)',
                 }}
               >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-                  <Tag color="blue" style={{ margin: 0, fontWeight: 500 }}>供应商 {idx + 1}</Tag>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20, paddingBottom: 12, borderBottom: '1px solid #f0f0f0' }}>
+                  <Tag color="blue" style={{ margin: 0, fontWeight: 500, fontSize: 13, padding: '2px 12px' }}>供应商 {idx + 1}</Tag>
                   <Button
                     type="text"
                     danger
@@ -464,35 +477,46 @@ export default function MaterialInfo() {
                   </Button>
                 </div>
                 <Form layout="vertical" size="small">
-                  <Row gutter={[20, 0]}>
+                  <Row gutter={[24, 8]}>
                     <Col span={8}>
-                      <Form.Item label="供应商名称" style={{ marginBottom: 0 }}>
+                      <Form.Item label="供应商名称" style={{ marginBottom: 4 }}>
                         <Input value={s.name} onChange={e => updateSupplier(idx, 'name', e.target.value)} placeholder="请输入" />
                       </Form.Item>
                     </Col>
                     <Col span={8}>
-                      <Form.Item label="联系人" style={{ marginBottom: 0 }}>
+                      <Form.Item label="联系人" style={{ marginBottom: 4 }}>
                         <Input value={s.contact} onChange={e => updateSupplier(idx, 'contact', e.target.value)} placeholder="请输入" />
                       </Form.Item>
                     </Col>
                     <Col span={8}>
-                      <Form.Item label="联系电话" style={{ marginBottom: 0 }}>
+                      <Form.Item label="联系电话" style={{ marginBottom: 4 }}>
                         <Input value={s.phone} onChange={e => updateSupplier(idx, 'phone', e.target.value)} placeholder="请输入" />
                       </Form.Item>
                     </Col>
                     <Col span={8}>
-                      <Form.Item label="供应商地址" style={{ marginBottom: 0 }}>
+                      <Form.Item label="供应商地址" style={{ marginBottom: 4 }}>
                         <Input value={s.address} onChange={e => updateSupplier(idx, 'address', e.target.value)} placeholder="请输入" />
                       </Form.Item>
                     </Col>
                     <Col span={8}>
-                      <Form.Item label="报价" style={{ marginBottom: 0 }}>
+                      <Form.Item label="报价" style={{ marginBottom: 4 }}>
                         <Input value={s.quote} onChange={e => updateSupplier(idx, 'quote', e.target.value)} placeholder="请输入" />
                       </Form.Item>
                     </Col>
                     <Col span={8}>
-                      <Form.Item label="到货周期" style={{ marginBottom: 0 }}>
+                      <Form.Item label="到货周期" style={{ marginBottom: 4 }}>
                         <Input value={s.deliveryDays} onChange={e => updateSupplier(idx, 'deliveryDays', e.target.value)} placeholder="天" />
+                      </Form.Item>
+                    </Col>
+                    <Col span={8}>
+                      <Form.Item label="报价有效期" style={{ marginBottom: 4 }}>
+                        <DatePicker
+                          value={s.quoteValidUntil ? dayjs(s.quoteValidUntil) : null}
+                          onChange={(_, dateStr) => updateSupplier(idx, 'quoteValidUntil', dateStr)}
+                          format="YYYY-MM-DD"
+                          placeholder="选择日期"
+                          style={{ width: '100%' }}
+                        />
                       </Form.Item>
                     </Col>
                   </Row>
@@ -523,7 +547,7 @@ export default function MaterialInfo() {
             phone: s.phone || '',
             address: s.address || '',
             quote: '',
-            deliveryDays: s.supplyDays ? String(s.supplyDays) : '',
+            deliveryDays: s.deliveryDays ? String(s.deliveryDays) : '',
           }));
           console.log('[选择供应商] 去重后新增:', newSuppliers, '当前suppliers:', suppliers);
           if (newSuppliers.length > 0) {
@@ -570,17 +594,38 @@ export default function MaterialInfo() {
       {/* 查看弹窗 */}
       <Modal title="查看物料信息" open={viewModalOpen} onCancel={() => setViewModalOpen(false)} footer={null} width={700}>
         {viewRecord && (
+          <>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
             <div><b>物料类别：</b>{viewRecord.categoryName}</div>
             <div><b>物料名称：</b>{viewRecord.name}</div>
-            <div><b>物料编码：</b>{viewRecord.code}</div>
+            <div><b>出厂价：</b>{showPrice && viewRecord.factoryPrice ? `¥${viewRecord.factoryPrice.toFixed(2)}` : '****'}</div>
             <div><b>物料属性：</b>{viewRecord.attribute}</div>
             <div><b>单位：</b>{viewRecord.unit}</div>
             <div><b>生产厂家：</b>{viewRecord.manufacturer}</div>
             <div><b>型号规格：</b>{viewRecord.model}</div>
             <div><b>状态：</b>{viewRecord.status}</div>
-            <div><b>备注：</b>{viewRecord.remark || '-'}</div>
+            <div style={{ gridColumn: '1 / -1' }}><b>备注：</b>{viewRecord.remark || '-'}</div>
           </div>
+          {viewRecord.suppliers && viewRecord.suppliers.length > 0 && (
+            <div style={{ marginTop: 20 }}>
+              <Divider orientation="left" style={{ margin: '8px 0 16px' }}>供应商信息</Divider>
+              {viewRecord.suppliers.map((s, idx) => (
+                <div key={s.id || idx} style={{ marginBottom: 16, padding: '16px 20px', background: '#fafbfc', borderRadius: 8, border: '1px solid #f0f0f0' }}>
+                  <Tag color="blue" style={{ marginBottom: 12 }}>供应商 {idx + 1}</Tag>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, fontSize: 13 }}>
+                    <div><b>名称：</b>{s.name || '-'}</div>
+                    <div><b>联系人：</b>{s.contact || '-'}</div>
+                    <div><b>电话：</b>{s.phone || '-'}</div>
+                    <div><b>地址：</b>{s.address || '-'}</div>
+                    <div><b>报价：</b>{s.quote || '-'}</div>
+                    <div><b>到货周期：</b>{s.deliveryDays ? `${s.deliveryDays}天` : '-'}</div>
+                    <div><b>报价有效期：</b>{s.quoteValidUntil || '-'}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+          </>
         )}
       </Modal>
     </Card>

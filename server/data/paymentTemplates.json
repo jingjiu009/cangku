@@ -1,0 +1,9 @@
+[
+  {
+    "id": "PT001",
+    "printTitle": "采购付款单",
+    "showTaxNo": true,
+    "showSeal": true,
+    "footerNote": "请核对信息后付款"
+  }
+]

@@ -4,7 +4,6 @@ const API_BASE = '/api';
 const TABLE_MAP = {
   suppliers: 'suppliers',
   materials: 'materials',
-  supplyArchives: 'supplyArchives',
   purchaseOrders: 'purchaseOrders',
   purchaseInbounds: 'purchaseInbounds',
   assemblyOutbounds: 'assemblyOutbounds',
@@ -20,6 +19,15 @@ const TABLE_MAP = {
   warehouseAreas: 'warehouseAreas',
   warehouseShelves: 'warehouseShelves',
   bomProducts: 'bomProducts',
+  salesOutbounds: 'salesOutbounds',
+  salesDeliveries: 'salesDeliveries',
+  salesImplementations: 'salesImplementations',
+  purchaseReturns: 'purchaseReturns',
+  ioProcessQueue: 'ioProcessQueue',
+  quotationTemplates: 'quotationTemplates',
+  purchaseRequests: 'purchaseRequests',
+  purchaseDemands: 'purchaseDemands',
+  paymentTemplates: 'paymentTemplates',
 };
 
 // 从后端获取所有数据，存入 localStorage 缓存

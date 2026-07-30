@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Table, Button, Modal, Form, Select, InputNumber, DatePicker, Input, Card, message, Space, Tag, Popconfirm } from 'antd';
-import { PlusOutlined, EditOutlined, DeleteOutlined, SearchOutlined } from '@ant-design/icons';
+import { EditOutlined, DeleteOutlined, SearchOutlined } from '@ant-design/icons';
 import { getData, setData } from '../data/mockData';
 import dayjs from 'dayjs';
 
@@ -20,7 +20,6 @@ export default function SupplyArchive() {
 
   const save = (d) => { setList(d); setData('supplyArchives', d); };
 
-  const handleAdd = () => { setEditing(null); form.resetFields(); setModalOpen(true); };
   const handleEdit = (r) => {
     setEditing(r);
     form.setFieldsValue({ ...r, dateRange: r.startDate && r.endDate ? [dayjs(r.startDate), dayjs(r.endDate)] : [] });
@@ -44,8 +43,6 @@ export default function SupplyArchive() {
         const idx = list.findIndex(x => x.materialId === editing.materialId && x.supplierId === editing.supplierId);
         const newList = [...list]; newList[idx] = { ...editing, ...record };
         save(newList); message.success('修改成功');
-      } else {
-        save([...list, record]); message.success('添加成功');
       }
       setModalOpen(false);
     });
@@ -82,10 +79,9 @@ export default function SupplyArchive() {
     <Card>
       <div style={{ marginBottom: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <Input prefix={<SearchOutlined />} placeholder="搜索物料编码/名称/供应商" value={search} onChange={e => setSearch(e.target.value)} style={{ width: 350 }} allowClear />
-        <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>新增供货档案</Button>
       </div>
       <Table columns={columns} dataSource={filteredList} rowKey={(r) => r.materialId + r.supplierId} pagination={{ pageSize: 10 }} scroll={{ x: 1300 }} />
-      <Modal title={editing ? '编辑供货档案' : '新增供货档案'} open={modalOpen} onOk={handleOk} onCancel={() => setModalOpen(false)} width={700}>
+      <Modal title="编辑供货档案" open={modalOpen} onOk={handleOk} onCancel={() => setModalOpen(false)} width={700}>
         <Form form={form} layout="vertical">
           <Space size="large">
             <Form.Item name="materialId" label="物料" rules={[{ required: true }]}><Select style={{ width: 200 }} showSearch optionFilterProp="label" options={normalMaterials.map(m => ({ value: m.id, label: `${m.id} - ${m.name}` }))} disabled={!!editing} /></Form.Item>

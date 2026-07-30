@@ -15,16 +15,16 @@ app.use(express.json({ limit: '10mb' }));
 // 确保 data 目录存在（本地 JSON 降级模式用）
 if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
 
-// 生成 ID
-function genId(prefix = '') {
-  return prefix + Date.now().toString(36) + Math.random().toString(36).substr(2, 5);
-}
-
 // ===== 数据层：有 Supabase 环境变量则用云数据库，否则降级本地 JSON 文件 =====
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY;
 const SUPABASE_INSTANCE_ID = process.env.SUPABASE_INSTANCE_ID;
 const wantSupabase = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY && SUPABASE_INSTANCE_ID);
+
+// 生成 ID
+function genId(prefix = '') {
+  return prefix + Date.now().toString(36) + Math.random().toString(36).substr(2, 5);
+}
 
 // Supabase 实现
 async function createSupabaseLayer() {

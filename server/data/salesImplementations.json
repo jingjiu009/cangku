@@ -1,0 +1,38 @@
+[
+  {
+    "id": "SI001",
+    "projectName": "货舱视频监控监控系统-珠电",
+    "companyName": "广州市航易信息科技有限公司",
+    "product": "智能监控-专业版(危化品船)",
+    "salesAmount": 5000,
+    "deviceManager": "",
+    "constructionPlanner": "",
+    "constructionManager": "",
+    "systemConfigManager": "",
+    "deliveryManager": "",
+    "estimatedShipTime": "",
+    "constructionCompleteTime": "",
+    "deliveryAcceptTime": "",
+    "status": "待处理",
+    "stage": "草稿",
+    "createTime": "2026-07-17 10:14:03",
+    "vessels": [
+      {
+        "id": "V001",
+        "vesselName": "",
+        "vesselType": "",
+        "productType": "",
+        "equipmentConfig": "",
+        "contact": "",
+        "contactPhone": "",
+        "annualFee": "",
+        "annualFeeDesc": "",
+        "annualFeeStart": "",
+        "annualFeeEnd": "",
+        "mmsi": "",
+        "platforms": [],
+        "mailAddress": ""
+      }
+    ]
+  }
+]

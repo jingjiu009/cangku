@@ -11,7 +11,7 @@
     "bomItems": [
       {
         "id": "BI001",
-        "category": "硬盘",
+        "categoryName": "硬盘",
         "name": "2T存储卡",
         "manufacturer": "海康威视",
         "version": "HAI2026",
@@ -20,7 +20,7 @@
       },
       {
         "id": "BI002",
-        "category": "交互机",
+        "categoryName": "交互机",
         "name": "防爆摄像头",
         "manufacturer": "海康威视",
         "version": "HAI2026",
@@ -29,7 +29,7 @@
       },
       {
         "id": "BI003",
-        "category": "电源",
+        "categoryName": "电源",
         "name": "12V电源",
         "manufacturer": "海康威视",
         "version": "HAI2026",
@@ -50,7 +50,7 @@
     "bomItems": [
       {
         "id": "BI004",
-        "category": "硬盘",
+        "categoryName": "硬盘",
         "name": "4T存储卡",
         "manufacturer": "海康威视",
         "version": "HAI2026",
@@ -64,14 +64,10 @@
     "name": "货舱监控-珠电版",
     "category": "货舱监控",
     "code": "0003",
-    "attribute": "2025",
-    "status": "启用",
-    "updater": "卫晓彤",
-    "updateTime": "2025-06-06 12:12:12",
     "bomItems": [
       {
         "id": "BI005",
-        "category": "摄像头",
+        "categoryName": "摄像头",
         "name": "海螺摄像头",
         "manufacturer": "海康威视",
         "version": "V1.0",
@@ -80,7 +76,7 @@
       },
       {
         "id": "BI006",
-        "category": "摄像头",
+        "categoryName": "摄像头",
         "name": "算法摄像头",
         "manufacturer": "海康威视",
         "version": "V1.0",
@@ -89,7 +85,7 @@
       },
       {
         "id": "BI007",
-        "category": "存储",
+        "categoryName": "存储",
         "name": "存储",
         "manufacturer": "闪迪",
         "version": "V1.0",
@@ -98,14 +94,16 @@
       },
       {
         "id": "BI008",
-        "category": "主控箱",
+        "categoryName": "主控箱",
         "name": "货舱监控主控箱",
         "manufacturer": "航易科技",
         "version": "V1.0",
         "code": "009",
         "model": "2T"
       }
-    ]
+    ],
+    "updater": "卫晓彤",
+    "updateTime": "2026-07-28 14:01:57"
   },
   {
     "id": "BOM004",
@@ -119,7 +117,7 @@
     "bomItems": [
       {
         "id": "BI009",
-        "category": "摄像头",
+        "categoryName": "摄像头",
         "name": "海螺摄像头",
         "manufacturer": "海康威视",
         "version": "V1.0",
@@ -128,7 +126,7 @@
       },
       {
         "id": "BI010",
-        "category": "存储",
+        "categoryName": "存储",
         "name": "存储",
         "manufacturer": "闪迪",
         "version": "V1.0",
