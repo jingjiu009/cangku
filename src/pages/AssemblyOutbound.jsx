@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react';
-import { Table, Button, Modal, Form, Select, InputNumber, Input, Card, message, Space, Tag, Tabs, Tree, DatePicker } from 'antd';
+import { Table, Button, Modal, Form, Select, InputNumber, Input, Card, message, Space, Tag, Tabs, Tree, DatePicker, AutoComplete } from 'antd';
 import { PlusOutlined, SearchOutlined, ScanOutlined, CheckCircleOutlined, BarcodeOutlined, FolderOutlined } from '@ant-design/icons';
 import { getData, setData, genId } from '../data/mockData';
 import dayjs from 'dayjs';
@@ -377,6 +377,10 @@ export default function AssemblyOutbound() {
         { key: 'io', label: '出入库申请记录' },
         { key: 'product', label: '成品库存' },
       ]} />
+      <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
+        <Button type="primary" icon={<PlusOutlined />} onClick={openOutboundModal}>物料申领</Button>
+        <Button type="primary" style={{ background: '#722ed1', borderColor: '#722ed1' }} icon={<PlusOutlined />} onClick={openAssembleModal}>成品装配</Button>
+      </div>
 
       {activeTab === 'material' && (
         <>
@@ -389,10 +393,6 @@ export default function AssemblyOutbound() {
               </Select>
               <Button type="primary" icon={<SearchOutlined />}>查询</Button>
               <Button onClick={() => { setMatNameFilter(''); setMatCatFilter('all'); }}>重置</Button>
-            </Space>
-            <Space>
-              <Button type="primary" icon={<PlusOutlined />} onClick={openOutboundModal}>物料申领</Button>
-              <Button type="primary" style={{ background: '#722ed1', borderColor: '#722ed1' }} icon={<PlusOutlined />} onClick={openAssembleModal}>成品组装</Button>
             </Space>
           </div>
           <Table columns={materialColumns} dataSource={filteredMaterial} rowKey="materialCode" pagination={{ pageSize: 10 }} scroll={{ x: 1000 }} />
@@ -504,7 +504,8 @@ export default function AssemblyOutbound() {
       </Modal>
 
       {/* 成品装配弹窗 */}
-      <Modal title={<span style={{ fontSize: 16, fontWeight: 600 }}>成品组装</span>} open={assembleOpen} onCancel={() => setAssembleOpen(false)} width={1200} footer={null} styles={{ body: { maxHeight: '70vh', overflowY: 'auto' } }}>
+      <Modal title={<span style={{ fontSize: 16, fontWeight: 600 }}>成品装配</span>} open={assembleOpen} onCancel={() => setAssembleOpen(false)} width={1200} footer={null} styles={{ body: { maxHeight: '70vh', overflowY: 'auto' } }}>
+        <Form form={assembleForm} layout="vertical">
         {/* 基本信息 */}
         <div style={{ marginBottom: 20 }}>
           <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 12, paddingBottom: 8, borderBottom: '1px solid #f0f0f0', color: '#333' }}>基本信息</div>
@@ -512,10 +513,16 @@ export default function AssemblyOutbound() {
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <span style={{ minWidth: 72, textAlign: 'right', color: '#555' }}><span style={{ color: 'red' }}>*</span> 成品名称</span>
               <div style={{ flex: 1 }}>
-                <Form.Item name="productName" rules={[{ required: true, message: '请输入成品名称' }]} style={{ marginBottom: 4 }}>
-                  <Input placeholder="请输入成品名称" />
+                <Form.Item name="productName" rules={[{ required: true, message: '请选择成品名称' }]} style={{ marginBottom: 4 }}>
+                  <AutoComplete
+                    placeholder="请搜索或选择成品名称"
+                    options={materialInfos.filter(m => m.attribute === '成品').map(m => ({ value: m.name, label: `${m.name}（${m.code}）` }))}
+                    filterOption={(input, option) => option.value.toLowerCase().includes(input.toLowerCase()) || option.label.toLowerCase().includes(input.toLowerCase())}
+                    allowClear
+                    style={{ width: '100%' }}
+                  />
                 </Form.Item>
-                <div style={{ fontSize: 12, color: '#999' }}>请输入组装的成品名称</div>
+                <div style={{ fontSize: 12, color: '#999' }}>从物料信息中选择成品属性的物料</div>
               </div>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -544,6 +551,7 @@ export default function AssemblyOutbound() {
             </div>
           </div>
         </div>
+        </Form>
         {/* 左右并排：成品条码 + 零部件清单 */}
         <div style={{ display: 'flex', gap: 20, marginBottom: 20 }}>
           {/* 左侧：成品条码扫码 */}

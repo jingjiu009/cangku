@@ -448,6 +448,11 @@ export default function IOProcessQueue() {
     {
       title: '物料信息', width: 260,
       render: (_, r) => {
+        // 成品入库：直接显示成品名称
+        if (r.type === '成品入库') {
+          const name = r.extra?.productName || r.productName || '-';
+          return <Tag style={{ borderRadius: 4, fontWeight: 500 }}>{name}×{r.quantity || 1}</Tag>;
+        }
         const items = r.items || [];
         if (items.length === 0) return '-';
         const shown = items.slice(0, 3);

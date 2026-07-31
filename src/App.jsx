@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { ConfigProvider } from 'antd';
 import zhCN from 'antd/locale/zh_CN';
@@ -33,7 +33,10 @@ import SalesQuotation from './pages/SalesQuotation'; // 销售报价
 import ProductComposition from './pages/ProductComposition'; // 产品组成表
 
 function App() {
-  useEffect(() => { initData(); }, []);
+  const [ready, setReady] = useState(false);
+  useEffect(() => { initData().then(() => setReady(true)); }, []);
+
+  if (!ready) return <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', fontSize: 16, color: '#999' }}>加载中...</div>;
 
   return (
     <ConfigProvider locale={zhCN}>

@@ -330,5 +330,187 @@
     ],
     "processTime": "2026-07-31 17:04:37",
     "processor": "当前操作员"
+  },
+  {
+    "orderNo": "202607311816415161",
+    "direction": "入库",
+    "type": "成品入库",
+    "productName": "未命名产品",
+    "productBarcode": "CP20260731181558199",
+    "assemblyQty": 1,
+    "materialQty": 2,
+    "applicant": "装配人员",
+    "assembler": "",
+    "assemblyTime": "2026-07-31 18:16:41",
+    "inspector": "",
+    "inspectTime": "2026-07-31 18:16:41",
+    "status": "已组装",
+    "createTime": "2026-07-31 18:16:41",
+    "items": [
+      {
+        "id": "ACms8sfascykfjs",
+        "materialName": "终端机箱",
+        "materialCode": "0001",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "1T算力",
+        "manufacturer": "航易科技",
+        "qty": 1,
+        "barcode": "0001000001",
+        "barcodes": [
+          "0001000001"
+        ]
+      },
+      {
+        "id": "ACms8sfgto3l17j",
+        "materialName": "AI盒子",
+        "materialCode": "0002",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "1T算力",
+        "manufacturer": "航易科技",
+        "qty": 1,
+        "barcode": "0002000001",
+        "barcodes": [
+          "0002000001"
+        ]
+      }
+    ]
+  },
+  {
+    "orderNo": "202607311820323337",
+    "direction": "入库",
+    "type": "成品入库",
+    "productName": "货舱监控主控箱",
+    "productBarcode": "CP20260731182016247",
+    "assemblyQty": 1,
+    "materialQty": 1,
+    "applicant": "装配人员",
+    "assembler": "张",
+    "assemblyTime": "2026-07-31 18:20:05",
+    "inspector": "李",
+    "inspectTime": "2026-07-31 18:20:05",
+    "status": "已组装",
+    "createTime": "2026-07-31 18:20:32",
+    "items": [
+      {
+        "id": "ACms8skhp3m7fm3",
+        "materialName": "AI盒子",
+        "materialCode": "0002",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "1T算力",
+        "manufacturer": "航易科技",
+        "qty": 1,
+        "barcode": "0002000001",
+        "barcodes": [
+          "0002000001"
+        ]
+      }
+    ],
+    "transferred": true
+  },
+  {
+    "orderNo": "202607311820506217",
+    "direction": "入库",
+    "type": "成品入库",
+    "source": "装配实施",
+    "quantity": 1,
+    "materialQty": 1,
+    "applicant": "装配人员",
+    "status": "已处理",
+    "createTime": "2026-07-31 18:20:50",
+    "productName": "货舱监控主控箱",
+    "productBarcode": "CP20260731182016247",
+    "assembler": "张",
+    "assemblyTime": "2026-07-31 18:20:05",
+    "inspector": "李",
+    "inspectTime": "2026-07-31 18:20:05",
+    "items": [
+      {
+        "id": "ACms8skhp3m7fm3",
+        "materialName": "AI盒子",
+        "materialCode": "0002",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "1T算力",
+        "manufacturer": "航易科技",
+        "qty": 1,
+        "barcode": "0002000001",
+        "barcodes": [
+          "0002000001"
+        ]
+      }
+    ],
+    "processTime": "2026-07-31 18:24:30",
+    "processor": "当前操作员"
+  },
+  {
+    "orderNo": "202607311831189114",
+    "direction": "入库",
+    "type": "成品入库",
+    "productName": "货舱监控主控箱",
+    "productBarcode": "CP20260731183052284",
+    "assemblyQty": 1,
+    "materialQty": 1,
+    "applicant": "装配人员",
+    "assembler": "吕严辉",
+    "assemblyTime": "2026-07-31 18:30:43",
+    "inspector": "吕严辉",
+    "inspectTime": "2026-07-31 18:30:43",
+    "status": "已组装",
+    "createTime": "2026-07-31 18:31:18",
+    "items": [
+      {
+        "id": "ACms8syca457zui",
+        "materialName": "终端机箱",
+        "materialCode": "0001",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "1T算力",
+        "manufacturer": "航易科技",
+        "qty": 1,
+        "barcode": "0001000001",
+        "barcodes": [
+          "0001000001"
+        ]
+      }
+    ],
+    "transferred": true
+  },
+  {
+    "orderNo": "202607311831422301",
+    "direction": "入库",
+    "type": "成品入库",
+    "source": "装配实施",
+    "quantity": 1,
+    "materialQty": 1,
+    "applicant": "装配人员",
+    "status": "已处理",
+    "createTime": "2026-07-31 18:31:42",
+    "productName": "货舱监控主控箱",
+    "productBarcode": "CP20260731183052284",
+    "assembler": "吕严辉",
+    "assemblyTime": "2026-07-31 18:30:43",
+    "inspector": "吕严辉",
+    "inspectTime": "2026-07-31 18:30:43",
+    "items": [
+      {
+        "id": "ACms8syca457zui",
+        "materialName": "终端机箱",
+        "materialCode": "0001",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "1T算力",
+        "manufacturer": "航易科技",
+        "qty": 1,
+        "barcode": "0001000001",
+        "barcodes": [
+          "0001000001"
+        ]
+      }
+    ],
+    "processTime": "2026-07-31 18:32:39",
+    "processor": "当前操作员"
   }
 ]

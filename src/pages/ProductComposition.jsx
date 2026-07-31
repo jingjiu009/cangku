@@ -61,6 +61,7 @@ export default function ProductComposition() {
   const [materialSearch, setMaterialSearch] = useState('');
   const [selectCatFilter, setSelectCatFilter] = useState(null);
   const [selectedMaterialKeys, setSelectedMaterialKeys] = useState([]);
+  const [addingType, setAddingType] = useState('kit'); // 'kit' 或 'optional'
 
   const filteredSelectMaterials = materialInfos.filter(m => {
     const matchSearch = !materialSearch || m.name.includes(materialSearch) || m.code?.includes(materialSearch);
@@ -70,54 +71,40 @@ export default function ProductComposition() {
 
   const allCategories = ['视频类', '油耗类'];
 
-  const itemColumns = [
+  // 套装必选列
+  const kitColumns = [
     {
       title: '序号', width: 56, align: 'center',
       render: (_, __, i) => <span style={{ color: '#8c8c8c' }}>{i + 1}</span>,
     },
-    {
-      title: '配件名称', dataIndex: 'materialName', width: 170,
-      render: v => <Text strong style={{ fontSize: 13 }}>{v}</Text>,
-    },
-    { title: '配件编码', dataIndex: 'materialCode', width: 110, render: v => v ? <Text code style={{ fontSize: 12 }}>{v}</Text> : <Text type="secondary">-</Text> },
+    { title: '物料名称', dataIndex: 'materialName', width: 170, render: v => <Text strong style={{ fontSize: 13 }}>{v}</Text> },
+    { title: '物料编码', dataIndex: 'materialCode', width: 110, render: v => v ? <Text code style={{ fontSize: 12 }}>{v}</Text> : <Text type="secondary">-</Text> },
     { title: '型号规格', dataIndex: 'model', width: 150, render: v => v || <Text type="secondary">-</Text> },
     { title: '生产厂家', dataIndex: 'manufacturer', width: 110, render: v => v || <Text type="secondary">-</Text> },
     {
-      title: '类型', dataIndex: 'isKit', width: 130,
-      render: (v, _, idx) => (
-        <Select
-          size="small"
-          value={v ? 'kit' : 'optional'}
-          onChange={val => {
-            const updated = [...editItems];
-            updated[idx] = { ...updated[idx], isKit: val === 'kit' };
-            setEditItems(updated);
-          }}
-          style={{ width: 120 }}
-          variant="borderless"
-          popupMatchSelectWidth={false}
-        >
-          <Select.Option value="kit">
-            <Tag color="blue" style={{ margin: 0, borderRadius: 4 }}>必选（套装）</Tag>
-          </Select.Option>
-          <Select.Option value="optional">
-            <Tag color="orange" style={{ margin: 0, borderRadius: 4 }}>可选购</Tag>
-          </Select.Option>
-        </Select>
+      title: '操作', width: 70, align: 'center',
+      render: (_, __, idx) => (
+        <Button type="text" danger size="small" icon={<DeleteOutlined />}
+          onClick={() => setEditItems(editItems.filter((_, i) => i !== idx))}>删除</Button>
       ),
     },
+  ];
+
+  // 可选购列
+  const optionalColumns = [
+    {
+      title: '序号', width: 56, align: 'center',
+      render: (_, __, i) => <span style={{ color: '#8c8c8c' }}>{i + 1}</span>,
+    },
+    { title: '物料名称', dataIndex: 'materialName', width: 170, render: v => <Text strong style={{ fontSize: 13 }}>{v}</Text> },
+    { title: '物料编码', dataIndex: 'materialCode', width: 110, render: v => v ? <Text code style={{ fontSize: 12 }}>{v}</Text> : <Text type="secondary">-</Text> },
+    { title: '型号规格', dataIndex: 'model', width: 150, render: v => v || <Text type="secondary">-</Text> },
+    { title: '生产厂家', dataIndex: 'manufacturer', width: 110, render: v => v || <Text type="secondary">-</Text> },
     {
       title: '操作', width: 70, align: 'center',
       render: (_, __, idx) => (
-        <Button
-          type="text"
-          danger
-          size="small"
-          icon={<DeleteOutlined />}
-          onClick={() => setEditItems(editItems.filter((_, i) => i !== idx))}
-        >
-          删除
-        </Button>
+        <Button type="text" danger size="small" icon={<DeleteOutlined />}
+          onClick={() => setEditItems(editItems.filter((_, i) => i !== idx))}>删除</Button>
       ),
     },
   ];
@@ -146,7 +133,7 @@ export default function ProductComposition() {
 
   // 保存
   const handleOk = () => {
-    if (!editCategory.trim()) { message.warning('请选择产品分类'); return; }
+    if (!editCategory.trim()) { message.warning('请选择产品型号'); return; }
     if (editItems.length === 0) { message.warning('请至少添加一个配件'); return; }
     const now = new Date().toLocaleString('sv-SE').replace('T', ' ').substring(0, 19);
     const record = {
@@ -167,8 +154,9 @@ export default function ProductComposition() {
     setModalOpen(false);
   };
 
-  // 打开选择物料弹窗
-  const openSelectMaterial = () => {
+  // 打开选择物料弹窗（type: 'kit' 或 'optional'）
+  const openSelectMaterial = (type = 'kit') => {
+    setAddingType(type);
     setMaterialSearch('');
     setSelectCatFilter(null);
     setSelectedMaterialKeys([]);
@@ -177,9 +165,10 @@ export default function ProductComposition() {
 
   // 确认选择物料
   const confirmSelectMaterial = () => {
-    if (selectedMaterialKeys.length === 0) { message.warning('请至少选择一个配件'); return; }
+    if (selectedMaterialKeys.length === 0) { message.warning('请至少选择一个物料'); return; }
     const selected = materialInfos.filter(m => selectedMaterialKeys.includes(m.id));
     const existingCodes = new Set(editItems.map(i => i.materialCode));
+    const isKit = addingType === 'kit';
     const newItems = selected
       .filter(m => !existingCodes.has(m.code))
       .map(m => ({
@@ -188,19 +177,18 @@ export default function ProductComposition() {
         materialCode: m.code || '',
         model: m.model || '',
         manufacturer: m.manufacturerShort || m.manufacturer || '',
-        isKit: true,
-        defaultQty: 1,
+        isKit,
       }));
     const duplicates = selected.filter(m => existingCodes.has(m.code)).length;
     setEditItems([...editItems, ...newItems]);
     setSelectModalOpen(false);
-    if (duplicates > 0) message.info(`已跳过 ${duplicates} 个重复配件`);
-    else message.success(`已添加 ${newItems.length} 个配件`);
+    if (duplicates > 0) message.info(`已跳过 ${duplicates} 个重复物料`);
+    else message.success(`已添加 ${newItems.length} 个物料`);
   };
 
   const listColumns = [
     { title: '序号', width: 60, render: (_, __, i) => i + 1 },
-    { title: '产品分类', dataIndex: 'category', width: 150 },
+    { title: '产品型号', dataIndex: 'category', width: 150 },
     {
       title: '配件数量', width: 100,
       render: (_, r) => {
@@ -258,12 +246,12 @@ export default function ProductComposition() {
         <div style={{ marginBottom: 20, paddingLeft: 11 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <span style={{ fontSize: 13, color: '#1f1f1f', whiteSpace: 'nowrap' }}>
-              产品分类 <span style={{ color: '#ff4d4f' }}>*</span>
+              产品型号 <span style={{ color: '#ff4d4f' }}>*</span>
             </span>
             <Select
               value={editCategory}
               onChange={setEditCategory}
-              placeholder="请选择产品分类"
+              placeholder="请选择产品型号"
               style={{ width: 220 }}
               showSearch
             >
@@ -274,47 +262,54 @@ export default function ProductComposition() {
 
         <Divider style={{ margin: '0 0 20px 0', borderColor: '#f0f0f0' }} />
 
-        {/* 配件清单 */}
+        {/* 套装必选 */}
         <SectionTitle
           icon={<InboxOutlined />}
           extra={
-            <Button
-              type="primary"
-              ghost
-              size="small"
-              icon={<PlusOutlined />}
-              onClick={openSelectMaterial}
-            >
-              添加配件
-            </Button>
+            <Button type="primary" ghost size="small" icon={<PlusOutlined />}
+              onClick={() => openSelectMaterial('kit')}>添加物料</Button>
           }
         >
-          配件清单
-          {editItems.length > 0 && (
-            <Tag color="blue" style={{ marginLeft: 8, borderRadius: 10, fontSize: 12 }}>
-              {editItems.length}
-            </Tag>
-          )}
+          套装必选
+          <Tag color="blue" style={{ marginLeft: 8, borderRadius: 10, fontSize: 12 }}>
+            {editItems.filter(i => i.isKit).length}
+          </Tag>
         </SectionTitle>
-
         <Table
-          columns={itemColumns}
-          dataSource={editItems}
+          columns={kitColumns}
+          dataSource={editItems.filter(i => i.isKit)}
           rowKey="id"
           pagination={false}
           size="small"
           bordered
-          scroll={{ x: 820 }}
+          scroll={{ x: 720 }}
+          style={{ marginBottom: 20 }}
+          locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="暂无必选物料" style={{ padding: '16px 0' }} /> }}
+        />
+
+        {/* 可选购 */}
+        <SectionTitle
+          icon={<InboxOutlined />}
+          extra={
+            <Button type="primary" ghost size="small" icon={<PlusOutlined />} style={{ borderColor: '#fa8c16', color: '#fa8c16' }}
+              onClick={() => openSelectMaterial('optional')}>添加物料</Button>
+          }
+        >
+          可选购
+          <Tag color="orange" style={{ marginLeft: 8, borderRadius: 10, fontSize: 12 }}>
+            {editItems.filter(i => !i.isKit).length}
+          </Tag>
+        </SectionTitle>
+        <Table
+          columns={optionalColumns}
+          dataSource={editItems.filter(i => !i.isKit)}
+          rowKey="id"
+          pagination={false}
+          size="small"
+          bordered
+          scroll={{ x: 720 }}
           style={{ marginBottom: 8 }}
-          locale={{
-            emptyText: (
-              <Empty
-                image={Empty.PRESENTED_IMAGE_SIMPLE}
-                description="暂无配件，点击上方按钮添加"
-                style={{ padding: '24px 0' }}
-              />
-            ),
-          }}
+          locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="暂无可选购物料" style={{ padding: '16px 0' }} /> }}
         />
       </Modal>
 

@@ -242,6 +242,7 @@ export default function MaterialInfo() {
     { title: '序号', width: 60, render: (_, __, i) => i + 1 },
     { title: '物料类别', dataIndex: 'categoryName', width: 100 },
     { title: '物料名称', dataIndex: 'name', width: 120 },
+    { title: '物料编码', dataIndex: 'code', width: 100, render: v => v || '-' },
     { title: '规格型号', dataIndex: 'model', width: 150, render: v => v || '-' },
     {
       title: '物料属性', dataIndex: 'attribute', width: 100,

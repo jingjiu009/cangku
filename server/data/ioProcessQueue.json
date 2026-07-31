@@ -8,7 +8,7 @@
     "quantity": 1,
     "applicant": "装配人员",
     "applyTime": "2026-07-30 14:52:10",
-    "status": "待处理",
+    "status": "已处理",
     "productName": "未命名产品",
     "warehouseName": "",
     "extra": {
@@ -70,7 +70,10 @@
             "0001000001"
           ]
         }
-      ]
+      ],
+      "productCode": "CP20260731183710169",
+      "inboundWarehouse": "黄埔大道仓库",
+      "scannedQty": 0
     },
     "items": [
       {
@@ -125,6 +128,124 @@
           "0001000001"
         ]
       }
-    ]
+    ],
+    "processTime": "2026-07-31 18:37:13",
+    "processor": "当前操作员"
+  },
+  {
+    "id": "IQms8skx8fju25c",
+    "orderNo": "202607311820506217",
+    "direction": "入库",
+    "type": "成品入库",
+    "source": "装配实施",
+    "quantity": 1,
+    "applicant": "装配人员",
+    "applyTime": "2026-07-31 18:20:50",
+    "status": "已处理",
+    "productName": "货舱监控主控箱",
+    "productBarcode": "CP20260731182016247",
+    "warehouseName": "",
+    "extra": {
+      "productName": "货舱监控主控箱",
+      "assembler": "张",
+      "assemblyTime": "2026-07-31 18:20:05",
+      "inspector": "李",
+      "inspectTime": "2026-07-31 18:20:05",
+      "components": [
+        {
+          "id": "ACms8skhp3m7fm3",
+          "materialName": "AI盒子",
+          "materialCode": "0002",
+          "attribute": "零配件",
+          "unit": "个",
+          "model": "1T算力",
+          "manufacturer": "航易科技",
+          "qty": 1,
+          "barcode": "0002000001",
+          "barcodes": [
+            "0002000001"
+          ]
+        }
+      ],
+      "productCode": "CP20260731182426658",
+      "inboundWarehouse": "黄埔大道仓库",
+      "scannedQty": 0
+    },
+    "items": [
+      {
+        "id": "ACms8skhp3m7fm3",
+        "materialName": "AI盒子",
+        "materialCode": "0002",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "1T算力",
+        "manufacturer": "航易科技",
+        "qty": 1,
+        "barcode": "0002000001",
+        "barcodes": [
+          "0002000001"
+        ]
+      }
+    ],
+    "processTime": "2026-07-31 18:24:30",
+    "processor": "当前操作员"
+  },
+  {
+    "id": "IQms8syw9hbxar5",
+    "orderNo": "202607311831422301",
+    "direction": "入库",
+    "type": "成品入库",
+    "source": "装配实施",
+    "quantity": 1,
+    "applicant": "装配人员",
+    "applyTime": "2026-07-31 18:31:42",
+    "status": "已处理",
+    "productName": "货舱监控主控箱",
+    "productBarcode": "CP20260731183052284",
+    "warehouseName": "",
+    "extra": {
+      "productName": "货舱监控主控箱",
+      "assembler": "吕严辉",
+      "assemblyTime": "2026-07-31 18:30:43",
+      "inspector": "吕严辉",
+      "inspectTime": "2026-07-31 18:30:43",
+      "components": [
+        {
+          "id": "ACms8syca457zui",
+          "materialName": "终端机箱",
+          "materialCode": "0001",
+          "attribute": "零配件",
+          "unit": "个",
+          "model": "1T算力",
+          "manufacturer": "航易科技",
+          "qty": 1,
+          "barcode": "0001000001",
+          "barcodes": [
+            "0001000001"
+          ]
+        }
+      ],
+      "productCode": "CP20260731183237299",
+      "inboundWarehouse": "黄埔大道仓库",
+      "scannedQty": 0
+    },
+    "items": [
+      {
+        "id": "ACms8syca457zui",
+        "materialName": "终端机箱",
+        "materialCode": "0001",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "1T算力",
+        "manufacturer": "航易科技",
+        "qty": 1,
+        "barcode": "0001000001",
+        "barcodes": [
+          "0001000001"
+        ]
+      }
+    ],
+    "processTime": "2026-07-31 18:32:39",
+    "processor": "当前操作员"
   }
 ]

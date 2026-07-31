@@ -16,8 +16,8 @@
       {
         "id": "PCI002",
         "materialName": "疲劳监测摄像机",
-        "materialCode": "",
-        "model": "",
+        "materialCode": "0021",
+        "model": "皮带测温摄像机",
         "manufacturer": "",
         "isKit": true,
         "defaultQty": 1
@@ -25,8 +25,8 @@
       {
         "id": "PCI003",
         "materialName": "室内摄像机",
-        "materialCode": "",
-        "model": "",
+        "materialCode": "0022",
+        "model": "DS-2CD3325-I 2.8mm",
         "manufacturer": "",
         "isKit": true,
         "defaultQty": 3
@@ -34,8 +34,8 @@
       {
         "id": "PCI004",
         "materialName": "室外防水摄像机",
-        "materialCode": "",
-        "model": "",
+        "materialCode": "0023",
+        "model": "DS-2CD2245CV8-L",
         "manufacturer": "",
         "isKit": true,
         "defaultQty": 2
@@ -52,7 +52,7 @@
       {
         "id": "PCI006",
         "materialName": "硬盘录像机",
-        "materialCode": "",
+        "materialCode": "0027",
         "model": "DS-7816N-Q1",
         "manufacturer": "海康威视",
         "isKit": true,
@@ -61,7 +61,7 @@
       {
         "id": "PCI007",
         "materialName": "录像机屏幕键盘鼠标",
-        "materialCode": "",
+        "materialCode": "0029",
         "model": "AOC",
         "manufacturer": "AOC",
         "isKit": true,
@@ -70,7 +70,7 @@
       {
         "id": "PCI008",
         "materialName": "硬盘",
-        "materialCode": "",
+        "materialCode": "0031",
         "model": "4T",
         "manufacturer": "",
         "isKit": true,
@@ -79,7 +79,7 @@
       {
         "id": "PCI009",
         "materialName": "显示器",
-        "materialCode": "",
+        "materialCode": "0033",
         "model": "22寸",
         "manufacturer": "",
         "isKit": true,
@@ -88,8 +88,8 @@
       {
         "id": "PCI010",
         "materialName": "不间断电源",
-        "materialCode": "",
-        "model": "山特C1K",
+        "materialCode": "0003",
+        "model": "DC电源",
         "manufacturer": "山特",
         "isKit": false,
         "defaultQty": 1
@@ -97,8 +97,8 @@
       {
         "id": "PCI011",
         "materialName": "信号放大器",
-        "materialCode": "",
-        "model": "",
+        "materialCode": "0017",
+        "model": "延伸报警器",
         "manufacturer": "",
         "isKit": false,
         "defaultQty": 1
@@ -122,8 +122,8 @@
       {
         "id": "PCI013",
         "materialName": "终端主机",
-        "materialCode": "",
-        "model": "",
+        "materialCode": "0001",
+        "model": "CGY-3068",
         "manufacturer": "",
         "isKit": true,
         "defaultQty": 1
@@ -131,8 +131,8 @@
       {
         "id": "PCI014",
         "materialName": "液位计",
-        "materialCode": "",
-        "model": "",
+        "materialCode": "0026",
+        "model": "不锈钢防爆摄像机",
         "manufacturer": "",
         "isKit": true,
         "defaultQty": 1
@@ -140,8 +140,8 @@
       {
         "id": "PCI015",
         "materialName": "不间断电源",
-        "materialCode": "",
-        "model": "",
+        "materialCode": "0004",
+        "model": "AC电源",
         "manufacturer": "",
         "isKit": true,
         "defaultQty": 1
@@ -149,8 +149,78 @@
       {
         "id": "PCI016",
         "materialName": "信号放大器",
-        "materialCode": "",
-        "model": "",
+        "materialCode": "0017",
+        "model": "延伸报警器",
+        "manufacturer": "",
+        "isKit": false,
+        "defaultQty": 1
+      }
+    ]
+  },
+  {
+    "id": "PC003",
+    "productName": "货仓监控",
+    "category": "货仓监控",
+    "items": [
+      {
+        "id": "PCI017",
+        "materialName": "终端主机",
+        "materialCode": "0001",
+        "model": "CGY-货仓",
+        "manufacturer": "航易科技",
+        "isKit": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "PCI018",
+        "materialName": "货舱监控摄像机",
+        "materialCode": "0023",
+        "model": "DS-2CD2245CV8-L",
+        "manufacturer": "海康威视",
+        "isKit": true,
+        "defaultQty": 4
+      },
+      {
+        "id": "PCI019",
+        "materialName": "硬盘录像机",
+        "materialCode": "0027",
+        "model": "DS-7816N-Q1",
+        "manufacturer": "海康威视",
+        "isKit": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "PCI020",
+        "materialName": "硬盘",
+        "materialCode": "0031",
+        "model": "4T",
+        "manufacturer": "",
+        "isKit": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "PCI021",
+        "materialName": "显示器",
+        "materialCode": "0033",
+        "model": "22寸",
+        "manufacturer": "",
+        "isKit": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "PCI022",
+        "materialName": "信号放大器",
+        "materialCode": "0017",
+        "model": "延伸报警器",
+        "manufacturer": "",
+        "isKit": false,
+        "defaultQty": 1
+      },
+      {
+        "id": "PCI023",
+        "materialName": "交换机POE",
+        "materialCode": "0015",
+        "model": "USR-ISG1008P",
         "manufacturer": "",
         "isKit": false,
         "defaultQty": 1

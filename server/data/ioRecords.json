@@ -298,5 +298,47 @@
     "handler": "当前操作员",
     "time": "2026-07-31 17:04:37",
     "remark": "成品入库 - 未命名产品"
+  },
+  {
+    "id": "IOms8spnbewo2z6",
+    "materialName": "货舱监控主控箱",
+    "materialCode": "CP20260731182426658",
+    "model": "",
+    "quantity": 1,
+    "direction": "入库",
+    "type": "成品入库",
+    "warehouseName": "黄埔大道仓库",
+    "relatedNo": "202607311820506217",
+    "handler": "当前操作员",
+    "time": "2026-07-31 18:24:30",
+    "remark": "成品入库 - 货舱监控主控箱"
+  },
+  {
+    "id": "IOms8t04s85r721",
+    "materialName": "货舱监控主控箱",
+    "materialCode": "CP20260731183237299",
+    "model": "",
+    "quantity": 1,
+    "direction": "入库",
+    "type": "成品入库",
+    "warehouseName": "黄埔大道仓库",
+    "relatedNo": "202607311831422301",
+    "handler": "当前操作员",
+    "time": "2026-07-31 18:32:39",
+    "remark": "成品入库 - 货舱监控主控箱"
+  },
+  {
+    "id": "IOms8t6014op50s",
+    "materialName": "未命名产品",
+    "materialCode": "CP20260731183710169",
+    "model": "",
+    "quantity": 1,
+    "direction": "入库",
+    "type": "成品入库",
+    "warehouseName": "黄埔大道仓库",
+    "relatedNo": "202607301452101870",
+    "handler": "当前操作员",
+    "time": "2026-07-31 18:37:13",
+    "remark": "成品入库 - 未命名产品"
   }
 ]
