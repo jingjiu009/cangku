@@ -1,218 +1,234 @@
 [
   {
     "orderNo": "CG0001",
-    "demandNo": "CGXQ0002",
-    "requestId": "CGSQ0002",
-    "supplierId": "GYS004",
-    "supplierName": "广州市航易信息科技有限公司",
-    "purchaser": "当前采购员",
-    "items": [
-      {
-        "materialId": "MI001",
-        "materialCode": "0001",
-        "materialName": "3068终端主机",
-        "model": "DS-2CD2T26FWDA3-IS",
-        "manufacturer": "航易科技",
-        "unit": "台",
-        "demandQty": 5,
-        "purchaseQty": 5,
-        "unitPrice": 3000,
-        "subtotal": 15000
-      }
-    ],
-    "totalAmount": 15000,
-    "status": "全部入库",
-    "paymentMethod": "",
-    "paymentInfo": null,
-    "approveInfo": {
-      "approver": "采购经理",
-      "approveTime": "2026-07-30 10:15:14",
-      "approveResult": "审批通过",
-      "approveRemark": ""
-    },
-    "createTime": "2026-07-30 10:15:14",
-    "updateTime": "2026-07-30 10:20:27"
-  },
-  {
-    "orderNo": "CG0003",
-    "demandNo": "CGXQ0002",
-    "requestId": "CGSQ0002",
-    "supplierId": "GYS007",
-    "supplierName": "广州海康威视科技有限公司",
-    "purchaser": "当前采购员",
-    "items": [
-      {
-        "materialId": "MI002",
-        "materialCode": "0002",
-        "materialName": "疲劳算法摄像头",
-        "model": "DS-2CD2T46FWDA3-IS",
-        "manufacturer": "海康",
-        "unit": "套",
-        "demandQty": 5,
-        "purchaseQty": 5,
-        "unitPrice": 300,
-        "subtotal": 1500
-      }
-    ],
-    "totalAmount": 1500,
-    "status": "全部入库",
-    "paymentMethod": "",
-    "paymentInfo": null,
-    "approveInfo": {
-      "approver": "采购经理",
-      "approveTime": "2026-07-30 10:15:14",
-      "approveResult": "审批通过",
-      "approveRemark": ""
-    },
-    "createTime": "2026-07-30 10:15:14",
-    "updateTime": "2026-07-30 10:21:58"
-  },
-  {
-    "orderNo": "CG0005",
-    "demandNo": "CGXQ0002",
-    "requestId": "CGSQ0002",
-    "supplierId": "GYS008",
-    "supplierName": "闪迪科技有限公司",
-    "purchaser": "当前采购员",
-    "items": [
-      {
-        "materialId": "MImrye6c04qlfou",
-        "materialCode": "0003",
-        "materialName": "128g存储卡",
-        "model": "DS-2CD2T46FWDA3-IS",
-        "manufacturer": "闪迪",
-        "unit": "件",
-        "demandQty": 5,
-        "purchaseQty": 5,
-        "unitPrice": 150,
-        "subtotal": 750
-      }
-    ],
-    "totalAmount": 750,
-    "status": "全部入库",
-    "paymentMethod": "",
-    "paymentInfo": null,
-    "approveInfo": {
-      "approver": "采购经理",
-      "approveTime": "2026-07-30 10:15:14",
-      "approveResult": "审批通过",
-      "approveRemark": ""
-    },
-    "createTime": "2026-07-30 10:15:14",
-    "updateTime": "2026-07-30 10:22:26"
-  },
-  {
-    "orderNo": "CG0007",
-    "demandNo": "CGXQ0002",
-    "requestId": "CGSQ0002",
+    "demandNo": "CGXQ0001",
+    "requestId": "CGSQ0001",
     "supplierId": "GYS009",
-    "supplierName": "广州移动",
+    "supplierName": "闪迪",
     "purchaser": "当前采购员",
     "items": [
       {
-        "materialId": "MImrye7bb91ec3u",
-        "materialCode": "0004",
-        "materialName": "中国移动物联网卡",
-        "model": "",
-        "manufacturer": "广州移动分公司",
+        "materialId": "MI0005",
+        "materialCode": "0005",
+        "materialName": "TF卡",
+        "model": "128G",
+        "manufacturer": "闪迪",
         "unit": "个",
         "demandQty": 5,
         "purchaseQty": 5,
-        "unitPrice": 20,
-        "subtotal": 100
+        "unitPrice": 900,
+        "subtotal": 4500
       }
     ],
-    "totalAmount": 100,
+    "totalAmount": 4500,
     "status": "全部入库",
     "paymentMethod": "",
     "paymentInfo": null,
     "approveInfo": {
       "approver": "采购经理",
-      "approveTime": "2026-07-30 10:15:14",
+      "approveTime": "2026-07-31 11:52:58",
       "approveResult": "审批通过",
       "approveRemark": ""
     },
-    "createTime": "2026-07-30 10:15:14",
-    "updateTime": "2026-07-30 10:23:00"
+    "createTime": "2026-07-31 11:52:58",
+    "updateTime": "2026-07-31 14:57:58"
   },
   {
-    "orderNo": "CG0009",
-    "demandNo": "CGXQ0002",
-    "requestId": "CGSQ0002",
+    "orderNo": "CG0003",
+    "demandNo": "CGXQ0001",
+    "requestId": "CGSQ0001",
     "supplierId": "GYS010",
     "supplierName": "航易科技",
     "purchaser": "当前采购员",
     "items": [
       {
-        "materialId": "MImrye9tstbpbvm",
-        "materialCode": "0005",
-        "materialName": "网线",
-        "model": "",
-        "manufacturer": "航易",
-        "unit": "米",
-        "demandQty": 5,
-        "purchaseQty": 5,
-        "unitPrice": 300,
-        "subtotal": 1500
-      },
-      {
-        "materialId": "MImryeaw2ka2zy6",
-        "materialCode": "0006",
-        "materialName": "电源线",
-        "model": "",
-        "manufacturer": "航易",
-        "unit": "件",
-        "demandQty": 5,
-        "purchaseQty": 5,
-        "unitPrice": 30,
-        "subtotal": 150
-      }
-    ],
-    "totalAmount": 1650,
-    "status": "已付款待入库",
-    "paymentMethod": "",
-    "paymentInfo": null,
-    "approveInfo": {
-      "approver": "采购经理",
-      "approveTime": "2026-07-30 10:15:14",
-      "approveResult": "审批通过",
-      "approveRemark": ""
-    },
-    "createTime": "2026-07-30 10:15:14",
-    "updateTime": "2026-07-30 10:21:06"
-  },
-  {
-    "orderNo": "CG0011",
-    "demandNo": "CGXQ0002",
-    "requestId": "CGSQ0002",
-    "supplierId": "GYS002",
-    "supplierName": "广州海康威视数字技术有限公司",
-    "purchaser": "当前采购员",
-    "items": [
-      {
-        "materialId": "MIms6ui7xxjzcox",
-        "materialCode": "0007",
-        "materialName": "防暴摄像头",
-        "model": "DS-2CD2T46FWDA3-IS",
-        "manufacturer": "海康",
+        "materialId": "MI0003",
+        "materialCode": "0003",
+        "materialName": "DC电源",
+        "model": "24V",
+        "manufacturer": "航易科技",
         "unit": "个",
         "demandQty": 5,
         "purchaseQty": 5,
-        "unitPrice": 500,
-        "subtotal": 2500
+        "unitPrice": 800,
+        "subtotal": 4000
+      },
+      {
+        "materialId": "MI0008",
+        "materialCode": "0008",
+        "materialName": "定位天线",
+        "model": "GSG6-15M-SMA",
+        "manufacturer": "航易科技",
+        "unit": "根",
+        "demandQty": 5,
+        "purchaseQty": 5,
+        "unitPrice": 800,
+        "subtotal": 4000
+      },
+      {
+        "materialId": "MI0002",
+        "materialCode": "0002",
+        "materialName": "AI盒子",
+        "model": "1T算力",
+        "manufacturer": "航易科技",
+        "unit": "个",
+        "demandQty": 5,
+        "purchaseQty": 5,
+        "unitPrice": 800,
+        "subtotal": 4000
+      },
+      {
+        "materialId": "MI0001",
+        "materialCode": "0001",
+        "materialName": "终端机箱",
+        "model": "1T算力",
+        "manufacturer": "航易科技",
+        "unit": "个",
+        "demandQty": 5,
+        "purchaseQty": 5,
+        "unitPrice": 800,
+        "subtotal": 4000
       }
     ],
-    "totalAmount": 2500,
+    "totalAmount": 16000,
+    "status": "全部入库",
+    "paymentMethod": "",
+    "paymentInfo": null,
+    "approveInfo": {
+      "approver": "采购经理",
+      "approveTime": "2026-07-31 11:52:58",
+      "approveResult": "审批通过",
+      "approveRemark": ""
+    },
+    "createTime": "2026-07-31 11:52:58",
+    "updateTime": "2026-07-31 15:21:07"
+  },
+  {
+    "orderNo": "CG0003",
+    "demandNo": "CGXQ0001",
+    "requestId": "CGSQ0001",
+    "supplierId": "GYS010",
+    "supplierName": "航易科技",
+    "purchaser": "当前采购员",
+    "items": [
+      {
+        "materialId": "MI0002",
+        "materialCode": "0002",
+        "materialName": "AI盒子",
+        "model": "1T算力",
+        "manufacturer": "航易科技",
+        "unit": "个",
+        "demandQty": 10,
+        "purchaseQty": 10,
+        "unitPrice": 800,
+        "subtotal": 8000
+      },
+      {
+        "materialId": "MI0001",
+        "materialCode": "0001",
+        "materialName": "终端机箱",
+        "model": "1T算力",
+        "manufacturer": "航易科技",
+        "unit": "个",
+        "demandQty": 10,
+        "purchaseQty": 10,
+        "unitPrice": 800,
+        "subtotal": 8000
+      },
+      {
+        "materialId": "MI0003",
+        "materialCode": "0003",
+        "materialName": "DC电源",
+        "model": "24V",
+        "manufacturer": "航易科技",
+        "unit": "个",
+        "demandQty": 10,
+        "purchaseQty": 10,
+        "unitPrice": 800,
+        "subtotal": 8000
+      },
+      {
+        "materialId": "MI0004",
+        "materialCode": "0004",
+        "materialName": "AC电源",
+        "model": "24V",
+        "manufacturer": "航易科技",
+        "unit": "个",
+        "demandQty": 10,
+        "purchaseQty": 10,
+        "unitPrice": 800,
+        "subtotal": 8000
+      }
+    ],
+    "totalAmount": 32000,
+    "status": "全部入库",
+    "paymentMethod": "",
+    "paymentInfo": null,
+    "approveInfo": {
+      "approver": "采购经理",
+      "approveTime": "2026-07-31 15:09:25",
+      "approveResult": "审批通过",
+      "approveRemark": ""
+    },
+    "createTime": "2026-07-31 15:09:25",
+    "updateTime": "2026-07-31 15:21:07"
+  },
+  {
+    "orderNo": "CG0005",
+    "demandNo": "CGXQ0001",
+    "requestId": "CGSQ0001",
+    "supplierId": "GYS008",
+    "supplierName": "海康威视",
+    "purchaser": "当前采购员",
+    "items": [
+      {
+        "materialId": "MI0023",
+        "materialCode": "0023",
+        "materialName": "室外防水摄像机",
+        "model": "DS-2CD2245CV8-L",
+        "manufacturer": "",
+        "unit": "台",
+        "demandQty": 10,
+        "purchaseQty": 10,
+        "unitPrice": 1000,
+        "subtotal": 10000
+      },
+      {
+        "materialId": "MI0015",
+        "materialCode": "0015",
+        "materialName": "交换机POE",
+        "model": "USR-ISG1008P",
+        "manufacturer": "",
+        "unit": "台",
+        "demandQty": 10,
+        "purchaseQty": 10,
+        "unitPrice": 1000,
+        "subtotal": 10000
+      },
+      {
+        "materialId": "MI0016",
+        "materialCode": "0016",
+        "materialName": "交换机POE",
+        "model": "USR-51210P",
+        "manufacturer": "",
+        "unit": "台",
+        "demandQty": 10,
+        "purchaseQty": 10,
+        "unitPrice": 1000,
+        "subtotal": 10000
+      }
+    ],
+    "totalAmount": 30000,
     "status": "已付款待入库",
     "paymentMethod": "",
     "paymentInfo": null,
     "approveInfo": {
       "approver": "采购经理",
-      "approveTime": "2026-07-30 10:15:14",
+      "approveTime": "2026-07-31 15:09:25",
       "approveResult": "审批通过",
       "approveRemark": ""
     },
-    "createTime": "2026-07-30 10:15:14",
-    "updateTime": "2026-07-30 10:21:13"
+    "createTime": "2026-07-31 15:09:25",
+    "updateTime": "2026-07-31 15:10:00"
   }
 ]

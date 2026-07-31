@@ -1,223 +1,1708 @@
 [
   {
-    "id": "MI001",
+    "id": "MI0001",
     "categoryName": "终端主机",
-    "name": "3068终端主机",
-    "attribute": "成品",
-    "model": "DS-2CD2T26FWDA3-IS",
+    "name": "终端机箱",
+    "attribute": "零配件",
+    "model": "1T算力",
     "version": "V1.0",
+    "unit": "个",
+    "status": "启用",
+    "code": "0001",
+    "manufacturer": "",
+    "manufacturerShort": "航易科技",
+    "suppliers": [
+      {
+        "id": "S001",
+        "name": "海康威视",
+        "contact": "李四",
+        "phone": "15893635227",
+        "address": "广州黄埔香雪大道11号",
+        "quote": "1000",
+        "deliveryDays": "3",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S002",
+        "name": "闪迪",
+        "contact": "王五",
+        "phone": "15893635227",
+        "address": "深圳南山创业园",
+        "quote": "900",
+        "deliveryDays": "7",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S003",
+        "name": "航易科技",
+        "contact": "罗永福",
+        "phone": "15569698888",
+        "address": "黄埔大道88号",
+        "quote": "800",
+        "deliveryDays": "1",
+        "quoteValidUntil": "2026-09-30"
+      }
+    ],
+    "updater": "当前操作员",
+    "updateTime": "2026-07-31 11:07:55",
+    "fileList": []
+  },
+  {
+    "id": "MI0002",
+    "categoryName": "终端主机",
+    "name": "AI盒子",
+    "attribute": "零配件",
+    "model": "1T算力",
+    "version": "V1.0",
+    "unit": "个",
+    "status": "启用",
+    "code": "0002",
+    "manufacturer": "",
+    "manufacturerShort": "航易科技",
+    "suppliers": [
+      {
+        "id": "S001",
+        "name": "海康威视",
+        "contact": "李四",
+        "phone": "15893635227",
+        "address": "广州黄埔香雪大道11号",
+        "quote": "1000",
+        "deliveryDays": "3",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S002",
+        "name": "闪迪",
+        "contact": "王五",
+        "phone": "15893635227",
+        "address": "深圳南山创业园",
+        "quote": "900",
+        "deliveryDays": "7",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S003",
+        "name": "航易科技",
+        "contact": "罗永福",
+        "phone": "15569698888",
+        "address": "黄埔大道88号",
+        "quote": "800",
+        "deliveryDays": "1",
+        "quoteValidUntil": "2026-09-30"
+      }
+    ],
+    "updater": "当前操作员",
+    "updateTime": "2026-07-31 11:08:08",
+    "fileList": []
+  },
+  {
+    "id": "MI0003",
+    "categoryName": "电源",
+    "name": "DC电源",
+    "attribute": "零配件",
+    "model": "24V",
+    "version": "V1.0",
+    "unit": "个",
+    "status": "启用",
+    "code": "0003",
+    "manufacturer": "",
+    "manufacturerShort": "航易科技",
+    "suppliers": [
+      {
+        "id": "S001",
+        "name": "海康威视",
+        "contact": "李四",
+        "phone": "15893635227",
+        "address": "广州黄埔香雪大道11号",
+        "quote": "1000",
+        "deliveryDays": "3",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S002",
+        "name": "闪迪",
+        "contact": "王五",
+        "phone": "15893635227",
+        "address": "深圳南山创业园",
+        "quote": "900",
+        "deliveryDays": "7",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S003",
+        "name": "航易科技",
+        "contact": "罗永福",
+        "phone": "15569698888",
+        "address": "黄埔大道88号",
+        "quote": "800",
+        "deliveryDays": "1",
+        "quoteValidUntil": "2026-09-30"
+      }
+    ],
+    "updater": "当前操作员",
+    "updateTime": "2026-07-31 11:06:33",
+    "fileList": []
+  },
+  {
+    "id": "MI0004",
+    "categoryName": "电源",
+    "name": "AC电源",
+    "attribute": "零配件",
+    "model": "24V",
+    "version": "V1.0",
+    "unit": "个",
+    "status": "启用",
+    "code": "0004",
+    "manufacturer": "",
+    "manufacturerShort": "航易科技",
+    "suppliers": [
+      {
+        "id": "S001",
+        "name": "海康威视",
+        "contact": "李四",
+        "phone": "15893635227",
+        "address": "广州黄埔香雪大道11号",
+        "quote": "1000",
+        "deliveryDays": "3",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S002",
+        "name": "闪迪",
+        "contact": "王五",
+        "phone": "15893635227",
+        "address": "深圳南山创业园",
+        "quote": "900",
+        "deliveryDays": "7",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S003",
+        "name": "航易科技",
+        "contact": "罗永福",
+        "phone": "15569698888",
+        "address": "黄埔大道88号",
+        "quote": "800",
+        "deliveryDays": "1",
+        "quoteValidUntil": "2026-09-30"
+      }
+    ],
+    "updater": "当前操作员",
+    "updateTime": "2026-07-31 11:06:43",
+    "fileList": []
+  },
+  {
+    "id": "MI0005",
+    "categoryName": "存储",
+    "name": "TF卡",
+    "attribute": "零配件",
+    "model": "128G",
+    "version": "V1.0",
+    "unit": "个",
+    "status": "启用",
+    "code": "0005",
+    "manufacturer": "",
+    "manufacturerShort": "闪迪",
+    "suppliers": [
+      {
+        "id": "S001",
+        "name": "海康威视",
+        "contact": "李四",
+        "phone": "15893635227",
+        "address": "广州黄埔香雪大道11号",
+        "quote": "1000",
+        "deliveryDays": "3",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S002",
+        "name": "闪迪",
+        "contact": "王五",
+        "phone": "15893635227",
+        "address": "深圳南山创业园",
+        "quote": "900",
+        "deliveryDays": "7",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S003",
+        "name": "航易科技",
+        "contact": "罗永福",
+        "phone": "15569698888",
+        "address": "黄埔大道88号",
+        "quote": "800",
+        "deliveryDays": "1",
+        "quoteValidUntil": "2026-09-30"
+      }
+    ],
+    "updater": "当前操作员",
+    "updateTime": "2026-07-31 11:06:54",
+    "fileList": []
+  },
+  {
+    "id": "MI0006",
+    "categoryName": "存储",
+    "name": "TF卡",
+    "attribute": "零配件",
+    "model": "512G",
+    "version": "V1.0",
+    "unit": "个",
+    "status": "启用",
+    "code": "0006",
+    "manufacturer": "",
+    "manufacturerShort": "闪迪",
+    "suppliers": [
+      {
+        "id": "S001",
+        "name": "海康威视",
+        "contact": "李四",
+        "phone": "15893635227",
+        "address": "广州黄埔香雪大道11号",
+        "quote": "1000",
+        "deliveryDays": "3",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S002",
+        "name": "闪迪",
+        "contact": "王五",
+        "phone": "15893635227",
+        "address": "深圳南山创业园",
+        "quote": "900",
+        "deliveryDays": "7",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S003",
+        "name": "航易科技",
+        "contact": "罗永福",
+        "phone": "15569698888",
+        "address": "黄埔大道88号",
+        "quote": "800",
+        "deliveryDays": "1",
+        "quoteValidUntil": "2026-09-30"
+      }
+    ],
+    "updater": "当前操作员",
+    "updateTime": "2026-07-31 11:06:58",
+    "fileList": []
+  },
+  {
+    "id": "MI0007",
+    "categoryName": "存储",
+    "name": "TF卡",
+    "attribute": "零配件",
+    "model": "1T",
+    "version": "V1.0",
+    "unit": "个",
+    "status": "启用",
+    "code": "0007",
+    "manufacturer": "",
+    "manufacturerShort": "闪迪",
+    "suppliers": [
+      {
+        "id": "S001",
+        "name": "海康威视",
+        "contact": "李四",
+        "phone": "15893635227",
+        "address": "广州黄埔香雪大道11号",
+        "quote": "1000",
+        "deliveryDays": "3",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S002",
+        "name": "闪迪",
+        "contact": "王五",
+        "phone": "15893635227",
+        "address": "深圳南山创业园",
+        "quote": "900",
+        "deliveryDays": "7",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S003",
+        "name": "航易科技",
+        "contact": "罗永福",
+        "phone": "15569698888",
+        "address": "黄埔大道88号",
+        "quote": "800",
+        "deliveryDays": "1",
+        "quoteValidUntil": "2026-09-30"
+      }
+    ],
+    "updater": "当前操作员",
+    "updateTime": "2026-07-31 11:07:01",
+    "fileList": []
+  },
+  {
+    "id": "MI0008",
+    "categoryName": "天线",
+    "name": "定位天线",
+    "attribute": "零配件",
+    "model": "GSG6-15M-SMA",
+    "version": "V1.0",
+    "unit": "根",
+    "status": "启用",
+    "code": "0008",
+    "manufacturer": "",
+    "manufacturerShort": "航易科技",
+    "suppliers": [
+      {
+        "id": "S001",
+        "name": "海康威视",
+        "contact": "李四",
+        "phone": "15893635227",
+        "address": "广州黄埔香雪大道11号",
+        "quote": "1000",
+        "deliveryDays": "3",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S002",
+        "name": "闪迪",
+        "contact": "王五",
+        "phone": "15893635227",
+        "address": "深圳南山创业园",
+        "quote": "900",
+        "deliveryDays": "7",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S003",
+        "name": "航易科技",
+        "contact": "罗永福",
+        "phone": "15569698888",
+        "address": "黄埔大道88号",
+        "quote": "800",
+        "deliveryDays": "1",
+        "quoteValidUntil": "2026-09-30"
+      }
+    ],
+    "updater": "当前操作员",
+    "updateTime": "2026-07-31 11:07:12",
+    "fileList": []
+  },
+  {
+    "id": "MI0009",
+    "categoryName": "天线",
+    "name": "通讯天线",
+    "attribute": "零配件",
+    "model": "GPRS-15M-SMA",
+    "version": "V1.0",
+    "unit": "根",
+    "status": "启用",
+    "code": "0009",
+    "manufacturer": "",
+    "manufacturerShort": "航易科技",
+    "suppliers": [
+      {
+        "id": "S001",
+        "name": "海康威视",
+        "contact": "李四",
+        "phone": "15893635227",
+        "address": "广州黄埔香雪大道11号",
+        "quote": "1000",
+        "deliveryDays": "3",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S002",
+        "name": "闪迪",
+        "contact": "王五",
+        "phone": "15893635227",
+        "address": "深圳南山创业园",
+        "quote": "900",
+        "deliveryDays": "7",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S003",
+        "name": "航易科技",
+        "contact": "罗永福",
+        "phone": "15569698888",
+        "address": "黄埔大道88号",
+        "quote": "800",
+        "deliveryDays": "1",
+        "quoteValidUntil": "2026-09-30"
+      }
+    ],
+    "updater": "当前操作员",
+    "updateTime": "2026-07-31 11:07:16",
+    "fileList": []
+  },
+  {
+    "id": "MI0010",
+    "categoryName": "天线",
+    "name": "通讯天线",
+    "attribute": "零配件",
+    "model": "4G通信阀",
+    "version": "V1.0",
+    "unit": "根",
+    "status": "启用",
+    "code": "0010",
+    "manufacturer": "",
+    "manufacturerShort": "航易科技",
+    "suppliers": [
+      {
+        "id": "S001",
+        "name": "海康威视",
+        "contact": "李四",
+        "phone": "15893635227",
+        "address": "广州黄埔香雪大道11号",
+        "quote": "1000",
+        "deliveryDays": "3",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S002",
+        "name": "闪迪",
+        "contact": "王五",
+        "phone": "15893635227",
+        "address": "深圳南山创业园",
+        "quote": "900",
+        "deliveryDays": "7",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S003",
+        "name": "航易科技",
+        "contact": "罗永福",
+        "phone": "15569698888",
+        "address": "黄埔大道88号",
+        "quote": "800",
+        "deliveryDays": "1",
+        "quoteValidUntil": "2026-09-30"
+      }
+    ],
+    "updater": "当前操作员",
+    "updateTime": "2026-07-31 11:07:20",
+    "fileList": []
+  },
+  {
+    "id": "MI0011",
+    "categoryName": "天线",
+    "name": "通讯天线",
+    "code": "0011",
+    "attribute": "零配件",
+    "unit": "根",
+    "manufacturer": "",
+    "manufacturerShort": "",
+    "model": "玻璃钢天线",
+    "version": "V1.0",
+    "status": "启用",
+    "costPrice": 0,
+    "updater": "超级管理员",
+    "updateTime": "2026-07-31 11:02:48",
+    "suppliers": [
+      {
+        "id": "S001",
+        "name": "海康威视",
+        "contact": "李四",
+        "phone": "15893635227",
+        "address": "广州黄埔香雪大道11号",
+        "quote": "1000",
+        "deliveryDays": "3",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S002",
+        "name": "闪迪",
+        "contact": "王五",
+        "phone": "15893635227",
+        "address": "深圳南山创业园",
+        "quote": "900",
+        "deliveryDays": "7",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S003",
+        "name": "航易科技",
+        "contact": "罗永福",
+        "phone": "15569698888",
+        "address": "黄埔大道88号",
+        "quote": "800",
+        "deliveryDays": "1",
+        "quoteValidUntil": "2026-09-30"
+      }
+    ]
+  },
+  {
+    "id": "MI0012",
+    "categoryName": "喇叭",
+    "name": "喇叭",
+    "code": "0012",
+    "attribute": "零配件",
+    "unit": "个",
+    "manufacturer": "",
+    "manufacturerShort": "",
+    "model": "G-4K",
+    "version": "V1.0",
+    "status": "启用",
+    "costPrice": 0,
+    "updater": "超级管理员",
+    "updateTime": "2026-07-31 11:02:48",
+    "suppliers": [
+      {
+        "id": "S001",
+        "name": "海康威视",
+        "contact": "李四",
+        "phone": "15893635227",
+        "address": "广州黄埔香雪大道11号",
+        "quote": "1000",
+        "deliveryDays": "3",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S002",
+        "name": "闪迪",
+        "contact": "王五",
+        "phone": "15893635227",
+        "address": "深圳南山创业园",
+        "quote": "900",
+        "deliveryDays": "7",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S003",
+        "name": "航易科技",
+        "contact": "罗永福",
+        "phone": "15569698888",
+        "address": "黄埔大道88号",
+        "quote": "800",
+        "deliveryDays": "1",
+        "quoteValidUntil": "2026-09-30"
+      }
+    ]
+  },
+  {
+    "id": "MI0013",
+    "categoryName": "人机交互单元",
+    "name": "人机交互单元",
+    "code": "0013",
+    "attribute": "零配件",
+    "unit": "台",
+    "manufacturer": "",
+    "manufacturerShort": "",
+    "model": "7寸",
+    "version": "V1.0",
+    "status": "启用",
+    "costPrice": 0,
+    "updater": "超级管理员",
+    "updateTime": "2026-07-31 11:02:48",
+    "suppliers": [
+      {
+        "id": "S001",
+        "name": "海康威视",
+        "contact": "李四",
+        "phone": "15893635227",
+        "address": "广州黄埔香雪大道11号",
+        "quote": "1000",
+        "deliveryDays": "3",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S002",
+        "name": "闪迪",
+        "contact": "王五",
+        "phone": "15893635227",
+        "address": "深圳南山创业园",
+        "quote": "900",
+        "deliveryDays": "7",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S003",
+        "name": "航易科技",
+        "contact": "罗永福",
+        "phone": "15569698888",
+        "address": "黄埔大道88号",
+        "quote": "800",
+        "deliveryDays": "1",
+        "quoteValidUntil": "2026-09-30"
+      }
+    ]
+  },
+  {
+    "id": "MI0014",
+    "categoryName": "人机交互单元",
+    "name": "人机交互单元",
+    "code": "0014",
+    "attribute": "零配件",
+    "unit": "台",
+    "manufacturer": "",
+    "manufacturerShort": "",
+    "model": "15.6寸",
+    "version": "V1.0",
+    "status": "启用",
+    "costPrice": 0,
+    "updater": "超级管理员",
+    "updateTime": "2026-07-31 11:02:48",
+    "suppliers": [
+      {
+        "id": "S001",
+        "name": "海康威视",
+        "contact": "李四",
+        "phone": "15893635227",
+        "address": "广州黄埔香雪大道11号",
+        "quote": "1000",
+        "deliveryDays": "3",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S002",
+        "name": "闪迪",
+        "contact": "王五",
+        "phone": "15893635227",
+        "address": "深圳南山创业园",
+        "quote": "900",
+        "deliveryDays": "7",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S003",
+        "name": "航易科技",
+        "contact": "罗永福",
+        "phone": "15569698888",
+        "address": "黄埔大道88号",
+        "quote": "800",
+        "deliveryDays": "1",
+        "quoteValidUntil": "2026-09-30"
+      }
+    ]
+  },
+  {
+    "id": "MI0015",
+    "categoryName": "交换机",
+    "name": "交换机POE",
+    "code": "0015",
+    "attribute": "零配件",
+    "unit": "台",
+    "manufacturer": "",
+    "manufacturerShort": "",
+    "model": "USR-ISG1008P",
+    "version": "V1.0",
+    "status": "启用",
+    "costPrice": 0,
+    "updater": "超级管理员",
+    "updateTime": "2026-07-31 11:02:48",
+    "suppliers": [
+      {
+        "id": "S001",
+        "name": "海康威视",
+        "contact": "李四",
+        "phone": "15893635227",
+        "address": "广州黄埔香雪大道11号",
+        "quote": "1000",
+        "deliveryDays": "3",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S002",
+        "name": "闪迪",
+        "contact": "王五",
+        "phone": "15893635227",
+        "address": "深圳南山创业园",
+        "quote": "900",
+        "deliveryDays": "7",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S003",
+        "name": "航易科技",
+        "contact": "罗永福",
+        "phone": "15569698888",
+        "address": "黄埔大道88号",
+        "quote": "800",
+        "deliveryDays": "1",
+        "quoteValidUntil": "2026-09-30"
+      }
+    ]
+  },
+  {
+    "id": "MI0016",
+    "categoryName": "交换机",
+    "name": "交换机POE",
+    "code": "0016",
+    "attribute": "零配件",
+    "unit": "台",
+    "manufacturer": "",
+    "manufacturerShort": "",
+    "model": "USR-51210P",
+    "version": "V1.0",
+    "status": "启用",
+    "costPrice": 0,
+    "updater": "超级管理员",
+    "updateTime": "2026-07-31 11:02:48",
+    "suppliers": [
+      {
+        "id": "S001",
+        "name": "海康威视",
+        "contact": "李四",
+        "phone": "15893635227",
+        "address": "广州黄埔香雪大道11号",
+        "quote": "1000",
+        "deliveryDays": "3",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S002",
+        "name": "闪迪",
+        "contact": "王五",
+        "phone": "15893635227",
+        "address": "深圳南山创业园",
+        "quote": "900",
+        "deliveryDays": "7",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S003",
+        "name": "航易科技",
+        "contact": "罗永福",
+        "phone": "15569698888",
+        "address": "黄埔大道88号",
+        "quote": "800",
+        "deliveryDays": "1",
+        "quoteValidUntil": "2026-09-30"
+      }
+    ]
+  },
+  {
+    "id": "MI0017",
+    "categoryName": "延伸报警器",
+    "name": "延伸报警器",
+    "code": "0017",
+    "attribute": "零配件",
+    "unit": "个",
+    "manufacturer": "",
+    "manufacturerShort": "",
+    "model": "",
+    "version": "V1.0",
+    "status": "启用",
+    "costPrice": 0,
+    "updater": "超级管理员",
+    "updateTime": "2026-07-31 11:02:48",
+    "suppliers": [
+      {
+        "id": "S001",
+        "name": "海康威视",
+        "contact": "李四",
+        "phone": "15893635227",
+        "address": "广州黄埔香雪大道11号",
+        "quote": "1000",
+        "deliveryDays": "3",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S002",
+        "name": "闪迪",
+        "contact": "王五",
+        "phone": "15893635227",
+        "address": "深圳南山创业园",
+        "quote": "900",
+        "deliveryDays": "7",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S003",
+        "name": "航易科技",
+        "contact": "罗永福",
+        "phone": "15569698888",
+        "address": "黄埔大道88号",
+        "quote": "800",
+        "deliveryDays": "1",
+        "quoteValidUntil": "2026-09-30"
+      }
+    ]
+  },
+  {
+    "id": "MI0018",
+    "categoryName": "定位模块",
+    "name": "北斗定位模块",
+    "code": "0018",
+    "attribute": "零配件",
+    "unit": "个",
+    "manufacturer": "",
+    "manufacturerShort": "",
+    "model": "",
+    "version": "V1.0",
+    "status": "启用",
+    "costPrice": 0,
+    "updater": "超级管理员",
+    "updateTime": "2026-07-31 11:02:48",
+    "suppliers": [
+      {
+        "id": "S001",
+        "name": "海康威视",
+        "contact": "李四",
+        "phone": "15893635227",
+        "address": "广州黄埔香雪大道11号",
+        "quote": "1000",
+        "deliveryDays": "3",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S002",
+        "name": "闪迪",
+        "contact": "王五",
+        "phone": "15893635227",
+        "address": "深圳南山创业园",
+        "quote": "900",
+        "deliveryDays": "7",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S003",
+        "name": "航易科技",
+        "contact": "罗永福",
+        "phone": "15569698888",
+        "address": "黄埔大道88号",
+        "quote": "800",
+        "deliveryDays": "1",
+        "quoteValidUntil": "2026-09-30"
+      }
+    ]
+  },
+  {
+    "id": "MI0019",
+    "categoryName": "转换器",
+    "name": "指示灯电子转换模块",
+    "code": "0019",
+    "attribute": "零配件",
+    "unit": "个",
+    "manufacturer": "",
+    "manufacturerShort": "",
+    "model": "",
+    "version": "V1.0",
+    "status": "启用",
+    "costPrice": 0,
+    "updater": "超级管理员",
+    "updateTime": "2026-07-31 11:02:48",
+    "suppliers": [
+      {
+        "id": "S001",
+        "name": "海康威视",
+        "contact": "李四",
+        "phone": "15893635227",
+        "address": "广州黄埔香雪大道11号",
+        "quote": "1000",
+        "deliveryDays": "3",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S002",
+        "name": "闪迪",
+        "contact": "王五",
+        "phone": "15893635227",
+        "address": "深圳南山创业园",
+        "quote": "900",
+        "deliveryDays": "7",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S003",
+        "name": "航易科技",
+        "contact": "罗永福",
+        "phone": "15569698888",
+        "address": "黄埔大道88号",
+        "quote": "800",
+        "deliveryDays": "1",
+        "quoteValidUntil": "2026-09-30"
+      }
+    ]
+  },
+  {
+    "id": "MI0020",
+    "categoryName": "路由器",
+    "name": "4G路由器",
+    "code": "0020",
+    "attribute": "零配件",
+    "unit": "台",
+    "manufacturer": "",
+    "manufacturerShort": "",
+    "model": "",
+    "version": "V1.0",
+    "status": "启用",
+    "costPrice": 0,
+    "updater": "超级管理员",
+    "updateTime": "2026-07-31 11:02:48",
+    "suppliers": [
+      {
+        "id": "S001",
+        "name": "海康威视",
+        "contact": "李四",
+        "phone": "15893635227",
+        "address": "广州黄埔香雪大道11号",
+        "quote": "1000",
+        "deliveryDays": "3",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S002",
+        "name": "闪迪",
+        "contact": "王五",
+        "phone": "15893635227",
+        "address": "深圳南山创业园",
+        "quote": "900",
+        "deliveryDays": "7",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S003",
+        "name": "航易科技",
+        "contact": "罗永福",
+        "phone": "15569698888",
+        "address": "黄埔大道88号",
+        "quote": "800",
+        "deliveryDays": "1",
+        "quoteValidUntil": "2026-09-30"
+      }
+    ]
+  },
+  {
+    "id": "MI0021",
+    "categoryName": "摄像头",
+    "name": "皮带测温摄像机",
+    "code": "0021",
+    "attribute": "零配件",
+    "unit": "台",
+    "manufacturer": "",
+    "manufacturerShort": "",
+    "model": "",
+    "version": "V1.0",
+    "status": "启用",
+    "costPrice": 0,
+    "updater": "超级管理员",
+    "updateTime": "2026-07-31 11:02:48",
+    "suppliers": [
+      {
+        "id": "S001",
+        "name": "海康威视",
+        "contact": "李四",
+        "phone": "15893635227",
+        "address": "广州黄埔香雪大道11号",
+        "quote": "1000",
+        "deliveryDays": "3",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S002",
+        "name": "闪迪",
+        "contact": "王五",
+        "phone": "15893635227",
+        "address": "深圳南山创业园",
+        "quote": "900",
+        "deliveryDays": "7",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S003",
+        "name": "航易科技",
+        "contact": "罗永福",
+        "phone": "15569698888",
+        "address": "黄埔大道88号",
+        "quote": "800",
+        "deliveryDays": "1",
+        "quoteValidUntil": "2026-09-30"
+      }
+    ]
+  },
+  {
+    "id": "MI0022",
+    "categoryName": "半球摄像头",
+    "name": "鱼眼摄像机",
+    "code": "0022",
+    "attribute": "零配件",
+    "unit": "台",
+    "manufacturer": "",
+    "manufacturerShort": "",
+    "model": "DS-2CD3325-I 2.8mm",
+    "version": "V1.0",
+    "status": "启用",
+    "costPrice": 0,
+    "updater": "超级管理员",
+    "updateTime": "2026-07-31 11:02:48",
+    "suppliers": [
+      {
+        "id": "S001",
+        "name": "海康威视",
+        "contact": "李四",
+        "phone": "15893635227",
+        "address": "广州黄埔香雪大道11号",
+        "quote": "1000",
+        "deliveryDays": "3",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S002",
+        "name": "闪迪",
+        "contact": "王五",
+        "phone": "15893635227",
+        "address": "深圳南山创业园",
+        "quote": "900",
+        "deliveryDays": "7",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S003",
+        "name": "航易科技",
+        "contact": "罗永福",
+        "phone": "15569698888",
+        "address": "黄埔大道88号",
+        "quote": "800",
+        "deliveryDays": "1",
+        "quoteValidUntil": "2026-09-30"
+      }
+    ]
+  },
+  {
+    "id": "MI0023",
+    "categoryName": "摄像头",
+    "name": "室外防水摄像机",
+    "code": "0023",
+    "attribute": "零配件",
+    "unit": "台",
+    "manufacturer": "",
+    "manufacturerShort": "",
+    "model": "DS-2CD2245CV8-L",
+    "version": "V1.0",
+    "status": "启用",
+    "costPrice": 0,
+    "updater": "超级管理员",
+    "updateTime": "2026-07-31 11:02:48",
+    "suppliers": [
+      {
+        "id": "S001",
+        "name": "海康威视",
+        "contact": "李四",
+        "phone": "15893635227",
+        "address": "广州黄埔香雪大道11号",
+        "quote": "1000",
+        "deliveryDays": "3",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S002",
+        "name": "闪迪",
+        "contact": "王五",
+        "phone": "15893635227",
+        "address": "深圳南山创业园",
+        "quote": "900",
+        "deliveryDays": "7",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S003",
+        "name": "航易科技",
+        "contact": "罗永福",
+        "phone": "15569698888",
+        "address": "黄埔大道88号",
+        "quote": "800",
+        "deliveryDays": "1",
+        "quoteValidUntil": "2026-09-30"
+      }
+    ]
+  },
+  {
+    "id": "MI0024",
+    "categoryName": "防暴摄像头",
+    "name": "防爆摄像机",
+    "code": "0024",
+    "attribute": "零配件",
+    "unit": "台",
+    "manufacturer": "",
+    "manufacturerShort": "",
+    "model": "DS-2XE3025FWD-CX 4mm",
+    "version": "V1.0",
+    "status": "启用",
+    "costPrice": 0,
+    "updater": "超级管理员",
+    "updateTime": "2026-07-31 11:02:48",
+    "suppliers": [
+      {
+        "id": "S001",
+        "name": "海康威视",
+        "contact": "李四",
+        "phone": "15893635227",
+        "address": "广州黄埔香雪大道11号",
+        "quote": "1000",
+        "deliveryDays": "3",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S002",
+        "name": "闪迪",
+        "contact": "王五",
+        "phone": "15893635227",
+        "address": "深圳南山创业园",
+        "quote": "900",
+        "deliveryDays": "7",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S003",
+        "name": "航易科技",
+        "contact": "罗永福",
+        "phone": "15569698888",
+        "address": "黄埔大道88号",
+        "quote": "800",
+        "deliveryDays": "1",
+        "quoteValidUntil": "2026-09-30"
+      }
+    ]
+  },
+  {
+    "id": "MI0025",
+    "categoryName": "防暴摄像头",
+    "name": "防爆摄像机",
+    "code": "0025",
+    "attribute": "零配件",
+    "unit": "台",
+    "manufacturer": "",
+    "manufacturerShort": "",
+    "model": "DS-2XE86045FPWD-CXS",
+    "version": "V1.0",
+    "status": "启用",
+    "costPrice": 0,
+    "updater": "超级管理员",
+    "updateTime": "2026-07-31 11:02:48",
+    "suppliers": [
+      {
+        "id": "S001",
+        "name": "海康威视",
+        "contact": "李四",
+        "phone": "15893635227",
+        "address": "广州黄埔香雪大道11号",
+        "quote": "1000",
+        "deliveryDays": "3",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S002",
+        "name": "闪迪",
+        "contact": "王五",
+        "phone": "15893635227",
+        "address": "深圳南山创业园",
+        "quote": "900",
+        "deliveryDays": "7",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S003",
+        "name": "航易科技",
+        "contact": "罗永福",
+        "phone": "15569698888",
+        "address": "黄埔大道88号",
+        "quote": "800",
+        "deliveryDays": "1",
+        "quoteValidUntil": "2026-09-30"
+      }
+    ]
+  },
+  {
+    "id": "MI0026",
+    "categoryName": "防暴摄像头",
+    "name": "不锈钢防爆摄像机",
+    "code": "0026",
+    "attribute": "零配件",
+    "unit": "台",
+    "manufacturer": "",
+    "manufacturerShort": "",
+    "model": "",
+    "version": "V1.0",
+    "status": "启用",
+    "costPrice": 0,
+    "updater": "超级管理员",
+    "updateTime": "2026-07-31 11:02:48",
+    "suppliers": [
+      {
+        "id": "S001",
+        "name": "海康威视",
+        "contact": "李四",
+        "phone": "15893635227",
+        "address": "广州黄埔香雪大道11号",
+        "quote": "1000",
+        "deliveryDays": "3",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S002",
+        "name": "闪迪",
+        "contact": "王五",
+        "phone": "15893635227",
+        "address": "深圳南山创业园",
+        "quote": "900",
+        "deliveryDays": "7",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S003",
+        "name": "航易科技",
+        "contact": "罗永福",
+        "phone": "15569698888",
+        "address": "黄埔大道88号",
+        "quote": "800",
+        "deliveryDays": "1",
+        "quoteValidUntil": "2026-09-30"
+      }
+    ]
+  },
+  {
+    "id": "MI0027",
+    "categoryName": "录像机",
+    "name": "硬盘录像机",
+    "code": "0027",
+    "attribute": "零配件",
+    "unit": "台",
+    "manufacturer": "",
+    "manufacturerShort": "",
+    "model": "DS-7816N-Q1",
+    "version": "V1.0",
+    "status": "启用",
+    "costPrice": 0,
+    "updater": "超级管理员",
+    "updateTime": "2026-07-31 11:02:48",
+    "suppliers": [
+      {
+        "id": "S001",
+        "name": "海康威视",
+        "contact": "李四",
+        "phone": "15893635227",
+        "address": "广州黄埔香雪大道11号",
+        "quote": "1000",
+        "deliveryDays": "3",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S002",
+        "name": "闪迪",
+        "contact": "王五",
+        "phone": "15893635227",
+        "address": "深圳南山创业园",
+        "quote": "900",
+        "deliveryDays": "7",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S003",
+        "name": "航易科技",
+        "contact": "罗永福",
+        "phone": "15569698888",
+        "address": "黄埔大道88号",
+        "quote": "800",
+        "deliveryDays": "1",
+        "quoteValidUntil": "2026-09-30"
+      }
+    ]
+  },
+  {
+    "id": "MI0028",
+    "categoryName": "录像机",
+    "name": "硬盘录像机",
+    "code": "0028",
+    "attribute": "零配件",
+    "unit": "台",
+    "manufacturer": "",
+    "manufacturerShort": "",
+    "model": "DS-7816N-Q2",
+    "version": "V1.0",
+    "status": "启用",
+    "costPrice": 0,
+    "updater": "超级管理员",
+    "updateTime": "2026-07-31 11:02:48",
+    "suppliers": [
+      {
+        "id": "S001",
+        "name": "海康威视",
+        "contact": "李四",
+        "phone": "15893635227",
+        "address": "广州黄埔香雪大道11号",
+        "quote": "1000",
+        "deliveryDays": "3",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S002",
+        "name": "闪迪",
+        "contact": "王五",
+        "phone": "15893635227",
+        "address": "深圳南山创业园",
+        "quote": "900",
+        "deliveryDays": "7",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S003",
+        "name": "航易科技",
+        "contact": "罗永福",
+        "phone": "15569698888",
+        "address": "黄埔大道88号",
+        "quote": "800",
+        "deliveryDays": "1",
+        "quoteValidUntil": "2026-09-30"
+      }
+    ]
+  },
+  {
+    "id": "MI0029",
+    "categoryName": "鼠标",
+    "name": "录像机屏幕键盘鼠标",
+    "attribute": "零配件",
+    "model": "",
+    "version": "V1.0",
+    "unit": "套",
+    "status": "启用",
+    "code": "0029",
+    "manufacturer": "",
+    "manufacturerShort": "",
+    "suppliers": [
+      {
+        "id": "S001",
+        "name": "海康威视",
+        "contact": "李四",
+        "phone": "15893635227",
+        "address": "广州黄埔香雪大道11号",
+        "quote": "1000",
+        "deliveryDays": "3",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S002",
+        "name": "闪迪",
+        "contact": "王五",
+        "phone": "15893635227",
+        "address": "深圳南山创业园",
+        "quote": "900",
+        "deliveryDays": "7",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S003",
+        "name": "航易科技",
+        "contact": "罗永福",
+        "phone": "15569698888",
+        "address": "黄埔大道88号",
+        "quote": "800",
+        "deliveryDays": "1",
+        "quoteValidUntil": "2026-09-30"
+      }
+    ],
+    "updater": "当前操作员",
+    "updateTime": "2026-07-31 11:20:21",
+    "fileList": []
+  },
+  {
+    "id": "MI0030",
+    "categoryName": "存储",
+    "name": "硬盘",
+    "code": "0030",
+    "attribute": "零配件",
+    "unit": "块",
+    "manufacturer": "",
+    "manufacturerShort": "",
+    "model": "2T",
+    "version": "V1.0",
+    "status": "启用",
+    "costPrice": 0,
+    "updater": "超级管理员",
+    "updateTime": "2026-07-31 11:02:48",
+    "suppliers": [
+      {
+        "id": "S001",
+        "name": "海康威视",
+        "contact": "李四",
+        "phone": "15893635227",
+        "address": "广州黄埔香雪大道11号",
+        "quote": "1000",
+        "deliveryDays": "3",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S002",
+        "name": "闪迪",
+        "contact": "王五",
+        "phone": "15893635227",
+        "address": "深圳南山创业园",
+        "quote": "900",
+        "deliveryDays": "7",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S003",
+        "name": "航易科技",
+        "contact": "罗永福",
+        "phone": "15569698888",
+        "address": "黄埔大道88号",
+        "quote": "800",
+        "deliveryDays": "1",
+        "quoteValidUntil": "2026-09-30"
+      }
+    ]
+  },
+  {
+    "id": "MI0031",
+    "categoryName": "存储",
+    "name": "硬盘",
+    "code": "0031",
+    "attribute": "零配件",
+    "unit": "块",
+    "manufacturer": "",
+    "manufacturerShort": "",
+    "model": "4T",
+    "version": "V1.0",
+    "status": "启用",
+    "costPrice": 0,
+    "updater": "超级管理员",
+    "updateTime": "2026-07-31 11:02:48",
+    "suppliers": [
+      {
+        "id": "S001",
+        "name": "海康威视",
+        "contact": "李四",
+        "phone": "15893635227",
+        "address": "广州黄埔香雪大道11号",
+        "quote": "1000",
+        "deliveryDays": "3",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S002",
+        "name": "闪迪",
+        "contact": "王五",
+        "phone": "15893635227",
+        "address": "深圳南山创业园",
+        "quote": "900",
+        "deliveryDays": "7",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S003",
+        "name": "航易科技",
+        "contact": "罗永福",
+        "phone": "15569698888",
+        "address": "黄埔大道88号",
+        "quote": "800",
+        "deliveryDays": "1",
+        "quoteValidUntil": "2026-09-30"
+      }
+    ]
+  },
+  {
+    "id": "MI0032",
+    "categoryName": "存储",
+    "name": "硬盘",
+    "code": "0032",
+    "attribute": "零配件",
+    "unit": "块",
+    "manufacturer": "",
+    "manufacturerShort": "",
+    "model": "8T",
+    "version": "V1.0",
+    "status": "启用",
+    "costPrice": 0,
+    "updater": "超级管理员",
+    "updateTime": "2026-07-31 11:02:48",
+    "suppliers": [
+      {
+        "id": "S001",
+        "name": "海康威视",
+        "contact": "李四",
+        "phone": "15893635227",
+        "address": "广州黄埔香雪大道11号",
+        "quote": "1000",
+        "deliveryDays": "3",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S002",
+        "name": "闪迪",
+        "contact": "王五",
+        "phone": "15893635227",
+        "address": "深圳南山创业园",
+        "quote": "900",
+        "deliveryDays": "7",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S003",
+        "name": "航易科技",
+        "contact": "罗永福",
+        "phone": "15569698888",
+        "address": "黄埔大道88号",
+        "quote": "800",
+        "deliveryDays": "1",
+        "quoteValidUntil": "2026-09-30"
+      }
+    ]
+  },
+  {
+    "id": "MI0033",
+    "categoryName": "显示器",
+    "name": "显示器",
+    "code": "0033",
+    "attribute": "零配件",
+    "unit": "台",
+    "manufacturer": "",
+    "manufacturerShort": "",
+    "model": "22寸",
+    "version": "V1.0",
+    "status": "启用",
+    "costPrice": 0,
+    "updater": "超级管理员",
+    "updateTime": "2026-07-31 11:02:48",
+    "suppliers": [
+      {
+        "id": "S001",
+        "name": "海康威视",
+        "contact": "李四",
+        "phone": "15893635227",
+        "address": "广州黄埔香雪大道11号",
+        "quote": "1000",
+        "deliveryDays": "3",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S002",
+        "name": "闪迪",
+        "contact": "王五",
+        "phone": "15893635227",
+        "address": "深圳南山创业园",
+        "quote": "900",
+        "deliveryDays": "7",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S003",
+        "name": "航易科技",
+        "contact": "罗永福",
+        "phone": "15569698888",
+        "address": "黄埔大道88号",
+        "quote": "800",
+        "deliveryDays": "1",
+        "quoteValidUntil": "2026-09-30"
+      }
+    ]
+  },
+  {
+    "id": "MI0034",
+    "categoryName": "网线",
+    "name": "超五类网线",
+    "code": "0034",
+    "attribute": "零配件",
+    "unit": "箱",
+    "manufacturer": "",
+    "manufacturerShort": "",
+    "model": "",
+    "version": "V1.0",
+    "status": "启用",
+    "costPrice": 0,
+    "updater": "超级管理员",
+    "updateTime": "2026-07-31 11:02:48",
+    "suppliers": [
+      {
+        "id": "S001",
+        "name": "海康威视",
+        "contact": "李四",
+        "phone": "15893635227",
+        "address": "广州黄埔香雪大道11号",
+        "quote": "1000",
+        "deliveryDays": "3",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S002",
+        "name": "闪迪",
+        "contact": "王五",
+        "phone": "15893635227",
+        "address": "深圳南山创业园",
+        "quote": "900",
+        "deliveryDays": "7",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S003",
+        "name": "航易科技",
+        "contact": "罗永福",
+        "phone": "15569698888",
+        "address": "黄埔大道88号",
+        "quote": "800",
+        "deliveryDays": "1",
+        "quoteValidUntil": "2026-09-30"
+      }
+    ]
+  },
+  {
+    "id": "MI0035",
+    "categoryName": "网线",
+    "name": "船用网线",
+    "code": "0035",
+    "attribute": "零配件",
+    "unit": "箱",
+    "manufacturer": "",
+    "manufacturerShort": "",
+    "model": "",
+    "version": "V1.0",
+    "status": "启用",
+    "costPrice": 0,
+    "updater": "超级管理员",
+    "updateTime": "2026-07-31 11:02:48",
+    "suppliers": [
+      {
+        "id": "S001",
+        "name": "海康威视",
+        "contact": "李四",
+        "phone": "15893635227",
+        "address": "广州黄埔香雪大道11号",
+        "quote": "1000",
+        "deliveryDays": "3",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S002",
+        "name": "闪迪",
+        "contact": "王五",
+        "phone": "15893635227",
+        "address": "深圳南山创业园",
+        "quote": "900",
+        "deliveryDays": "7",
+        "quoteValidUntil": "2026-09-30"
+      },
+      {
+        "id": "S003",
+        "name": "航易科技",
+        "contact": "罗永福",
+        "phone": "15569698888",
+        "address": "黄埔大道88号",
+        "quote": "800",
+        "deliveryDays": "1",
+        "quoteValidUntil": "2026-09-30"
+      }
+    ]
+  },
+  {
+    "id": "MIms8op10mysg8i",
+    "categoryName": "终端主机",
+    "name": "货舱监控主控箱",
+    "attribute": "成品",
     "unit": "台",
     "status": "启用",
-    "factoryPrice": 3000,
-    "code": "0001",
+    "code": "0036",
     "manufacturer": "广州市航易科技有限公司",
     "manufacturerShort": "航易科技",
     "suppliers": [
       {
-        "id": "Sms6uaf0t8g3li",
+        "id": "Sms8ookrtonahc",
         "name": "广州市航易信息科技有限公司",
         "contact": "罗永福",
         "phone": "15569698888",
         "address": "黄埔大道88号",
-        "quote": "3000",
+        "quote": "2000",
         "deliveryDays": "1",
-        "quoteValidUntil": "2027-07-31"
+        "quoteValidUntil": "2026-08-31"
       }
     ],
     "updater": "当前操作员",
-    "updateTime": "2026-07-30 15:00:15",
-    "fileList": []
-  },
-  {
-    "id": "MI002",
-    "categoryName": "摄像头",
-    "name": "疲劳算法摄像头",
-    "attribute": "零配件",
-    "model": "DS-2CD2T46FWDA3-IS",
-    "version": "V2.0",
-    "unit": "套",
-    "status": "启用",
-    "factoryPrice": 350,
-    "code": "0002",
-    "manufacturer": "海康威视",
-    "manufacturerShort": "海康",
-    "suppliers": [
-      {
-        "id": "Sms2yak595c16g",
-        "name": "广州海康威视科技有限公司",
-        "contact": "李四",
-        "phone": "15893635227",
-        "address": "广州黄埔香雪大道11号",
-        "quote": "300",
-        "deliveryDays": "3",
-        "quoteValidUntil": "2027-07-31"
-      },
-      {
-        "id": "Sms6uc31x4vbl4",
-        "name": "广州数码科技有限公司",
-        "contact": "李勇",
-        "address": "天河电脑城",
-        "phone": "15521296335",
-        "quote": "290",
-        "deliveryDays": "1",
-        "quoteValidUntil": "2027-07-31"
-      },
-      {
-        "id": "Sms6udcthd06a8",
-        "name": "深圳灵眸科技有限公司",
-        "contact": "王安",
-        "address": "深圳南山科技园",
-        "phone": "18869963556",
-        "quote": "280",
-        "deliveryDays": "3",
-        "quoteValidUntil": "2027-07-31"
-      }
-    ],
-    "updater": "当前操作员",
-    "updateTime": "2026-07-30 09:39:24",
-    "fileList": []
-  },
-  {
-    "id": "MImrye6c04qlfou",
-    "categoryName": "存储卡",
-    "name": "128g存储卡",
-    "attribute": "零配件",
-    "model": "DS-2CD2T46FWDA3-IS",
-    "version": "V2.0",
-    "unit": "件",
-    "status": "启用",
-    "factoryPrice": 180,
-    "code": "0003",
-    "manufacturer": "闪迪科技有限公司",
-    "manufacturerShort": "闪迪",
-    "suppliers": [
-      {
-        "id": "Sms2ybiu56bsgi",
-        "name": "闪迪科技有限公司",
-        "contact": "王五",
-        "phone": "",
-        "address": "",
-        "quote": "150",
-        "deliveryDays": "7",
-        "quoteValidUntil": "2027-07-30"
-      },
-      {
-        "id": "Sms6ufib95lkbc",
-        "name": "东莞雄帝科技有限公司",
-        "contact": "李其",
-        "address": "东莞创业大道",
-        "phone": "15568845623",
-        "quote": "160",
-        "deliveryDays": "2",
-        "quoteValidUntil": "2027-07-31"
-      }
-    ],
-    "updater": "当前操作员",
-    "updateTime": "2026-07-30 09:38:09",
-    "fileList": []
-  },
-  {
-    "id": "MImrye7bb91ec3u",
-    "categoryName": "物联网卡",
-    "name": "中国移动物联网卡",
-    "attribute": "零配件",
-    "unit": "个",
-    "status": "启用",
-    "code": "0004",
-    "manufacturerShort": "广州移动分公司",
-    "suppliers": [
-      {
-        "id": "Smrye7vw9ctr4h",
-        "name": "广州移动",
-        "contact": "赵六",
-        "address": "",
-        "phone": "",
-        "quote": "20",
-        "deliveryDays": "2"
-      }
-    ],
-    "updater": "当前操作员",
-    "updateTime": "2026-07-24 11:46:37",
-    "fileList": [],
-    "factoryPrice": 20
-  },
-  {
-    "id": "MImrye9tstbpbvm",
-    "categoryName": "网线",
-    "name": "网线",
-    "attribute": "材料",
-    "unit": "米",
-    "status": "启用",
-    "code": "0005",
-    "manufacturerShort": "航易",
-    "suppliers": [
-      {
-        "id": "Smrye9n21rx65m",
-        "name": "航易科技",
-        "contact": "罗永福",
-        "address": "",
-        "phone": "",
-        "quote": "300",
-        "deliveryDays": "1"
-      }
-    ],
-    "updater": "当前操作员",
-    "updateTime": "2026-07-24 11:46:52",
-    "fileList": [],
-    "factoryPrice": 1.5
-  },
-  {
-    "id": "MImryeaw2ka2zy6",
-    "categoryName": "电源线",
-    "name": "电源线",
-    "attribute": "材料",
-    "unit": "件",
-    "status": "启用",
-    "code": "0006",
-    "manufacturerShort": "航易",
-    "suppliers": [
-      {
-        "id": "Smryeat8oxu9e1",
-        "name": "航易科技",
-        "contact": "罗永福",
-        "address": "",
-        "phone": "",
-        "quote": "30",
-        "deliveryDays": "1"
-      }
-    ],
-    "updater": "当前操作员",
-    "updateTime": "2026-07-24 11:47:03",
-    "fileList": [],
-    "factoryPrice": 0.8
-  },
-  {
-    "id": "MIms6ui7xxjzcox",
-    "categoryName": "摄像头",
-    "name": "防暴摄像头",
-    "attribute": "零配件",
-    "model": "DS-2CD2T46FWDA3-IS",
-    "version": "V2.0",
-    "unit": "个",
-    "status": "启用",
-    "factoryPrice": 600,
-    "code": "0007",
-    "manufacturer": "海康威视",
-    "manufacturerShort": "海康",
-    "suppliers": [
-      {
-        "id": "Sms6uhxitoyzlp",
-        "name": "广州海康威视数字技术有限公司",
-        "contact": "李四",
-        "phone": "15893635227",
-        "address": "广州黄埔香雪大道11号",
-        "quote": "500",
-        "deliveryDays": "3",
-        "quoteValidUntil": "2027-07-31"
-      }
-    ],
-    "updater": "当前操作员",
-    "updateTime": "2026-07-30 09:39:11",
+    "updateTime": "2026-07-31 16:32:03",
     "fileList": []
   }
 ]

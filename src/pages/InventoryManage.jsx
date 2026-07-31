@@ -107,7 +107,6 @@ export default function InventoryManage() {
     { title: '规格型号', dataIndex: 'model', width: 130 },
     { title: '使用状态', dataIndex: 'status', width: 80, render: v => <Tag color={v === '启用' ? 'green' : 'red'}>{v}</Tag> },
     { title: '当前总库存数量', dataIndex: 'stockQty', width: 120, render: v => <span style={{ fontWeight: 'bold', color: v > 0 ? '#1677ff' : '#ff4d4f' }}>{v}</span> },
-    { title: '当前库存总金额（元）', dataIndex: 'totalAmount', width: 140, render: v => v > 0 ? `¥${v.toFixed(2)}` : <span style={{ color: '#bbb' }}>-</span> },
   ];
 
   // 组件物料名称选项
@@ -117,7 +116,7 @@ export default function InventoryManage() {
     <Card>
       <Tabs activeKey={activeTab} onChange={setActiveTab} items={[
         { key: 'finished', label: '成品库存' },
-        { key: 'component', label: '组件库存' },
+        { key: 'component', label: '零配件库存' },
       ]} />
 
       {activeTab === 'finished' && (

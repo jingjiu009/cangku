@@ -42,6 +42,41 @@ export default function PurchaseOrder() {
 
   const openPrintModal = (order) => { setPrintOrder(order); setPrintOpen(true); };
 
+  // 自动生成待入库单
+  const autoGenerateInbound = (order) => {
+    const inboundList = getData('purchaseInbounds') || [];
+    const prefix = 'CGRK' + dayjs().format('YYYYMMDD');
+    const existCount = inboundList.filter(r => r.inboundNo && r.inboundNo.startsWith(prefix)).length;
+    const inboundNo = prefix + String(existCount + 1).padStart(3, '0');
+    const now = dayjs().format('YYYY-MM-DD HH:mm:ss');
+    const inbound = {
+      inboundNo,
+      orderNo: order.orderNo,
+      demandNo: order.demandNo || '',
+      requestId: order.requestId || '',
+      supplierName: order.supplierName || '',
+      items: (order.items || []).map(item => ({
+        id: genId('IR'),
+        materialId: item.materialId || '',
+        materialCode: item.materialCode || '',
+        materialName: item.materialName || '',
+        model: item.model || '',
+        unitPrice: item.unitPrice || 0,
+        expectedQty: item.purchaseQty || 0,
+        actualQty: 0,
+      })),
+      totalQty: 0,
+      inboundDate: '',
+      warehouse: '',
+      handler: '',
+      status: '待入库',
+      creator: '当前用户',
+      createTime: now,
+      updateTime: now,
+    };
+    setData('purchaseInbounds', [...inboundList, inbound]);
+  };
+
   const handlePrint = () => {
     const el = printRef.current;
     if (!el) return;
@@ -49,10 +84,12 @@ export default function PurchaseOrder() {
     const now = dayjs().format('YYYY-MM-DD HH:mm:ss');
     const updated = list.map(o => o.orderNo === printOrder.orderNo ? { ...o, status: '已付款待入库', updateTime: now } : o);
     save(updated);
+    // 自动生成待入库单
+    autoGenerateInbound(printOrder);
     const pw = window.open('', '_blank');
     pw.document.write('<html><head><title>' + templateSettings.printTitle + '</title><style>body{font-family:SimSun,serif;padding:40px}h1{text-align:center;margin-bottom:20px}table{width:100%;border-collapse:collapse;margin:16px 0}th,td{border:1px solid #333;padding:8px 12px}th{background:#f5f5f5}</style></head><body>' + el.innerHTML + '</body></html>');
     pw.document.close(); pw.print();
-    message.success('已打印'); setPrintOpen(false);
+    message.success('已打印，已生成待入库单'); setPrintOpen(false);
   };
 
   const openUploadModal = (order) => {
@@ -63,8 +100,10 @@ export default function PurchaseOrder() {
 
   const handleUploadSubmit = () => {
     if (!uploadForm.platform || !uploadForm.orderNo) { message.warning('请填写电商平台和订单号'); return; }
-    save(list.map(o => o.orderNo !== uploadOrder.orderNo ? o : { ...o, paymentMethod: 'ecommerce', paymentInfo: { ...uploadForm, uploadTime: dayjs().format('YYYY-MM-DD HH:mm:ss') }, status: '已付款待入库', updateTime: dayjs().format('YYYY-MM-DD HH:mm:ss') }));
-    message.success('凭证已上传'); setUploadOpen(false);
+    const updatedOrder = { ...uploadOrder, paymentMethod: 'ecommerce', paymentInfo: { ...uploadForm, uploadTime: dayjs().format('YYYY-MM-DD HH:mm:ss') }, status: '已付款待入库', updateTime: dayjs().format('YYYY-MM-DD HH:mm:ss') };
+    save(list.map(o => o.orderNo !== uploadOrder.orderNo ? o : updatedOrder));
+    autoGenerateInbound(updatedOrder);
+    message.success('凭证已上传，已生成待入库单'); setUploadOpen(false);
   };
 
   const openTemplateModal = () => { setTempTemplate(paymentTemplates[0] || { printTitle: '采购付款单', showTaxNo: true, showSeal: true, footerNote: '' }); setTemplateOpen(true); };
@@ -120,13 +159,13 @@ export default function PurchaseOrder() {
     return rows;
   };
 
-  // 子行表格列（物料明细）- 字段顺序：订单编号、供应商名称、物料名称在前
+  // 子行表格列（物料明细）
   const itemColumns = [
-    { title: '订单编号', dataIndex: 'orderNo', width: 150 },
-    { title: '供应商名称', dataIndex: 'supplierName', width: 160 },
+    { title: '订单编号', dataIndex: 'orderNo', width: 150, render: v => <Tag color="blue">{v}</Tag> },
+    { title: '供应商名称', dataIndex: 'supplierName', width: 160, render: v => <span style={{ fontWeight: 500 }}>{v}</span> },
     { title: '物料名称', dataIndex: 'materialName', width: 160 },
     { title: '物料编码', dataIndex: 'materialCode', width: 120 },
-    { title: '规格型号', dataIndex: 'model', width: 120 },
+    { title: '规格型号', dataIndex: 'model', width: 120, render: v => v || '-' },
     { title: '数量', dataIndex: 'purchaseQty', width: 70, render: v => v || '-' },
     { title: '单价', dataIndex: 'unitPrice', width: 100, render: v => '¥' + (v?.toFixed(2) || '0.00') },
     { title: '金额', dataIndex: 'subtotal', width: 100, render: v => '¥' + (v?.toFixed(2) || '0.00') },
@@ -140,22 +179,38 @@ export default function PurchaseOrder() {
           {o.status === '线上待传凭证' && <Button type="link" size="small" icon={<UploadOutlined />} onClick={() => openUploadModal(o)}>上传凭证</Button>}
           {['已付款待入库', '部分入库', '全部入库'].includes(o.status) && <Button type="link" size="small" icon={<EyeOutlined />} onClick={() => openViewModal(o)}>查看详情</Button>}
           {o.status === '待付款' && <Button type="link" size="small" danger onClick={() => { save(list.map(x => x.orderNo === o.orderNo ? { ...x, status: '已作废', updateTime: dayjs().format('YYYY-MM-DD HH:mm:ss') } : x)); message.success('已作废'); }}>作废</Button>}
-          <Button type="link" size="small" danger onClick={() => { save(list.filter(x => x.orderNo !== o.orderNo)); message.success('已删除'); }}>删除</Button>
         </Space>
       );
     }},
   ];
 
+  // 物料摘要渲染
+  const renderMaterialSummary = (orders) => {
+    const items = orders.flatMap(o => o.items || []);
+    if (items.length === 0) return '-';
+    const shown = items.slice(0, 3);
+    const rest = items.length - 3;
+    return (
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+        {shown.map((it, i) => (
+          <Tag key={i} style={{ margin: 0, borderRadius: 4, fontSize: 12 }}>
+            {it.materialName}×{it.purchaseQty || 0}
+          </Tag>
+        ))}
+        {rest > 0 && <span style={{ color: '#8c8c8c', fontSize: 12, lineHeight: '22px' }}>...共{items.length}种</span>}
+      </div>
+    );
+  };
+
   // 父行表格列（采购需求单号分组）
   const groupColumns = [
     { title: '采购需求单号', dataIndex: 'demandNo', width: 180, render: v => <span style={{ fontWeight: 600 }}>{v}</span> },
     { title: '订单数量', dataIndex: 'orderCount', width: 100, render: v => v + ' 张' },
+    { title: '采购物料', width: 480, render: (_, r) => renderMaterialSummary(r.orders) },
     { title: '总金额', dataIndex: 'totalAmount', width: 140, render: v => <span style={{ fontWeight: 'bold' }}>¥{v?.toFixed(2) || '0.00'}</span> },
     { title: '状态', dataIndex: 'status', width: 110, render: v => <Tag color={v === '部分完成' ? 'purple' : (STATUS_COLOR[v] || 'default')}>{v}</Tag> },
-    { title: '操作', width: 100, render: () => null },
     // 以下列与子行对齐，但父行为空
     { title: '', width: 150 },
-    { title: '', width: 160 },
     { title: '', width: 160 },
     { title: '', width: 120 },
     { title: '', width: 120 },
@@ -202,7 +257,7 @@ export default function PurchaseOrder() {
                   dataSource={rows}
                   rowKey={(r) => r.key || r.rowKey}
                   columns={itemColumns}
-                  showHeader={false}
+                  showHeader={true}
                   components={{
                     body: {
                       row: (props) => {

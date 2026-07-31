@@ -55,7 +55,7 @@ export default function InboundOutbound() {
 
   // 过滤
   const filteredRecords = calculatedRecords.filter(r => {
-    if (orderNoFilter && !r.orderNo.includes(orderNoFilter)) return false;
+    if (orderNoFilter && !(r.relatedNo || '').includes(orderNoFilter)) return false;
     if (directionFilter && r.direction !== directionFilter) return false;
     if (warehouseFilter && r.warehouseName !== warehouseFilter) return false;
     if (materialFilter && !r.materialName.includes(materialFilter)) return false;
@@ -71,8 +71,7 @@ export default function InboundOutbound() {
   };
 
   const columns = [
-    { title: '序号', key: 'index', width: 60, render: (_, __, i) => filteredRecords.length - i },
-    { title: '单号', dataIndex: 'orderNo', width: 160 },
+    { title: '业务单号', dataIndex: 'relatedNo', width: 160, render: v => v || '-' },
     { title: '业务类型', dataIndex: 'businessType', width: 110 },
     {
       title: '方向', dataIndex: 'direction', width: 80,

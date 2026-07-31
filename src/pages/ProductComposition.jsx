@@ -1,7 +1,30 @@
 import { useState } from 'react';
-import { Card, Table, Tag, Button, Modal, Input, Select, Space, message, Tree } from 'antd';
-import { PlusOutlined, SearchOutlined, FolderOutlined } from '@ant-design/icons';
+import { Card, Table, Tag, Button, Modal, Input, Select, Space, message, Tree, Divider, Typography, Empty } from 'antd';
+import {
+  PlusOutlined, SearchOutlined, FolderOutlined, DeleteOutlined,
+  SolutionOutlined, AppstoreOutlined, InboxOutlined,
+} from '@ant-design/icons';
 import { getData, setData, genId } from '../data/mockData';
+
+const { Text } = Typography;
+
+// 分区标题组件
+function SectionTitle({ icon, children, extra }) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+      <div style={{
+        width: 3, height: 16, borderRadius: 2,
+        background: '#1677ff',
+      }} />
+      <span style={{ fontSize: 14, fontWeight: 600, color: '#1f1f1f' }}>
+        {icon && <span style={{ marginRight: 6 }}>{icon}</span>}
+        {children}
+      </span>
+      <div style={{ flex: 1 }} />
+      {extra}
+    </div>
+  );
+}
 
 export default function ProductComposition() {
   const [list, setList] = useState(getData('productCompositions') || []);
@@ -48,28 +71,53 @@ export default function ProductComposition() {
   const allCategories = ['视频类', '油耗类'];
 
   const itemColumns = [
-    { title: '序号', width: 60, render: (_, __, i) => i + 1 },
-    { title: '配件名称', dataIndex: 'materialName', width: 180 },
-    { title: '配件编码', dataIndex: 'materialCode', width: 120, render: v => v || '-' },
-    { title: '型号规格', dataIndex: 'model', width: 160, render: v => v || '-' },
-    { title: '生产厂家', dataIndex: 'manufacturer', width: 120, render: v => v || '-' },
     {
-      title: '类型', dataIndex: 'isKit', width: 120,
+      title: '序号', width: 56, align: 'center',
+      render: (_, __, i) => <span style={{ color: '#8c8c8c' }}>{i + 1}</span>,
+    },
+    {
+      title: '配件名称', dataIndex: 'materialName', width: 170,
+      render: v => <Text strong style={{ fontSize: 13 }}>{v}</Text>,
+    },
+    { title: '配件编码', dataIndex: 'materialCode', width: 110, render: v => v ? <Text code style={{ fontSize: 12 }}>{v}</Text> : <Text type="secondary">-</Text> },
+    { title: '型号规格', dataIndex: 'model', width: 150, render: v => v || <Text type="secondary">-</Text> },
+    { title: '生产厂家', dataIndex: 'manufacturer', width: 110, render: v => v || <Text type="secondary">-</Text> },
+    {
+      title: '类型', dataIndex: 'isKit', width: 130,
       render: (v, _, idx) => (
-        <Select size="small" value={v ? 'kit' : 'optional'} onChange={val => {
-          const updated = [...editItems];
-          updated[idx] = { ...updated[idx], isKit: val === 'kit' };
-          setEditItems(updated);
-        }} style={{ width: 110 }}>
-          <Select.Option value="kit"><Tag color="blue">必选（套装）</Tag></Select.Option>
-          <Select.Option value="optional"><Tag color="orange">可选购</Tag></Select.Option>
+        <Select
+          size="small"
+          value={v ? 'kit' : 'optional'}
+          onChange={val => {
+            const updated = [...editItems];
+            updated[idx] = { ...updated[idx], isKit: val === 'kit' };
+            setEditItems(updated);
+          }}
+          style={{ width: 120 }}
+          variant="borderless"
+          popupMatchSelectWidth={false}
+        >
+          <Select.Option value="kit">
+            <Tag color="blue" style={{ margin: 0, borderRadius: 4 }}>必选（套装）</Tag>
+          </Select.Option>
+          <Select.Option value="optional">
+            <Tag color="orange" style={{ margin: 0, borderRadius: 4 }}>可选购</Tag>
+          </Select.Option>
         </Select>
       ),
     },
     {
-      title: '操作', width: 60,
+      title: '操作', width: 70, align: 'center',
       render: (_, __, idx) => (
-        <Button type="link" danger size="small" onClick={() => setEditItems(editItems.filter((_, i) => i !== idx))}>删除</Button>
+        <Button
+          type="text"
+          danger
+          size="small"
+          icon={<DeleteOutlined />}
+          onClick={() => setEditItems(editItems.filter((_, i) => i !== idx))}
+        >
+          删除
+        </Button>
       ),
     },
   ];
@@ -187,71 +235,141 @@ export default function ProductComposition() {
 
       {/* 新增/编辑弹窗 */}
       <Modal
-        title={editing ? '编辑产品组成' : '新增产品组成'}
+        title={
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <SolutionOutlined style={{ color: '#1677ff', fontSize: 18 }} />
+            <span>{editing ? '编辑产品组成' : '新增产品组成'}</span>
+          </div>
+        }
         open={modalOpen}
         onOk={handleOk}
         onCancel={() => setModalOpen(false)}
-        width={900}
+        width={940}
         okText="保存"
         cancelText="取消"
+        styles={{
+          header: { paddingBottom: 12, borderBottom: '1px solid #f0f0f0', marginBottom: 0 },
+          body: { paddingTop: 20 },
+          footer: { paddingTop: 16 },
+        }}
       >
-        <div style={{ marginBottom: 16 }}>
-          <div style={{ marginBottom: 16 }}>
-            <div style={{ fontSize: 13, color: '#666', marginBottom: 4 }}>产品分类 <span style={{ color: 'red' }}>*</span></div>
-            <Select value={editCategory} onChange={setEditCategory} placeholder="请选择产品分类" style={{ width: 200 }} showSearch>
+        {/* 基本信息 */}
+        <SectionTitle icon={<AppstoreOutlined />}>基本信息</SectionTitle>
+        <div style={{ marginBottom: 20, paddingLeft: 11 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <span style={{ fontSize: 13, color: '#1f1f1f', whiteSpace: 'nowrap' }}>
+              产品分类 <span style={{ color: '#ff4d4f' }}>*</span>
+            </span>
+            <Select
+              value={editCategory}
+              onChange={setEditCategory}
+              placeholder="请选择产品分类"
+              style={{ width: 220 }}
+              showSearch
+            >
               {allCategories.map(c => <Select.Option key={c} value={c}>{c}</Select.Option>)}
             </Select>
           </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-            <span style={{ fontWeight: 'bold' }}>配件组成</span>
-            <Button type="link" icon={<PlusOutlined />} onClick={openSelectMaterial}>添加配件</Button>
-          </div>
-
-          <Table
-            columns={itemColumns}
-            dataSource={editItems}
-            rowKey="id"
-            pagination={false}
-            size="small"
-            bordered
-            scroll={{ x: 800 }}
-          />
-          {editItems.length === 0 && (
-            <div style={{ textAlign: 'center', padding: 24, color: '#bbb' }}>暂无配件，点击上方按钮添加</div>
-          )}
         </div>
+
+        <Divider style={{ margin: '0 0 20px 0', borderColor: '#f0f0f0' }} />
+
+        {/* 配件清单 */}
+        <SectionTitle
+          icon={<InboxOutlined />}
+          extra={
+            <Button
+              type="primary"
+              ghost
+              size="small"
+              icon={<PlusOutlined />}
+              onClick={openSelectMaterial}
+            >
+              添加配件
+            </Button>
+          }
+        >
+          配件清单
+          {editItems.length > 0 && (
+            <Tag color="blue" style={{ marginLeft: 8, borderRadius: 10, fontSize: 12 }}>
+              {editItems.length}
+            </Tag>
+          )}
+        </SectionTitle>
+
+        <Table
+          columns={itemColumns}
+          dataSource={editItems}
+          rowKey="id"
+          pagination={false}
+          size="small"
+          bordered
+          scroll={{ x: 820 }}
+          style={{ marginBottom: 8 }}
+          locale={{
+            emptyText: (
+              <Empty
+                image={Empty.PRESENTED_IMAGE_SIMPLE}
+                description="暂无配件，点击上方按钮添加"
+                style={{ padding: '24px 0' }}
+              />
+            ),
+          }}
+        />
       </Modal>
 
       {/* 选择物料弹窗 */}
       <Modal
-        title="选择物料"
+        title={
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <SearchOutlined style={{ color: '#1677ff', fontSize: 18 }} />
+            <span>选择物料</span>
+          </div>
+        }
         open={selectModalOpen}
         onOk={confirmSelectMaterial}
         onCancel={() => setSelectModalOpen(false)}
-        width={1000}
+        width={1040}
         okText="确定"
         cancelText="取消"
+        styles={{
+          header: { paddingBottom: 12, borderBottom: '1px solid #f0f0f0', marginBottom: 0 },
+          body: { paddingTop: 20 },
+        }}
       >
         <div style={{ display: 'flex', gap: 16 }}>
-          <div style={{ width: 180, borderRight: '1px solid #f0f0f0', paddingRight: 16 }}>
-            <div style={{ fontWeight: 'bold', marginBottom: 8 }}>物料分类</div>
+          {/* 分类树 */}
+          <div style={{
+            width: 200, flexShrink: 0,
+            borderRight: '1px solid #f0f0f0', paddingRight: 16,
+          }}>
+            <SectionTitle icon={<FolderOutlined />}>物料分类</SectionTitle>
             <Tree
               treeData={categoryTree}
               selectedKeys={selectCatFilter ? [selectCatFilter] : []}
               onSelect={(keys) => setSelectCatFilter(keys[0] || null)}
               defaultExpandAll
+              style={{ fontSize: 13 }}
             />
           </div>
-          <div style={{ flex: 1 }}>
-            <Input
-              placeholder="搜索物料名称/编码"
-              value={materialSearch}
-              onChange={e => setMaterialSearch(e.target.value)}
-              style={{ width: 220, marginBottom: 12 }}
-              allowClear
-              prefix={<SearchOutlined style={{ color: '#bbb' }} />}
-            />
+
+          {/* 物料表格 */}
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ marginBottom: 12, display: 'flex', alignItems: 'center', gap: 8 }}>
+              <Input
+                placeholder="搜索物料名称/编码"
+                value={materialSearch}
+                onChange={e => setMaterialSearch(e.target.value)}
+                style={{ width: 280 }}
+                allowClear
+                prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />}
+              />
+              {selectedMaterialKeys.length > 0 && (
+                <Tag color="blue" style={{ borderRadius: 10, margin: 0 }}>
+                  已选 {selectedMaterialKeys.length} 项
+                </Tag>
+              )}
+            </div>
             <Table
               size="small"
               rowSelection={{
@@ -260,11 +378,11 @@ export default function ProductComposition() {
                 onChange: setSelectedMaterialKeys,
               }}
               columns={[
-                { title: '物料编码', dataIndex: 'code', width: 80 },
-                { title: '物料名称', dataIndex: 'name', width: 130 },
-                { title: '规格型号', dataIndex: 'model', width: 140 },
-                { title: '生产厂家', dataIndex: 'manufacturerShort', width: 100 },
-                { title: '单位', dataIndex: 'unit', width: 60 },
+                { title: '物料编码', dataIndex: 'code', width: 90, render: v => v ? <Text code style={{ fontSize: 12 }}>{v}</Text> : '-' },
+                { title: '物料名称', dataIndex: 'name', width: 140, render: v => <Text strong style={{ fontSize: 13 }}>{v}</Text> },
+                { title: '规格型号', dataIndex: 'model', width: 150, render: v => v || <Text type="secondary">-</Text> },
+                { title: '生产厂家', dataIndex: 'manufacturerShort', width: 110, render: v => v || <Text type="secondary">-</Text> },
+                { title: '单位', dataIndex: 'unit', width: 60, render: v => v || '-' },
               ]}
               dataSource={filteredSelectMaterials}
               rowKey="id"

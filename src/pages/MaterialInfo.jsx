@@ -47,8 +47,12 @@ export default function MaterialInfo() {
         if (!s.name) continue;
         const existIdx = archiveList.findIndex(a => a.name === s.name);
         if (existIdx < 0) {
+          const maxGys = archiveList.reduce((max, s) => {
+            const num = parseInt((s.id || '').replace('GYS', ''), 10);
+            return isNaN(num) ? max : Math.max(max, num);
+          }, 0);
           archiveList.push({
-            id: genId('SUP'),
+            id: 'GYS' + String(maxGys + 1).padStart(3, '0'),
             name: s.name,
             contact: s.contact || '',
             phone: s.phone || '',
@@ -192,8 +196,12 @@ export default function MaterialInfo() {
         changed = true;
       } else {
         // 不存在，新增
+        const maxGys2 = archiveList.reduce((max, s) => {
+          const num = parseInt((s.id || '').replace('GYS', ''), 10);
+          return isNaN(num) ? max : Math.max(max, num);
+        }, 0);
         archiveList.push({
-          id: genId('SUP'),
+          id: 'GYS' + String(maxGys2 + 1).padStart(3, '0'),
           name: s.name,
           contact: s.contact || '',
           phone: s.phone || '',
@@ -234,6 +242,7 @@ export default function MaterialInfo() {
     { title: '序号', width: 60, render: (_, __, i) => i + 1 },
     { title: '物料类别', dataIndex: 'categoryName', width: 100 },
     { title: '物料名称', dataIndex: 'name', width: 120 },
+    { title: '规格型号', dataIndex: 'model', width: 150, render: v => v || '-' },
     {
       title: '物料属性', dataIndex: 'attribute', width: 100,
       render: v => <Tag color={v === '成品' ? 'green' : v === '半成品' ? 'orange' : 'blue'}>{v}</Tag>,

@@ -1,142 +1,334 @@
 [
   {
-    "orderNo": "202607301024515427",
+    "orderNo": "202607311515016286",
+    "direction": "出库",
+    "type": "组装产品",
+    "materialQty": 8,
+    "applicant": "装配人员",
+    "status": "待处理",
+    "createTime": "2026-07-31 15:15:01",
+    "items": [
+      {
+        "id": "MI0001",
+        "materialName": "终端机箱",
+        "materialCode": "0001",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "1T算力",
+        "manufacturer": "航易科技",
+        "qty": 1
+      },
+      {
+        "id": "MI0002",
+        "materialName": "AI盒子",
+        "materialCode": "0002",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "1T算力",
+        "manufacturer": "航易科技",
+        "qty": 1
+      },
+      {
+        "id": "MI0003",
+        "materialName": "DC电源",
+        "materialCode": "0003",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "24V",
+        "manufacturer": "航易科技",
+        "qty": 1
+      },
+      {
+        "id": "MI0004",
+        "materialName": "AC电源",
+        "materialCode": "0004",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "24V",
+        "manufacturer": "航易科技",
+        "qty": 1
+      },
+      {
+        "id": "MI0005",
+        "materialName": "TF卡",
+        "materialCode": "0005",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "128G",
+        "manufacturer": "闪迪",
+        "qty": 1
+      },
+      {
+        "id": "MI0006",
+        "materialName": "TF卡",
+        "materialCode": "0006",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "512G",
+        "manufacturer": "闪迪",
+        "qty": 1
+      },
+      {
+        "id": "MI0007",
+        "materialName": "TF卡",
+        "materialCode": "0007",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "1T",
+        "manufacturer": "闪迪",
+        "qty": 1
+      },
+      {
+        "id": "MI0008",
+        "materialName": "定位天线",
+        "materialCode": "0008",
+        "attribute": "零配件",
+        "unit": "根",
+        "model": "GSG6-15M-SMA",
+        "manufacturer": "航易科技",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "orderNo": "202607311523356062",
+    "direction": "出库",
+    "type": "组装产品",
+    "materialQty": 1,
+    "applicant": "装配人员",
+    "status": "待处理",
+    "createTime": "2026-07-31 15:23:35",
+    "items": [
+      {
+        "id": "MI0003",
+        "materialName": "DC电源",
+        "materialCode": "0003",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "24V",
+        "manufacturer": "航易科技",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "orderNo": "202607311622096394",
+    "direction": "出库",
+    "type": "组装产品",
+    "materialQty": 1,
+    "applicant": "装配人员",
+    "status": "已处理",
+    "createTime": "2026-07-31 16:22:09",
+    "items": [
+      {
+        "id": "MI0002",
+        "materialName": "AI盒子",
+        "materialCode": "0002",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "1T算力",
+        "manufacturer": "航易科技",
+        "qty": 1
+      }
+    ],
+    "processTime": "2026-07-31 16:23:02",
+    "processor": "当前操作员"
+  },
+  {
+    "orderNo": "202607311652063675",
     "direction": "入库",
     "type": "成品入库",
     "productName": "未命名产品",
     "assemblyQty": 1,
-    "materialQty": 4,
+    "materialQty": 2,
     "applicant": "装配人员",
     "assembler": "",
-    "assemblyTime": "2026-07-30 10:24:51",
+    "assemblyTime": "2026-07-31 16:52:06",
     "inspector": "",
     "inspectTime": "",
     "status": "已组装",
-    "createTime": "2026-07-30 10:24:51",
+    "createTime": "2026-07-31 16:52:06",
     "items": [
       {
-        "id": "ACms6w3ml5azzcy",
-        "materialName": "中国移动物联网卡",
-        "materialCode": "0004",
-        "attribute": "零配件",
-        "unit": "个",
-        "model": "-",
-        "manufacturer": "广州移动分公司",
-        "qty": 1,
-        "barcodes": [
-          "0004000001"
-        ]
-      },
-      {
-        "id": "ACms6w3vlmkkozm",
-        "materialName": "128g存储卡",
-        "materialCode": "0003",
-        "attribute": "零配件",
-        "unit": "件",
-        "model": "DS-2CD2T46FWDA3-IS",
-        "manufacturer": "闪迪",
-        "qty": 1,
-        "barcodes": [
-          "0003000001"
-        ]
-      },
-      {
-        "id": "ACms6w40chceb9n",
-        "materialName": "疲劳算法摄像头",
+        "id": "ACms8p0kw1g0xpq",
+        "materialName": "AI盒子",
         "materialCode": "0002",
         "attribute": "零配件",
-        "unit": "套",
-        "model": "DS-2CD2T46FWDA3-IS",
-        "manufacturer": "海康",
+        "unit": "个",
+        "model": "1T算力",
+        "manufacturer": "航易科技",
         "qty": 1,
+        "barcode": "0002000001",
         "barcodes": [
           "0002000001"
         ]
       },
       {
-        "id": "ACms6w44vtoiowf",
-        "materialName": "3068终端主机",
+        "id": "ACms8p0pqyg8uvg",
+        "materialName": "终端机箱",
         "materialCode": "0001",
-        "attribute": "半成品",
-        "unit": "台",
-        "model": "DS-2CD2T26FWDA3-IS",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "1T算力",
         "manufacturer": "航易科技",
         "qty": 1,
+        "barcode": "0001000001",
         "barcodes": [
           "0001000001"
+        ]
+      }
+    ]
+  },
+  {
+    "orderNo": "202607311701577612",
+    "direction": "入库",
+    "type": "成品入库",
+    "productName": "未命名产品",
+    "productBarcode": "CP20260731170131866",
+    "assemblyQty": 1,
+    "materialQty": 4,
+    "applicant": "装配人员",
+    "assembler": "",
+    "assemblyTime": "2026-07-31 17:01:57",
+    "inspector": "",
+    "inspectTime": "2026-07-31 17:01:57",
+    "status": "已组装",
+    "createTime": "2026-07-31 17:01:57",
+    "items": [
+      {
+        "id": "ACms8pr3nedzijn",
+        "materialName": "AI盒子",
+        "materialCode": "0002",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "1T算力",
+        "manufacturer": "航易科技",
+        "qty": 1,
+        "barcode": "0002000001",
+        "barcodes": [
+          "0002000001"
+        ]
+      },
+      {
+        "id": "ACms8pr7oo86s1t",
+        "materialName": "终端机箱",
+        "materialCode": "0001",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "1T算力",
+        "manufacturer": "航易科技",
+        "qty": 1,
+        "barcode": "0001000001",
+        "barcodes": [
+          "0001000001"
+        ]
+      },
+      {
+        "id": "ACms8prbex11uml",
+        "materialName": "AC电源",
+        "materialCode": "0004",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "24V",
+        "manufacturer": "航易科技",
+        "qty": 1,
+        "barcode": "0004000001",
+        "barcodes": [
+          "0004000001"
+        ]
+      },
+      {
+        "id": "ACms8prfg8wjqur",
+        "materialName": "交换机POE",
+        "materialCode": "0015",
+        "attribute": "零配件",
+        "unit": "台",
+        "model": "USR-ISG1008P",
+        "manufacturer": "-",
+        "qty": 1,
+        "barcode": "0015000001",
+        "barcodes": [
+          "0015000001"
         ]
       }
     ],
     "transferred": true
   },
   {
-    "orderNo": "202607301452101870",
+    "orderNo": "202607311704142587",
     "direction": "入库",
     "type": "成品入库",
     "source": "装配实施",
     "quantity": 1,
     "materialQty": 1,
     "applicant": "装配人员",
-    "status": "待处理",
-    "createTime": "2026-07-30 14:52:10",
+    "status": "已处理",
+    "createTime": "2026-07-31 17:04:14",
     "productName": "未命名产品",
+    "productBarcode": "CP20260731170131866",
     "assembler": "",
-    "assemblyTime": "2026-07-30 10:24:51",
+    "assemblyTime": "2026-07-31 17:01:57",
     "inspector": "",
-    "inspectTime": "",
+    "inspectTime": "2026-07-31 17:01:57",
     "items": [
       {
-        "id": "ACms6w3ml5azzcy",
-        "materialName": "中国移动物联网卡",
-        "materialCode": "0004",
-        "attribute": "零配件",
-        "unit": "个",
-        "model": "-",
-        "manufacturer": "广州移动分公司",
-        "qty": 1,
-        "barcodes": [
-          "0004000001"
-        ]
-      },
-      {
-        "id": "ACms6w3vlmkkozm",
-        "materialName": "128g存储卡",
-        "materialCode": "0003",
-        "attribute": "零配件",
-        "unit": "件",
-        "model": "DS-2CD2T46FWDA3-IS",
-        "manufacturer": "闪迪",
-        "qty": 1,
-        "barcodes": [
-          "0003000001"
-        ]
-      },
-      {
-        "id": "ACms6w40chceb9n",
-        "materialName": "疲劳算法摄像头",
+        "id": "ACms8pr3nedzijn",
+        "materialName": "AI盒子",
         "materialCode": "0002",
         "attribute": "零配件",
-        "unit": "套",
-        "model": "DS-2CD2T46FWDA3-IS",
-        "manufacturer": "海康",
+        "unit": "个",
+        "model": "1T算力",
+        "manufacturer": "航易科技",
         "qty": 1,
+        "barcode": "0002000001",
         "barcodes": [
           "0002000001"
         ]
       },
       {
-        "id": "ACms6w44vtoiowf",
-        "materialName": "3068终端主机",
+        "id": "ACms8pr7oo86s1t",
+        "materialName": "终端机箱",
         "materialCode": "0001",
-        "attribute": "半成品",
-        "unit": "台",
-        "model": "DS-2CD2T26FWDA3-IS",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "1T算力",
         "manufacturer": "航易科技",
         "qty": 1,
+        "barcode": "0001000001",
         "barcodes": [
           "0001000001"
         ]
+      },
+      {
+        "id": "ACms8prbex11uml",
+        "materialName": "AC电源",
+        "materialCode": "0004",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "24V",
+        "manufacturer": "航易科技",
+        "qty": 1,
+        "barcode": "0004000001",
+        "barcodes": [
+          "0004000001"
+        ]
+      },
+      {
+        "id": "ACms8prfg8wjqur",
+        "materialName": "交换机POE",
+        "materialCode": "0015",
+        "attribute": "零配件",
+        "unit": "台",
+        "model": "USR-ISG1008P",
+        "manufacturer": "-",
+        "qty": 1,
+        "barcode": "0015000001",
+        "barcodes": [
+          "0015000001"
+        ]
       }
-    ]
+    ],
+    "processTime": "2026-07-31 17:04:37",
+    "processor": "当前操作员"
   }
 ]

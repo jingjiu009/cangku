@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Table, Card, Input, Button, Modal, Select, DatePicker, message, Tag, Space } from 'antd';
+import { Table, Card, Input, Button, Modal, Select, DatePicker, message, Tag, Space, Row, Col, Form } from 'antd';
 import { SearchOutlined, PlusOutlined } from '@ant-design/icons';
 import { getData, setData, genId } from '../data/mockData';
 import dayjs from 'dayjs';
@@ -13,7 +13,6 @@ export default function PurchaseReturn() {
 
   // 搜索
   const [orderNoFilter, setOrderNoFilter] = useState('');
-  const [orderNameFilter, setOrderNameFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [warehouseFilter, setWarehouseFilter] = useState('');
   const [supplierFilter, setSupplierFilter] = useState('');
@@ -24,7 +23,6 @@ export default function PurchaseReturn() {
   // 过滤
   const filteredList = list.filter(r => {
     if (orderNoFilter && !r.orderNo.includes(orderNoFilter)) return false;
-    if (orderNameFilter && !r.orderName.includes(orderNameFilter)) return false;
     if (statusFilter && r.status !== statusFilter) return false;
     if (warehouseFilter && r.warehouseName !== warehouseFilter) return false;
     if (supplierFilter && !r.supplierName.includes(supplierFilter)) return false;
@@ -40,7 +38,6 @@ export default function PurchaseReturn() {
   const [returnItems, setReturnItems] = useState([]);
   const [submitting, setSubmitting] = useState(false);
 
-  // 打开新增弹窗
   const handleAdd = () => {
     setSelectedOrder(null);
     setReturnTime(dayjs());
@@ -50,36 +47,28 @@ export default function PurchaseReturn() {
   };
 
   // 选择采购入库单
-  const handleSelectOrder = (orderId) => {
-    const order = purchaseInbounds.find(o => o.id === orderId);
+  const handleSelectOrder = (inboundId) => {
+    const order = purchaseInbounds.find(o => o.id === inboundId || o.inboundNo === inboundId);
     if (!order) return;
     setSelectedOrder(order);
-    // 自动带出物料明细，计算可退数量
     const items = (order.items || []).map(item => {
-      // 计算已退货数量
-      const alreadyReturned = list
-        .filter(r => r.orderNo === order.orderNo)
-        .reduce((sum, r) => {
-          const ri = (r.items || []).find(ri => ri.materialCode === item.materialCode);
-          return sum + (ri ? ri.returnQty : 0);
-        }, 0);
-      const returnableQty = (item.inboundQty || 0) - alreadyReturned;
+      const returnableQty = item.inboundQty || 0;
       return {
         materialId: item.materialId,
         materialName: item.materialName,
         materialCode: item.materialCode,
         model: item.model || '',
-        orderQty: item.quantity || 0,
+        orderQty: item.expectedQty || 0,
+        inboundQty: item.inboundQty || 0,
         returnableQty,
         returnQty: 0,
-        warehouseName: order.warehouseName || '',
-        warehouseId: order.warehouseId || '',
+        warehouseName: order.warehouse || '',
+        warehouseId: '',
       };
     });
     setReturnItems(items);
   };
 
-  // 更新退货数量
   const handleReturnQtyChange = (index, value) => {
     const newItems = [...returnItems];
     const num = Number(value) || 0;
@@ -87,12 +76,10 @@ export default function PurchaseReturn() {
     setReturnItems(newItems);
   };
 
-  // 移除物料行
   const handleRemoveItem = (index) => {
     setReturnItems(returnItems.filter((_, i) => i !== index));
   };
 
-  // 提交退货
   const handleSubmit = () => {
     if (!selectedOrder) { message.warning('请选择关联采购单号'); return; }
     if (!returnReason) { message.warning('请选择退货原因'); return; }
@@ -104,11 +91,10 @@ export default function PurchaseReturn() {
     const newRecord = {
       id: genId('PR'),
       orderNo: selectedOrder.orderNo,
-      orderName: selectedOrder.orderName,
       supplierName: selectedOrder.supplierName,
       reason: returnReason,
-      warehouseName: selectedOrder.warehouseName,
-      warehouseId: selectedOrder.warehouseId,
+      warehouseName: validItems[0]?.warehouseName || '',
+      warehouseId: validItems[0]?.warehouseId || '',
       returnTime: returnTime.format('YYYY-MM-DD HH:mm:ss'),
       createTime: dayjs().format('YYYY-MM-DD HH:mm:ss'),
       creator: '当前操作员',
@@ -119,7 +105,7 @@ export default function PurchaseReturn() {
     const newList = [newRecord, ...list];
     save(newList);
 
-    // 从仓库扣除物料（写入 ioRecords 出库记录）
+    // 写入 ioRecords 出库记录
     const ioRecords = getData('ioRecords') || [];
     const newIoRecords = validItems.map(item => ({
       id: genId('IO'),
@@ -135,32 +121,64 @@ export default function PurchaseReturn() {
       relatedOrderNo: selectedOrder.orderNo,
       handler: '当前操作员',
       time: dayjs().format('YYYY-MM-DD HH:mm:ss'),
-      remark: `采购退货 - ${selectedOrder.orderName}`,
+      remark: `采购退货 - ${selectedOrder.orderNo}`,
     }));
     setData('ioRecords', [...ioRecords, ...newIoRecords]);
 
-    message.success('采购退货成功，已扣除仓库物料');
+    // 更新对应入库单的 returnedQty
+    const inboundList = getData('purchaseInbounds') || [];
+    if (inboundList.length > 0) {
+      const updatedInbounds = inboundList.map(r => {
+        if (r.orderNo !== selectedOrder.orderNo) return r;
+        const items = (r.items || []).map(it => {
+          const returnedItem = validItems.find(vi => vi.materialCode === it.materialCode);
+          const returnQty = returnedItem ? returnedItem.returnQty : 0;
+          return {
+            ...it,
+            inboundQty: Math.max(0, (it.inboundQty || 0) - returnQty),
+            returnedQty: (it.returnedQty || 0) + returnQty,
+          };
+        });
+        const allComplete = items.every(it => (it.expectedQty || 0) - (it.inboundQty || 0) <= 0);
+        return { ...r, items, status: allComplete ? '已入库' : '待入库' };
+      });
+      setData('purchaseInbounds', updatedInbounds);
+    }
+
+    message.success('采购退货成功');
     setModalOpen(false);
     setSubmitting(false);
   };
 
+  // 物料摘要渲染
+  const renderMaterialSummary = (items) => {
+    if (!items || items.length === 0) return '-';
+    const shown = items.slice(0, 3);
+    const rest = items.length - 3;
+    return (
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+        {shown.map((it, i) => (
+          <Tag key={i} style={{ margin: 0, borderRadius: 4, fontSize: 12 }}>
+            {it.materialName}
+          </Tag>
+        ))}
+        {rest > 0 && <span style={{ color: '#8c8c8c', fontSize: 12, lineHeight: '22px' }}>...共{items.length}种</span>}
+      </div>
+    );
+  };
+
   const columns = [
     { title: '序号', key: 'index', width: 60, render: (_, __, i) => i + 1 },
-    { title: '采购单号', dataIndex: 'orderNo', width: 160 },
-    { title: '采购订单名称', dataIndex: 'orderName', width: 130 },
-    { title: '供应商名称', dataIndex: 'supplierName', width: 120 },
+    { title: '退货单号', dataIndex: 'id', width: 180, render: v => <span style={{ fontFamily: 'monospace' }}>{v}</span> },
+    { title: '采购单号', dataIndex: 'orderNo', width: 150, render: v => <Tag color="blue">{v}</Tag> },
+    { title: '供应商名称', dataIndex: 'supplierName', width: 130 },
+    { title: '退货物料', width: 300, render: (_, r) => renderMaterialSummary(r.items) },
     { title: '退货原因', dataIndex: 'reason', width: 100 },
     { title: '退货仓库', dataIndex: 'warehouseName', width: 110 },
     { title: '创建时间', dataIndex: 'createTime', width: 160 },
     { title: '创建人', dataIndex: 'creator', width: 90 },
-    {
-      title: '状态', dataIndex: 'status', width: 90,
-      render: (v) => <Tag color={v === '已退货' ? 'green' : 'orange'}>{v}</Tag>,
-    },
-    {
-      title: '操作', key: 'action', width: 80, fixed: 'right',
-      render: (_, r) => <a onClick={() => handleView(r)}>查看</a>,
-    },
+    { title: '状态', dataIndex: 'status', width: 90, render: v => <Tag color={v === '已退货' ? 'green' : 'orange'}>{v}</Tag> },
+    { title: '操作', key: 'action', width: 80, fixed: 'right', render: (_, r) => <a onClick={() => handleView(r)}>查看</a> },
   ];
 
   // 查看弹窗
@@ -173,24 +191,23 @@ export default function PurchaseReturn() {
       {/* 搜索区 */}
       <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <Space wrap>
-          <Input placeholder="请输入订单编号" value={orderNoFilter} onChange={e => setOrderNoFilter(e.target.value)} style={{ width: 160 }} allowClear />
-          <Input placeholder="请输入订单名称" value={orderNameFilter} onChange={e => setOrderNameFilter(e.target.value)} style={{ width: 160 }} allowClear />
-          <Select placeholder="退回确认" value={statusFilter} onChange={setStatusFilter} style={{ width: 120 }} allowClear>
+          <Input placeholder="采购单号" value={orderNoFilter} onChange={e => setOrderNoFilter(e.target.value)} style={{ width: 150 }} allowClear />
+          <Input placeholder="供应商名称" value={supplierFilter} onChange={e => setSupplierFilter(e.target.value)} style={{ width: 150 }} allowClear />
+          <Select placeholder="状态" value={statusFilter || undefined} onChange={setStatusFilter} style={{ width: 120 }} allowClear>
             <Select.Option value="已退货">已退货</Select.Option>
             <Select.Option value="待处理">待处理</Select.Option>
           </Select>
-          <Select placeholder="退货仓库" value={warehouseFilter} onChange={setWarehouseFilter} style={{ width: 120 }} allowClear>
+          <Select placeholder="退货仓库" value={warehouseFilter || undefined} onChange={setWarehouseFilter} style={{ width: 120 }} allowClear>
             {warehouses.map(w => <Select.Option key={w.id} value={w.name}>{w.name}</Select.Option>)}
           </Select>
-          <Input placeholder="请输入供应商名称" value={supplierFilter} onChange={e => setSupplierFilter(e.target.value)} style={{ width: 160 }} allowClear />
-          <Input placeholder="请输入退货单编号" value={returnNoFilter} onChange={e => setReturnNoFilter(e.target.value)} style={{ width: 160 }} allowClear />
+          <Input placeholder="退货单号" value={returnNoFilter} onChange={e => setReturnNoFilter(e.target.value)} style={{ width: 150 }} allowClear />
           <Button type="primary" icon={<SearchOutlined />}>查询</Button>
-          <Button onClick={() => { setOrderNoFilter(''); setOrderNameFilter(''); setStatusFilter(''); setWarehouseFilter(''); setSupplierFilter(''); setReturnNoFilter(''); }}>重置</Button>
+          <Button onClick={() => { setOrderNoFilter(''); setStatusFilter(''); setWarehouseFilter(''); setSupplierFilter(''); setReturnNoFilter(''); }}>重置</Button>
         </Space>
-        <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>+采购退货</Button>
+        <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>采购退货</Button>
       </div>
 
-      {/* 表格 */}
+      {/* 列表 */}
       <Table
         columns={columns}
         dataSource={filteredList}
@@ -210,55 +227,60 @@ export default function PurchaseReturn() {
           <Button key="submit" type="primary" onClick={handleSubmit} loading={submitting}>提交</Button>,
         ]}
       >
-        <div style={{ marginBottom: 16 }}>
-          <div style={{ display: 'flex', gap: 24, marginBottom: 16 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span style={{ color: 'red' }}>*</span>关联采购单号：
-              <Select
-                placeholder="请选择采购订单"
-                value={selectedOrder?.id}
-                onChange={handleSelectOrder}
-                style={{ width: 260 }}
-                showSearch
-                optionFilterProp="label"
-              >
-                {purchaseInbounds.map(o => (
-                  <Select.Option key={o.id} value={o.id} label={`${o.orderNo} - ${o.orderName}`}>
-                    {o.orderNo} - {o.orderName}
-                  </Select.Option>
-                ))}
-              </Select>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              供应商：
-              <Input value={selectedOrder?.supplierName || '自动带出'} disabled style={{ width: 200 }} />
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span style={{ color: 'red' }}>*</span>退货时间：
-              <DatePicker value={returnTime} onChange={setReturnTime} showTime style={{ width: 200 }} />
-            </div>
-          </div>
-          <div style={{ display: 'flex', gap: 24, marginBottom: 16 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span style={{ color: 'red' }}>*</span>退货原因：
-              <Select placeholder="请选择" value={returnReason} onChange={setReturnReason} style={{ width: 200 }}>
-                {RETURN_REASONS.map(r => <Select.Option key={r} value={r}>{r}</Select.Option>)}
-              </Select>
-            </div>
-          </div>
-        </div>
+        <Form layout="vertical">
+          <Row gutter={[24, 0]}>
+            <Col span={8}>
+              <Form.Item label="关联采购入库单" required>
+                <Select
+                  placeholder="请选择入库单"
+                  value={selectedOrder?.inboundNo}
+                  onChange={handleSelectOrder}
+                  style={{ width: '100%' }}
+                  showSearch
+                  optionFilterProp="label"
+                >
+                  {purchaseInbounds.map(o => (
+                    <Select.Option key={o.inboundNo} value={o.inboundNo} label={`${o.inboundNo} - ${o.orderNo} - ${o.supplierName}`}>
+                      {o.inboundNo} - {o.orderNo} - {o.supplierName}
+                    </Select.Option>
+                  ))}
+                </Select>
+              </Form.Item>
+            </Col>
+            <Col span={8}>
+              <Form.Item label="供应商">
+                <Input value={selectedOrder?.supplierName || ''} disabled placeholder="选择入库单后自动带出" />
+              </Form.Item>
+            </Col>
+            <Col span={8}>
+              <Form.Item label="退货时间" required>
+                <DatePicker value={returnTime} onChange={setReturnTime} showTime style={{ width: '100%' }} />
+              </Form.Item>
+            </Col>
+          </Row>
+          <Row gutter={[24, 0]}>
+            <Col span={8}>
+              <Form.Item label="退货原因" required>
+                <Select placeholder="请选择" value={returnReason || undefined} onChange={setReturnReason} style={{ width: '100%' }}>
+                  {RETURN_REASONS.map(r => <Select.Option key={r} value={r}>{r}</Select.Option>)}
+                </Select>
+              </Form.Item>
+            </Col>
+          </Row>
+        </Form>
 
-        <div style={{ marginBottom: 8 }}>
-          <span style={{ color: 'red' }}>*</span>退货物料：
+        <div style={{ fontWeight: 600, marginBottom: 8, fontSize: 14 }}>
+          <span style={{ color: 'red' }}>*</span> 退货物料
         </div>
         <Table
           columns={[
-            { title: '序号', key: 'idx', width: 60, render: (_, __, i) => i + 1 },
-            { title: '物料名称', dataIndex: 'materialName', width: 120 },
+            { title: '序号', key: 'idx', width: 55, render: (_, __, i) => i + 1 },
+            { title: '物料名称', dataIndex: 'materialName', width: 130, render: v => <span style={{ fontWeight: 500 }}>{v}</span> },
             { title: '物料编码', dataIndex: 'materialCode', width: 100 },
-            { title: '规格型号', dataIndex: 'model', width: 150 },
-            { title: '采购订单数量', dataIndex: 'orderQty', width: 120, align: 'center' },
-            { title: '已入库-可退数', dataIndex: 'returnableQty', width: 120, align: 'center' },
+            { title: '规格型号', dataIndex: 'model', width: 130, render: v => v || '-' },
+            { title: '采购数量', dataIndex: 'orderQty', width: 80, align: 'center' },
+            { title: '已入库', dataIndex: 'inboundQty', width: 70, align: 'center', render: v => <span style={{ color: '#52c41a' }}>{v}</span> },
+            { title: '可退数', dataIndex: 'returnableQty', width: 70, align: 'center', render: v => <span style={{ color: '#faad14', fontWeight: 600 }}>{v}</span> },
             {
               title: '本次退货数量', key: 'returnQty', width: 130, align: 'center',
               render: (_, __, i) => (
@@ -268,16 +290,16 @@ export default function PurchaseReturn() {
                   max={returnItems[i]?.returnableQty || 0}
                   value={returnItems[i]?.returnQty || ''}
                   onChange={e => handleReturnQtyChange(i, e.target.value)}
-                  placeholder="请输入"
+                  placeholder="输入数量"
                   style={{ width: 100 }}
                 />
               ),
             },
             {
-              title: '出库位置', key: 'warehouse', width: 140,
+              title: '出库仓库', key: 'warehouse', width: 140,
               render: (_, __, i) => (
                 <Select
-                  value={returnItems[i]?.warehouseName}
+                  value={returnItems[i]?.warehouseName || undefined}
                   onChange={v => {
                     const newItems = [...returnItems];
                     const wh = warehouses.find(w => w.name === v);
@@ -286,15 +308,16 @@ export default function PurchaseReturn() {
                   }}
                   style={{ width: 120 }}
                   placeholder="选择仓库"
+                  allowClear
                 >
                   {warehouses.map(w => <Select.Option key={w.id} value={w.name}>{w.name}</Select.Option>)}
                 </Select>
               ),
             },
             {
-              title: '操作', key: 'op', width: 80,
+              title: '操作', key: 'op', width: 70,
               render: (_, __, i) => (
-                <a style={{ color: 'red' }} onClick={() => handleRemoveItem(i)}>移除</a>
+                <Button type="link" size="small" danger onClick={() => handleRemoveItem(i)}>移除</Button>
               ),
             },
           ]}
@@ -302,6 +325,7 @@ export default function PurchaseReturn() {
           rowKey={(r) => r.materialCode}
           pagination={false}
           size="small"
+          scroll={{ x: 1000 }}
         />
       </Modal>
 
@@ -315,23 +339,26 @@ export default function PurchaseReturn() {
       >
         {viewRecord && (
           <div>
-            <p><strong>采购单号：</strong>{viewRecord.orderNo}</p>
-            <p><strong>采购订单名称：</strong>{viewRecord.orderName}</p>
-            <p><strong>供应商：</strong>{viewRecord.supplierName}</p>
-            <p><strong>退货原因：</strong>{viewRecord.reason}</p>
-            <p><strong>退货仓库：</strong>{viewRecord.warehouseName}</p>
-            <p><strong>退货时间：</strong>{viewRecord.returnTime || viewRecord.createTime}</p>
-            <p><strong>创建人：</strong>{viewRecord.creator}</p>
-            <p><strong>状态：</strong><Tag color="green">{viewRecord.status}</Tag></p>
+            <Row gutter={[16, 16]} style={{ marginBottom: 20 }}>
+              <Col span={8}><div><b>退货单号：</b>{viewRecord.id}</div></Col>
+              <Col span={8}><div><b>采购单号：</b>{viewRecord.orderNo}</div></Col>
+              <Col span={8}><div><b>供应商：</b>{viewRecord.supplierName}</div></Col>
+              <Col span={8}><div><b>退货原因：</b>{viewRecord.reason}</div></Col>
+              <Col span={8}><div><b>退货仓库：</b>{viewRecord.warehouseName || '-'}</div></Col>
+              <Col span={8}><div><b>退货时间：</b>{viewRecord.returnTime || viewRecord.createTime}</div></Col>
+              <Col span={8}><div><b>创建人：</b>{viewRecord.creator}</div></Col>
+              <Col span={8}><div><b>状态：</b><Tag color="green">{viewRecord.status}</Tag></div></Col>
+            </Row>
+            <div style={{ fontWeight: 600, marginBottom: 8 }}>退货物料明细</div>
             <Table
               columns={[
-                { title: '物料名称', dataIndex: 'materialName' },
-                { title: '物料编码', dataIndex: 'materialCode' },
-                { title: '规格型号', dataIndex: 'model' },
-                { title: '采购订单数量', dataIndex: 'orderQty', align: 'center' },
-                { title: '可退数量', dataIndex: 'returnableQty', align: 'center' },
-                { title: '退货数量', dataIndex: 'returnQty', align: 'center' },
-                { title: '出库仓库', dataIndex: 'warehouseName' },
+                { title: '序号', width: 55, render: (_, __, i) => i + 1 },
+                { title: '物料名称', dataIndex: 'materialName', width: 130 },
+                { title: '物料编码', dataIndex: 'materialCode', width: 100 },
+                { title: '规格型号', dataIndex: 'model', width: 130, render: v => v || '-' },
+                { title: '采购数量', dataIndex: 'orderQty', width: 80, align: 'center' },
+                { title: '退货数量', dataIndex: 'returnQty', width: 80, align: 'center', render: v => <span style={{ color: '#ff4d4f', fontWeight: 600 }}>{v}</span> },
+                { title: '出库仓库', dataIndex: 'warehouseName', width: 110 },
               ]}
               dataSource={viewRecord.items || []}
               rowKey="materialCode"

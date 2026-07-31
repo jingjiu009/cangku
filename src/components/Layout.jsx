@@ -36,7 +36,7 @@ const menuItems = [
     children: [
       { key: '/inventory-manage', icon: <StockOutlined />, label: '库存查询' },
       { key: '/io-process', icon: <CheckOutlined />, label: '出入库办理' },
-      { key: '/inbound-outbound', icon: <ImportOutlined />, label: '出入库流水' },
+      { key: '/inbound-outbound', icon: <ImportOutlined />, label: '仓库流水' },
       { key: '/traceability', icon: <SearchOutlined />, label: '溯源查询' },
     ],
   },

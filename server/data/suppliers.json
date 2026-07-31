@@ -1,72 +1,84 @@
 [
   {
     "id": "GYS001",
+    "name": "广州数码科技有限公司",
+    "contact": "李勇",
+    "phone": "15521296335",
+    "address": "天河电脑城",
+    "deliveryDays": 1,
+    "status": "正常",
+    "remark": "",
+    "shortName": "广州数码"
+  },
+  {
+    "id": "GYS002",
+    "name": "深圳灵眸科技有限公司",
+    "contact": "王安",
+    "phone": "18869963556",
+    "address": "深圳南山科技园",
+    "deliveryDays": 3,
+    "status": "正常",
+    "remark": "",
+    "shortName": "深圳灵眸"
+  },
+  {
+    "id": "GYS003",
+    "name": "东莞雄帝科技有限公司",
+    "contact": "李其",
+    "phone": "15568845623",
+    "address": "东莞创业大道",
+    "deliveryDays": 2,
+    "status": "正常",
+    "remark": "",
+    "shortName": "东莞雄帝"
+  },
+  {
+    "id": "GYS004",
     "name": "深圳同进科技有限公司",
+    "shortName": "同进科技",
     "contact": "张三",
     "phone": "15569698888",
     "address": "广州天河中山大道11号",
     "deliveryDays": 7,
     "status": "正常",
-    "remark": "",
-    "shortName": "同进科技"
+    "remark": ""
   },
   {
-    "id": "GYS002",
+    "id": "GYS005",
     "name": "广州海康威视数字技术有限公司",
+    "shortName": "海康威视",
     "contact": "李四",
     "phone": "15893635227",
     "address": "广州黄埔香雪大道11号",
     "deliveryDays": 3,
     "status": "正常",
-    "remark": "",
-    "shortName": "海康威视"
-  },
-  {
-    "id": "GYS003",
-    "name": "中国移动通信集团广东有限公司广州分公司",
-    "contact": "赵六",
-    "phone": "15569698888",
-    "address": "广州珠江新城11号",
-    "deliveryDays": 2,
-    "status": "正常",
-    "remark": "",
-    "shortName": "广州移动"
-  },
-  {
-    "id": "GYS004",
-    "name": "广州市航易信息科技有限公司",
-    "contact": "罗永福",
-    "phone": "15569698888",
-    "address": "黄埔大道88号",
-    "deliveryDays": 1,
-    "status": "正常",
-    "remark": "",
-    "shortName": "航易科技"
-  },
-  {
-    "id": "GYS005",
-    "name": "深圳市闪迪科技有限公司",
-    "contact": "王五",
-    "phone": "15893635227",
-    "address": "深圳南山创业园",
-    "deliveryDays": 7,
-    "status": "正常",
-    "remark": "",
-    "shortName": "闪迪"
+    "remark": ""
   },
   {
     "id": "GYS006",
-    "name": "广东同进科技有限公司",
-    "contact": "张三",
-    "phone": "15569698888",
-    "address": "广州天河中山大道11号",
+    "name": "深圳市闪迪科技有限公司",
+    "shortName": "闪迪",
+    "contact": "王五",
+    "phone": "15893635227",
+    "address": "深圳南山创业园",
     "deliveryDays": 7,
     "status": "正常",
     "remark": ""
   },
   {
     "id": "GYS007",
-    "name": "广州海康威视科技有限公司",
+    "name": "广州市航易信息科技有限公司",
+    "shortName": "航易科技",
+    "contact": "罗永福",
+    "phone": "15569698888",
+    "address": "黄埔大道88号",
+    "deliveryDays": 1,
+    "status": "正常",
+    "remark": ""
+  },
+  {
+    "id": "GYS008",
+    "name": "海康威视",
     "contact": "李四",
     "phone": "15893635227",
     "address": "广州黄埔香雪大道11号",
@@ -75,22 +87,12 @@
     "remark": ""
   },
   {
-    "id": "GYS008",
-    "name": "闪迪科技有限公司",
-    "contact": "王五",
-    "phone": "",
-    "address": "",
-    "deliveryDays": 7,
-    "status": "正常",
-    "remark": ""
-  },
-  {
     "id": "GYS009",
-    "name": "广州移动",
-    "contact": "赵六",
-    "phone": "",
-    "address": "",
-    "deliveryDays": 2,
+    "name": "闪迪",
+    "contact": "王五",
+    "phone": "15893635227",
+    "address": "深圳南山创业园",
+    "deliveryDays": 7,
     "status": "正常",
     "remark": ""
   },
@@ -98,39 +100,9 @@
     "id": "GYS010",
     "name": "航易科技",
     "contact": "罗永福",
-    "phone": "",
-    "address": "",
+    "phone": "15569698888",
+    "address": "黄埔大道88号",
     "deliveryDays": 1,
-    "status": "正常",
-    "remark": ""
-  },
-  {
-    "id": "SUPms6uel0xvkc3f",
-    "name": "广州数码科技有限公司",
-    "contact": "李勇",
-    "phone": "15521296335",
-    "address": "天河电脑城",
-    "deliveryDays": 1,
-    "status": "正常",
-    "remark": ""
-  },
-  {
-    "id": "SUPms6uel0x2ffgw",
-    "name": "深圳灵眸科技有限公司",
-    "contact": "王安",
-    "phone": "18869963556",
-    "address": "深圳南山科技园",
-    "deliveryDays": 3,
-    "status": "正常",
-    "remark": ""
-  },
-  {
-    "id": "SUPms6ugwc7civ05",
-    "name": "东莞雄帝科技有限公司",
-    "contact": "李其",
-    "phone": "15568845623",
-    "address": "东莞创业大道",
-    "deliveryDays": 2,
     "status": "正常",
     "remark": ""
   }

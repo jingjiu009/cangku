@@ -111,6 +111,17 @@ export default function IOProcessQueue() {
     });
     save(newList);
 
+    // 同步更新装配管理-出入库申请的状态
+    const assemblyList = getData('assemblyOutbounds') || [];
+    if (assemblyList.length > 0) {
+      setData('assemblyOutbounds', assemblyList.map(a => {
+        if (a.orderNo === outRecord.orderNo) {
+          return { ...a, status: '已处理', processTime: dayjs().format('YYYY-MM-DD HH:mm:ss'), processor: '当前操作员' };
+        }
+        return a;
+      }));
+    }
+
     // 写入 ioRecords 出库记录
     const ioRecords = getData('ioRecords') || [];
     const newIoRecords = outItems.filter(i => (isOtherIO ? (i.processQty || 0) : (i.outboundQty || 0)) > 0).map(item => ({
@@ -224,6 +235,17 @@ export default function IOProcessQueue() {
       return r;
     });
     save(newList);
+
+    // 同步更新装配管理-出入库申请的状态
+    const assemblyList2 = getData('assemblyOutbounds') || [];
+    if (assemblyList2.length > 0) {
+      setData('assemblyOutbounds', assemblyList2.map(a => {
+        if (a.orderNo === inRecord.orderNo) {
+          return { ...a, status: '已处理', processTime: dayjs().format('YYYY-MM-DD HH:mm:ss'), processor: '当前操作员' };
+        }
+        return a;
+      }));
+    }
 
     // 写入 ioRecords 入库记录
     const ioRecords = getData('ioRecords') || [];
@@ -423,7 +445,25 @@ export default function IOProcessQueue() {
     },
     { title: '单号', dataIndex: 'orderNo', width: 160 },
     { title: '类型', dataIndex: 'type', width: 100 },
-    { title: '物料数量', dataIndex: 'quantity', width: 90, align: 'center' },
+    {
+      title: '物料信息', width: 260,
+      render: (_, r) => {
+        const items = r.items || [];
+        if (items.length === 0) return '-';
+        const shown = items.slice(0, 3);
+        const rest = items.length - 3;
+        return (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+            {shown.map((it, i) => (
+              <Tag key={i} style={{ margin: 0, borderRadius: 4, fontSize: 12 }}>
+                {it.materialName}×{(it.requestQty || it.assemblyQty || it.processQty || 0)}
+              </Tag>
+            ))}
+            {rest > 0 && <span style={{ color: '#8c8c8c', fontSize: 12, lineHeight: '22px' }}>...共{items.length}种</span>}
+          </div>
+        );
+      },
+    },
     { title: '申请人', dataIndex: 'applicant', width: 90 },
     { title: '办理时间', dataIndex: 'processTime', width: 160, render: v => v || '-' },
     { title: '办理人', dataIndex: 'processor', width: 90, render: v => v || '-' },
@@ -509,62 +549,6 @@ export default function IOProcessQueue() {
               <div>发起人：{outRecord.applicant}</div>
             </div>
 
-            {/* 扫码校验区域 */}
-            {outRecord.source !== '其它出入库' && (
-              <div style={{ marginBottom: 16, padding: '16px 20px', background: '#f0f5ff', borderRadius: 10, border: '2px solid #adc6ff' }}>
-                <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 10, color: '#1677ff' }}>
-                  <ScanOutlined style={{ marginRight: 6 }} />扫码出库校验
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 12 }}>
-                  <Input
-                    ref={scanInputRef}
-                    value={scanInput}
-                    onChange={e => setScanInput(e.target.value)}
-                    onKeyDown={handleScanOut}
-                    placeholder="扫码枪扫描物料条码后按回车..."
-                    style={{ flex: 1, fontSize: 16, height: 44 }}
-                    prefix={<ScanOutlined style={{ fontSize: 20 }} />}
-                    autoFocus
-                    allowClear
-                  />
-                  <div style={{ fontSize: 12, color: '#999', whiteSpace: 'nowrap' }}>
-                    已扫 {outItems.reduce((s, i) => s + (i.scannedQty || 0), 0)} / 需扫 {outItems.reduce((s, i) => s + (i.requestQty || 0), 0)}
-                  </div>
-                </div>
-                {/* 扫码日志 */}
-                {scanLogs.length > 0 && (
-                  <div style={{ maxHeight: 100, overflowY: 'auto', fontSize: 12 }}>
-                    {scanLogs.slice(-5).reverse().map(log => (
-                      <div key={log.id} style={{ padding: '2px 0', color: log.status === 'success' ? '#52c41a' : log.status === 'warning' ? '#faad14' : '#ff4d4f' }}>
-                        {log.status === 'success' ? '✅' : log.status === 'warning' ? '⚠️' : '❌'} {log.materialName || log.materialCode} - {log.msg}
-                        <span style={{ color: '#999', marginLeft: 8 }}>{log.barcode}</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-                {/* 样例数据 */}
-                <div style={{ marginTop: 12, padding: '10px 12px', background: '#fffbe6', borderRadius: 6, border: '1px solid #ffe58f' }}>
-                  <div style={{ fontWeight: 600, marginBottom: 6, fontSize: 12, color: '#d48806' }}>📋 样例数据（扫码出库校验效果演示）</div>
-                  <Table size="small" pagination={false} dataSource={[
-                    { key: '1', barcode: '0001000001', materialCode: '0001', materialName: '终端主机3068', requestQty: 5, scannedQty: 5, status: '已扫齐', statusIcon: '✅' },
-                    { key: '2', barcode: '0002000001', materialCode: '0002', materialName: '疲劳算法摄像头', requestQty: 3, scannedQty: 3, status: '已扫齐', statusIcon: '✅' },
-                    { key: '3', barcode: '0003000001', materialCode: '0003', materialName: '128g存储卡', requestQty: 10, scannedQty: 6, status: '6/10', statusIcon: '⚠️' },
-                    { key: '4', barcode: '0004000001', materialCode: '0004', materialName: '中国移动物联网卡', requestQty: 2, scannedQty: 0, status: '未扫', statusIcon: '—' },
-                    { key: '5', barcode: '9999000001', materialCode: '9999', materialName: '未知物料', requestQty: '-', scannedQty: '-', status: '不在清单', statusIcon: '❌' },
-                  ]} rowKey="key"
-                    columns={[
-                      { title: '条码编码', dataIndex: 'barcode', width: 130, render: v => <span style={{ fontFamily: 'monospace', fontWeight: 500 }}>{v}</span> },
-                      { title: '物料编码', dataIndex: 'materialCode', width: 80 },
-                      { title: '物料名称', dataIndex: 'materialName', width: 130 },
-                      { title: '申领数量', dataIndex: 'requestQty', width: 70, align: 'center' },
-                      { title: '已扫数量', dataIndex: 'scannedQty', width: 70, align: 'center', render: v => v === '-' ? '-' : <span style={{ fontWeight: 600, color: v > 0 ? '#52c41a' : '#999' }}>{v}</span> },
-                      { title: '校验', dataIndex: 'status', width: 80, align: 'center', render: (v, r) => <span>{r.statusIcon} {v}</span> },
-                    ]}
-                  />
-                </div>
-              </div>
-            )}
-
             {outRecord.source !== '其它出入库' && (
               <div style={{ marginBottom: 8 }}><span style={{ color: 'red' }}>*</span>申领物料：</div>
             )}
@@ -600,41 +584,18 @@ export default function IOProcessQueue() {
                   },
                 ] : [
                   { title: '序号', key: 'idx', width: 50, render: (_, __, i) => i + 1 },
-                  { title: '物料名称', dataIndex: 'materialName', width: 100 },
-                  { title: '物料编码', dataIndex: 'materialCode', width: 80 },
-                  { title: '物料属性', dataIndex: 'attribute', width: 70 },
+                  { title: '物料名称', dataIndex: 'materialName', width: 120, render: v => <span style={{ fontWeight: 500 }}>{v}</span> },
+                  { title: '物料编码', dataIndex: 'materialCode', width: 90 },
+                  { title: '物料属性', dataIndex: 'attribute', width: 80 },
                   { title: '规格型号', dataIndex: 'model', width: 120 },
-                  { title: '申领数量', dataIndex: 'requestQty', width: 70, align: 'center' },
+                  { title: '申领数量', dataIndex: 'requestQty', width: 80, align: 'center' },
                   {
-                    title: '已扫数量', key: 'scannedQty', width: 80, align: 'center',
+                    title: '本次出库数量', key: 'scannedQty', width: 100, align: 'center',
                     render: (_, r) => {
                       const scanned = r.scannedQty || 0;
                       const req = r.requestQty || 0;
                       return <span style={{ fontWeight: 600, color: scanned >= req ? '#52c41a' : scanned > 0 ? '#1677ff' : '#999' }}>{scanned}</span>;
                     },
-                  },
-                  {
-                    title: '校验', key: 'verify', width: 70, align: 'center',
-                    render: (_, r) => {
-                      const scanned = r.scannedQty || 0;
-                      const req = r.requestQty || 0;
-                      if (scanned === 0) return <span style={{ color: '#999' }}>—</span>;
-                      if (scanned >= req) return <CheckCircleOutlined style={{ fontSize: 18, color: '#52c41a' }} />;
-                      return <span style={{ color: '#faad14' }}>{scanned}/{req}</span>;
-                    },
-                  },
-                  {
-                    title: '本次出库数量', key: 'outboundQty', width: 110, align: 'center',
-                    render: (_, __, i) => (
-                      <Input
-                        type="number"
-                        min={0}
-                        max={outItems[i]?.stockQty || 0}
-                        value={outItems[i]?.outboundQty || ''}
-                        onChange={e => handleOutItemChange(i, 'outboundQty', Number(e.target.value))}
-                        style={{ width: 80 }}
-                      />
-                    ),
                   },
                   {
                     title: '出库仓库', key: 'warehouse', width: 120,
@@ -648,7 +609,6 @@ export default function IOProcessQueue() {
                       </Select>
                     ),
                   },
-                  { title: '供应商', dataIndex: 'supplier', width: 100 },
                 ]}
                 dataSource={outItems}
                 rowKey={(r) => r.materialCode}
@@ -679,6 +639,53 @@ export default function IOProcessQueue() {
                 style={{ width: 200 }}
               />
             </div>
+
+            {/* 扫码校验区域（移到底部） */}
+            {outRecord.source !== '其它出入库' && (
+              <div style={{ padding: '16px 20px', background: '#f0f5ff', borderRadius: 10, border: '2px solid #adc6ff' }}>
+                <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 10, color: '#1677ff' }}>
+                  <ScanOutlined style={{ marginRight: 6 }} />扫码出库校验
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 12 }}>
+                  <Input
+                    ref={scanInputRef}
+                    value={scanInput}
+                    onChange={e => setScanInput(e.target.value)}
+                    onKeyDown={handleScanOut}
+                    placeholder="扫码枪扫描物料条码后按回车..."
+                    style={{ flex: 1, fontSize: 16, height: 44 }}
+                    prefix={<ScanOutlined style={{ fontSize: 20 }} />}
+                    autoFocus
+                    allowClear
+                  />
+                  <div style={{ fontSize: 12, color: '#999', whiteSpace: 'nowrap' }}>
+                    已扫 {outItems.reduce((s, i) => s + (i.scannedQty || 0), 0)} / 需扫 {outItems.reduce((s, i) => s + (i.requestQty || 0), 0)}
+                  </div>
+                </div>
+                {/* 扫码明细表格 */}
+                {scanLogs.length > 0 && (
+                  <Table
+                    size="small"
+                    pagination={false}
+                    dataSource={scanLogs}
+                    rowKey="id"
+                    scroll={{ y: 200 }}
+                    columns={[
+                      { title: '序号', width: 50, render: (_, __, i) => i + 1 },
+                      { title: '条码编码', dataIndex: 'barcode', width: 160, render: v => <span style={{ fontFamily: 'monospace' }}>{v}</span> },
+                      { title: '物料编码', dataIndex: 'materialCode', width: 90 },
+                      { title: '物料名称', dataIndex: 'materialName', width: 120, render: v => v || '-' },
+                      { title: '状态', key: 'status', width: 100, render: (_, r) => {
+                        if (r.status === 'success') return <Tag color="success" icon={<CheckCircleOutlined />}>成功</Tag>;
+                        if (r.status === 'warning') return <Tag color="warning" icon={<WarningOutlined />}>超领</Tag>;
+                        return <Tag color="error">失败</Tag>;
+                      }},
+                      { title: '详情', dataIndex: 'msg', width: 200 },
+                    ]}
+                  />
+                )}
+              </div>
+            )}
           </div>
         )}
       </Modal>
@@ -955,27 +962,6 @@ export default function IOProcessQueue() {
         ) : (
           <div style={{ textAlign: 'center', padding: 30, color: '#bbb', border: '1px dashed #d9d9d9', borderRadius: 6 }}>请扫码添加出库物料</div>
         )}
-
-        {/* 样例数据 */}
-        <div style={{ marginTop: 12, padding: '10px 12px', background: '#fffbe6', borderRadius: 6, border: '1px solid #ffe58f' }}>
-          <div style={{ fontWeight: 600, marginBottom: 6, fontSize: 12, color: '#d48806' }}>📋 样例数据（扫码出库自动反查仓库效果演示）</div>
-          <Table size="small" pagination={false} dataSource={[
-            { key: '1', barcode: '0001000001', materialName: '终端主机3068', materialCode: '0001', qty: 1, warehouse: '主仓库', status: '已扫码 ✅', statusIcon: '✅' },
-            { key: '2', barcode: '0001000002', materialName: '终端主机3068', materialCode: '0001', qty: 1, warehouse: '主仓库', status: '已扫码 ✅', statusIcon: '✅' },
-            { key: '3', barcode: '0002000001', materialName: '疲劳算法摄像头', materialCode: '0002', qty: 1, warehouse: '主仓库', status: '已扫码 ✅', statusIcon: '✅' },
-            { key: '4', barcode: '0003000001', materialName: '128g存储卡', materialCode: '0003', qty: 1, warehouse: '副仓库', status: '已扫码 ✅', statusIcon: '✅' },
-            { key: '5', barcode: '9999000001', materialName: '未知物料', materialCode: '9999', qty: '-', warehouse: '-', status: '未找到物料', statusIcon: '❌' },
-          ]} rowKey="key"
-            columns={[
-              { title: '条码', dataIndex: 'barcode', width: 130, render: v => <span style={{ fontFamily: 'monospace', fontWeight: 500 }}>{v}</span> },
-              { title: '物料名称', dataIndex: 'materialName', width: 130 },
-              { title: '物料编码', dataIndex: 'materialCode', width: 70 },
-              { title: '数量', dataIndex: 'qty', width: 50, align: 'center' },
-              { title: '所在仓库', dataIndex: 'warehouse', width: 90, render: v => v === '-' ? '-' : <Tag color="blue">{v}</Tag> },
-              { title: '状态', width: 100, render: (_, r) => <span>{r.statusIcon} {r.status}</span> },
-            ]}
-          />
-        </div>
       </Modal>
 
       {/* ========== 快捷扫码入库弹窗 ========== */}

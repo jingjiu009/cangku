@@ -2,7 +2,7 @@
   {
     "id": "CAT001",
     "name": "网线",
-    "sort": 2,
+    "sort": 3,
     "updater": "当前操作员",
     "updateTime": "2026-07-28 17:29:12",
     "parentId": "CAT005"
@@ -42,7 +42,7 @@
     "id": "CAT006",
     "name": "电源",
     "parentId": "CAT005",
-    "sort": 1,
+    "sort": 2,
     "updater": "当前操作员",
     "updateTime": "2026-07-28 17:32:24"
   },
@@ -96,7 +96,7 @@
     "id": "CATms4gf7rf67uv6",
     "parentId": "CAT005",
     "name": "电源线",
-    "sort": 3,
+    "sort": 4,
     "updater": "当前操作员",
     "updateTime": "2026-07-28 17:29:23"
   },
@@ -104,23 +104,15 @@
     "id": "CATms4gff161hlju",
     "parentId": "CAT005",
     "name": "存储",
-    "sort": 4,
-    "updater": "当前操作员",
-    "updateTime": "2026-07-28 17:32:31"
-  },
-  {
-    "id": "CATms4gfu0ioqzbq",
-    "parentId": "CAT005",
-    "name": "SIM卡",
     "sort": 5,
     "updater": "当前操作员",
-    "updateTime": "2026-07-28 17:29:52"
+    "updateTime": "2026-07-28 17:32:31"
   },
   {
     "id": "CATms4gilj6nfqxs",
     "parentId": "CAT005",
     "name": "交换机",
-    "sort": 6,
+    "sort": 7,
     "updater": "当前操作员",
     "updateTime": "2026-07-28 17:32:01"
   },
@@ -128,8 +120,80 @@
     "id": "CATms4gk37x4zqzp",
     "parentId": "CAT005",
     "name": "终端主机",
-    "sort": 7,
+    "sort": 1,
     "updater": "当前操作员",
     "updateTime": "2026-07-28 17:33:11"
+  },
+  {
+    "id": "CATms8cne75b9xdz",
+    "parentId": "CAT005",
+    "name": "天线",
+    "sort": 8,
+    "updater": "当前操作员",
+    "updateTime": "2026-07-31 10:54:51"
+  },
+  {
+    "id": "CATms8cobe8zs53x",
+    "parentId": "CATmrydp1r3vchi6",
+    "name": "喇叭",
+    "sort": 3,
+    "updater": "当前操作员",
+    "updateTime": "2026-07-31 10:55:34"
+  },
+  {
+    "id": "CATms8cojqujsnjc",
+    "parentId": "CATmrydp1r3vchi6",
+    "name": "显示器",
+    "sort": 4,
+    "updater": "当前操作员",
+    "updateTime": "2026-07-31 10:55:45"
+  },
+  {
+    "id": "CATms8cot4neyv79",
+    "parentId": "CATmrydp1r3vchi6",
+    "name": "鼠标",
+    "sort": 5,
+    "updater": "当前操作员",
+    "updateTime": "2026-07-31 10:55:57"
+  },
+  {
+    "id": "CATms8cp5z2mpm6u",
+    "parentId": "CATmrydp1r3vchi6",
+    "name": "人机交互单元",
+    "sort": 6,
+    "updater": "当前操作员",
+    "updateTime": "2026-07-31 10:56:14"
+  },
+  {
+    "id": "CATms8cpoyue3t0y",
+    "parentId": "CATmrydp1r3vchi6",
+    "name": "延伸报警器",
+    "sort": 7,
+    "updater": "当前操作员",
+    "updateTime": "2026-07-31 10:56:39"
+  },
+  {
+    "id": "CATms8cq53ikjnrq",
+    "parentId": "CAT005",
+    "name": "路由器",
+    "sort": 9,
+    "updater": "当前操作员",
+    "updateTime": "2026-07-31 10:56:59"
+  },
+  {
+    "id": "CATms8cs5rq82zge",
+    "parentId": "CAT005",
+    "name": "定位模块",
+    "sort": 10,
+    "updater": "当前操作员",
+    "updateTime": "2026-07-31 10:58:34"
+  },
+  {
+    "id": "CATms8cswy6df8qc",
+    "parentId": "CAT005",
+    "name": "转换器",
+    "sort": 11,
+    "updater": "当前操作员",
+    "updateTime": "2026-07-31 10:59:09"
   }
 ]
