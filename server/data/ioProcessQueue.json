@@ -1,1 +1,130 @@
-﻿[]
+[
+  {
+    "id": "IQms75opwnm2r90",
+    "orderNo": "202607301452101870",
+    "direction": "入库",
+    "type": "成品入库",
+    "source": "装配实施",
+    "quantity": 1,
+    "applicant": "装配人员",
+    "applyTime": "2026-07-30 14:52:10",
+    "status": "待处理",
+    "productName": "未命名产品",
+    "warehouseName": "",
+    "extra": {
+      "productName": "未命名产品",
+      "assembler": "",
+      "assemblyTime": "2026-07-30 10:24:51",
+      "inspector": "",
+      "inspectTime": "",
+      "components": [
+        {
+          "id": "ACms6w3ml5azzcy",
+          "materialName": "中国移动物联网卡",
+          "materialCode": "0004",
+          "attribute": "零配件",
+          "unit": "个",
+          "model": "-",
+          "manufacturer": "广州移动分公司",
+          "qty": 1,
+          "barcodes": [
+            "0004000001"
+          ]
+        },
+        {
+          "id": "ACms6w3vlmkkozm",
+          "materialName": "128g存储卡",
+          "materialCode": "0003",
+          "attribute": "零配件",
+          "unit": "件",
+          "model": "DS-2CD2T46FWDA3-IS",
+          "manufacturer": "闪迪",
+          "qty": 1,
+          "barcodes": [
+            "0003000001"
+          ]
+        },
+        {
+          "id": "ACms6w40chceb9n",
+          "materialName": "疲劳算法摄像头",
+          "materialCode": "0002",
+          "attribute": "零配件",
+          "unit": "套",
+          "model": "DS-2CD2T46FWDA3-IS",
+          "manufacturer": "海康",
+          "qty": 1,
+          "barcodes": [
+            "0002000001"
+          ]
+        },
+        {
+          "id": "ACms6w44vtoiowf",
+          "materialName": "3068终端主机",
+          "materialCode": "0001",
+          "attribute": "半成品",
+          "unit": "台",
+          "model": "DS-2CD2T26FWDA3-IS",
+          "manufacturer": "航易科技",
+          "qty": 1,
+          "barcodes": [
+            "0001000001"
+          ]
+        }
+      ]
+    },
+    "items": [
+      {
+        "id": "ACms6w3ml5azzcy",
+        "materialName": "中国移动物联网卡",
+        "materialCode": "0004",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "-",
+        "manufacturer": "广州移动分公司",
+        "qty": 1,
+        "barcodes": [
+          "0004000001"
+        ]
+      },
+      {
+        "id": "ACms6w3vlmkkozm",
+        "materialName": "128g存储卡",
+        "materialCode": "0003",
+        "attribute": "零配件",
+        "unit": "件",
+        "model": "DS-2CD2T46FWDA3-IS",
+        "manufacturer": "闪迪",
+        "qty": 1,
+        "barcodes": [
+          "0003000001"
+        ]
+      },
+      {
+        "id": "ACms6w40chceb9n",
+        "materialName": "疲劳算法摄像头",
+        "materialCode": "0002",
+        "attribute": "零配件",
+        "unit": "套",
+        "model": "DS-2CD2T46FWDA3-IS",
+        "manufacturer": "海康",
+        "qty": 1,
+        "barcodes": [
+          "0002000001"
+        ]
+      },
+      {
+        "id": "ACms6w44vtoiowf",
+        "materialName": "3068终端主机",
+        "materialCode": "0001",
+        "attribute": "半成品",
+        "unit": "台",
+        "model": "DS-2CD2T26FWDA3-IS",
+        "manufacturer": "航易科技",
+        "qty": 1,
+        "barcodes": [
+          "0001000001"
+        ]
+      }
+    ]
+  }
+]

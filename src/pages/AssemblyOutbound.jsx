@@ -1,10 +1,10 @@
 import { useState, useRef } from 'react';
-import { Table, Button, Modal, Form, Select, InputNumber, Input, Card, message, Space, Tag, Tabs } from 'antd';
-import { PlusOutlined, SearchOutlined, ScanOutlined, CheckCircleOutlined } from '@ant-design/icons';
+import { Table, Button, Modal, Form, Select, InputNumber, Input, Card, message, Space, Tag, Tabs, Tree } from 'antd';
+import { PlusOutlined, SearchOutlined, ScanOutlined, CheckCircleOutlined, BarcodeOutlined, FolderOutlined } from '@ant-design/icons';
 import { getData, setData, genId } from '../data/mockData';
 import dayjs from 'dayjs';
 
-const FLOW_STATUSES = ['待处理', '已处理'];
+const FLOW_STATUSES = ['待处理', '已处理', '草稿'];
 
 export default function AssemblyOutbound() {
   const [activeTab, setActiveTab] = useState('material');
@@ -38,7 +38,7 @@ export default function AssemblyOutbound() {
   const filteredMaterial = componentInventory.filter(c => {
     const matchName = !matNameFilter || c.materialName.includes(matNameFilter);
     const matchCat = matCatFilter === 'all' || c.categoryName === matCatFilter;
-    return matchName && matchCat;
+    return c.stockQty > 0 && matchName && matchCat;
   });
 
   const materialColumns = [
@@ -57,7 +57,7 @@ export default function AssemblyOutbound() {
   const [ioDirFilter, setIoDirFilter] = useState('all');
   const [ioStatusFilter, setIoStatusFilter] = useState('all');
 
-  const ioRecords_list = list.filter(r => r.direction === '出库' || (r.direction === '入库' && r.type === '成品入库'));
+  const ioRecords_list = list.filter(r => r.status !== '已组装' && (r.direction === '出库' || (r.direction === '入库' && r.type === '成品入库')));
   const filteredIO = ioRecords_list.filter(r => {
     const matchNo = !ioNoFilter || r.orderNo.includes(ioNoFilter);
     const matchDir = ioDirFilter === 'all' || r.direction === ioDirFilter;
@@ -72,6 +72,7 @@ export default function AssemblyOutbound() {
     { title: '单号', dataIndex: 'orderNo', width: 170 },
     { title: '类型', dataIndex: 'type', width: 100 },
     { title: '产品/物料', width: 140, render: (_, r) => r.productName || `${(r.items || []).length} 种物料` },
+    { title: '成品条码', dataIndex: 'productBarcode', width: 180, render: v => v ? <span style={{ fontFamily: 'monospace' }}>{v}</span> : '-' },
     { title: '数量', dataIndex: 'materialQty', width: 80 },
     { title: '申请人', dataIndex: 'applicant', width: 90 },
     { title: '状态', dataIndex: 'status', width: 80, render: v => v === '待处理' ? <span style={{ color: '#ff4d4f' }}>{v}</span> : v === '已处理' ? <Tag color="green">{v}</Tag> : <Tag>{v}</Tag> },
@@ -80,51 +81,93 @@ export default function AssemblyOutbound() {
 
   // ===== Tab3: 成品库存 =====
   const [fpNameFilter, setFpNameFilter] = useState('');
+  const [fpDetailOpen, setFpDetailOpen] = useState(false);
+  const [fpDetailRecord, setFpDetailRecord] = useState(null);
   const finishedProducts = list.filter(r => r.direction === '入库' && r.type === '成品入库' && r.status === '已组装' && !r.transferred);
   // 如果没有实际数据，展示样例数据
   const sampleFinishedProducts = finishedProducts.length > 0 ? finishedProducts : [
-    { id: 'sample1', orderNo: 'ZP20250717001', productName: '智能终端一体机', assemblyQty: 2, assemblyTime: '2025-07-17 09:30:00', assembler: '张工', inspectTime: '2025-07-17 10:15:00', inspector: '李工' },
-    { id: 'sample2', orderNo: 'ZP20250717002', productName: '智能终端一体机', assemblyQty: 1, assemblyTime: '2025-07-17 11:00:00', assembler: '王工', inspectTime: '2025-07-17 11:45:00', inspector: '李工' },
-    { id: 'sample3', orderNo: 'ZP20250717003', productName: '数据采集终端', assemblyQty: 3, assemblyTime: '2025-07-17 14:00:00', assembler: '张工', inspectTime: '2025-07-17 15:00:00', inspector: '赵工' },
+    { id: 'sample1', orderNo: 'ZP20250717001', productName: '智能终端一体机', productBarcode: 'CP20250717093000101', assemblyTime: '2025-07-17 09:30:00', assembler: '张工', inspectTime: '2025-07-17 10:15:00', inspector: '李工', items: [
+      { id: 'si1', materialName: '主控电路板V2', materialCode: '0001', model: 'PCB-M3', manufacturer: '华为技术', qty: 1, barcode: 'PCB0001001' },
+      { id: 'si2', materialName: '智能终端外壳', materialCode: '0003', model: 'ST-S1', manufacturer: '本公司', qty: 1, barcode: 'SH0003001' },
+      { id: 'si3', materialName: 'M3螺丝', materialCode: '0002', model: 'M3x8', manufacturer: '标准件厂', qty: 8, barcode: 'LS0002001' },
+    ]},
+    { id: 'sample2', orderNo: 'ZP20250717002', productName: '智能终端一体机', productBarcode: 'CP20250717110000102', assemblyTime: '2025-07-17 11:00:00', assembler: '王工', inspectTime: '2025-07-17 11:45:00', inspector: '李工', items: [
+      { id: 'si4', materialName: '主控电路板V2', materialCode: '0001', model: 'PCB-M3', manufacturer: '华为技术', qty: 1, barcode: 'PCB0001002' },
+      { id: 'si5', materialName: '智能终端外壳', materialCode: '0003', model: 'ST-S1', manufacturer: '本公司', qty: 1, barcode: 'SH0003002' },
+      { id: 'si6', materialName: 'M3螺丝', materialCode: '0002', model: 'M3x8', manufacturer: '标准件厂', qty: 8, barcode: 'LS0002002' },
+    ]},
+    { id: 'sample3', orderNo: 'ZP20250717003', productName: '数据采集终端', productBarcode: 'CP20250717140000103', assemblyTime: '2025-07-17 14:00:00', assembler: '张工', inspectTime: '2025-07-17 15:00:00', inspector: '赵工', items: [
+      { id: 'si7', materialName: '数据采集模块', materialCode: '0004', model: 'DC-100', manufacturer: '海康威视', qty: 1, barcode: 'DC0004001' },
+      { id: 'si8', materialName: '天线', materialCode: '0005', model: 'ANT-5G', manufacturer: '华为技术', qty: 2, barcode: 'ANT0005001' },
+    ]},
   ];
   const filteredFP = (finishedProducts.length > 0 ? finishedProducts : sampleFinishedProducts).filter(r => !fpNameFilter || r.productName?.includes(fpNameFilter));
 
   const fpColumns = [
     { title: '序号', width: 60, render: (_, __, i) => i + 1 },
     { title: '成品名称', dataIndex: 'productName', width: 160 },
-    { title: '组装数量', dataIndex: 'assemblyQty', width: 90, align: 'center' },
+    { title: '成品条码', dataIndex: 'productBarcode', width: 200, render: v => v ? <span style={{ fontFamily: 'monospace' }}>{v}</span> : '-' },
     { title: '组装时间', dataIndex: 'assemblyTime', width: 160, render: v => v || '-' },
     { title: '组装人员', dataIndex: 'assembler', width: 100, render: v => v || '-' },
     { title: '测试时间', dataIndex: 'inspectTime', width: 160, render: v => v || '-' },
     { title: '测试人员', dataIndex: 'inspector', width: 100, render: v => v || '-' },
-    { title: '操作', width: 100, fixed: 'right', render: (_, r) => (
-      <Button type="primary" size="small" onClick={() => handleProductInbound(r)}>成品入库</Button>
+    { title: '操作', width: 150, fixed: 'right', render: (_, r) => (
+      <Space>
+        <Button type="link" size="small" onClick={() => { setFpDetailRecord(r); setFpDetailOpen(true); }}>查看</Button>
+        <Button type="primary" size="small" onClick={() => handleProductInbound(r)}>成品入库</Button>
+      </Space>
     )},
   ];
 
   const handleProductInbound = (record) => {
+    const now = dayjs().format('YYYY-MM-DD HH:mm:ss');
+    const newOrderNo = genOrderNo();
     // 样例数据直接提示
     if (record.id?.startsWith('sample')) {
+      // 样例数据也写入出入库流水
+      const sampleIORecord = {
+        orderNo: newOrderNo, direction: '入库', type: '成品入库',
+        source: '装配实施', quantity: 1, materialQty: 1,
+        applicant: '装配人员', status: '待处理', createTime: now,
+        productName: record.productName, productBarcode: record.productBarcode,
+        assembler: record.assembler, assemblyTime: record.assemblyTime,
+        inspector: record.inspector, inspectTime: record.inspectTime,
+        items: record.items || [],
+      };
+      save([...list, sampleIORecord]);
       message.success('已推送至出入库办理，等待仓管员扫码入库（样例演示）');
       return;
     }
+    // 新增一条待处理记录到出入库流水，同时标记原组装记录已转入
+    const newRecord = {
+      orderNo: newOrderNo, direction: '入库', type: '成品入库',
+      source: '装配实施', quantity: 1, materialQty: 1,
+      applicant: record.applicant || '装配人员', status: '待处理', createTime: now,
+      productName: record.productName, productBarcode: record.productBarcode,
+      assembler: record.assembler, assemblyTime: record.assemblyTime,
+      inspector: record.inspector, inspectTime: record.inspectTime,
+      items: record.items || [],
+    };
+    const updatedList = list.map(r => r.orderNo === record.orderNo ? { ...r, transferred: true } : r);
+    save([...updatedList, newRecord]);
+    // 同步推送到 ioProcessQueue（出入库办理页面依赖此数据）
     const ioQueue = getData('ioProcessQueue') || [];
-    const newQueue = [...ioQueue, {
-      id: genId('IQ'), orderNo: record.orderNo, direction: '入库', type: '成品入库',
-      source: '装配实施', quantity: record.assemblyQty || 1,
+    ioQueue.push({
+      id: genId('IQ'), orderNo: newOrderNo, direction: '入库', type: '成品入库',
+      source: '装配实施', quantity: 1,
       applicant: record.applicant || '装配人员',
-      applyTime: dayjs().format('YYYY-MM-DD HH:mm:ss'), status: '待处理',
-      productName: record.productName, warehouseName: '',
+      applyTime: now, status: '待处理',
+      productName: record.productName, productBarcode: record.productBarcode,
+      warehouseName: '',
       extra: {
-        productName: record.productName, assemblyQty: record.assemblyQty,
+        productName: record.productName,
         assembler: record.assembler, assemblyTime: record.assemblyTime,
         inspector: record.inspector, inspectTime: record.inspectTime,
         components: record.items || [],
       },
       items: (record.items || []).map(i => ({ ...i })),
-    }];
-    setData('ioProcessQueue', newQueue);
-    save(list.map(r => r.orderNo === record.orderNo ? { ...r, transferred: true } : r));
+    });
+    setData('ioProcessQueue', ioQueue);
     message.success('已推送至出入库办理，等待仓管员扫码入库');
   };
 
@@ -134,21 +177,58 @@ export default function AssemblyOutbound() {
   const [outboundItems, setOutboundItems] = useState([]);
   const [selectMaterialOpen, setSelectMaterialOpen] = useState(false);
   const [materialSearch, setMaterialSearch] = useState('');
+  const [selectCatFilter, setSelectCatFilter] = useState(null);
   const [selectedMaterialKeys, setSelectedMaterialKeys] = useState([]);
+
+  // 构建物料分类树
+  const categoryList = getData('materialCategories') || [];
+  const buildCategoryTree = (list) => {
+    const roots = list.filter(c => !c.parentId);
+    return roots.map(root => ({
+      key: root.id,
+      title: root.name,
+      icon: <FolderOutlined />,
+      children: list.filter(c => c.parentId === root.id).map(ch => ({
+        key: ch.id,
+        title: ch.name,
+        icon: <FolderOutlined />,
+        children: [],
+      })),
+    }));
+  };
+  const categoryTree = buildCategoryTree(categoryList);
+
+  // 过滤选择物料列表
+  const filteredSelectMaterials = materialInfos.filter(m => {
+    const matchSearch = !materialSearch || m.name.includes(materialSearch) || m.code?.includes(materialSearch);
+    const matchCat = !selectCatFilter || m.categoryName === categoryList.find(c => c.id === selectCatFilter)?.name;
+    return matchSearch && matchCat;
+  });
 
   const openOutboundModal = () => {
     setOutboundItems([]); outboundForm.resetFields();
     outboundForm.setFieldsValue({ outboundType: '组装产品' }); setOutboundModalOpen(true);
   };
   const openSelectMaterial = () => {
-    setMaterialSearch(''); setSelectedMaterialKeys(outboundItems.map(i => i.id)); setSelectMaterialOpen(true);
+    setMaterialSearch(''); setSelectCatFilter(null); setSelectedMaterialKeys(outboundItems.map(i => i.id)); setSelectMaterialOpen(true);
   };
   const confirmSelectMaterial = () => {
+    if (selectedMaterialKeys.length === 0) {
+      message.warning('请选择至少一个物料');
+      return;
+    }
     const selected = materialInfos.filter(m => selectedMaterialKeys.includes(m.id));
-    const newItems = selected.map(m => ({ id: m.id, materialName: m.name, materialCode: m.code, attribute: m.attribute, unit: m.unit || '个', model: m.model || '-', manufacturer: m.manufacturerShort || m.manufacturer || '-', qty: 1 }));
     const existIds = new Set(outboundItems.map(i => i.id));
-    setOutboundItems([...outboundItems.filter(i => existIds.has(i.id)), ...newItems.filter(i => !existIds.has(i.id))]);
+    const newItems = selected
+      .filter(m => !existIds.has(m.id))
+      .map(m => ({ id: m.id, materialName: m.name, materialCode: m.code, attribute: m.attribute, unit: m.unit || '个', model: m.model || '-', manufacturer: m.manufacturerShort || m.manufacturer || '-', qty: 1 }));
+    if (newItems.length === 0) {
+      message.warning('所选物料已全部添加');
+      return;
+    }
+    setOutboundItems([...outboundItems.filter(i => existIds.has(i.id)), ...newItems]);
     setSelectMaterialOpen(false);
+    message.success(`已添加 ${newItems.length} 个物料`);
   };
   const removeOutboundItem = (id) => setOutboundItems(outboundItems.filter(i => i.id !== id));
   const updateOutboundQty = (id, qty) => setOutboundItems(outboundItems.map(i => i.id === id ? { ...i, qty: qty || 0 } : i));
@@ -184,8 +264,30 @@ export default function AssemblyOutbound() {
   const [assembleSelectMatOpen, setAssembleSelectMatOpen] = useState(false);
   const [assembleMatSearch, setAssembleMatSearch] = useState('');
   const [assembleSelectedMatKeys, setAssembleSelectedMatKeys] = useState([]);
+  const [productBarcode, setProductBarcode] = useState('');
+  const [productBarcodeConfirmed, setProductBarcodeConfirmed] = useState(false);
+  const [productBarcodeScanInput, setProductBarcodeScanInput] = useState('');
+  const productBarcodeScanRef = useRef(null);
 
-  const openAssembleModal = () => { assembleForm.resetFields(); setAssembleComponents([]); setAssembleScanInput(''); setAssembleScanLogs([]); setAssembleOpen(true); };
+  const openAssembleModal = () => {
+    assembleForm.resetFields();
+    setAssembleScanInput(''); setAssembleScanLogs([]);
+    setAssembleComponents([]);
+    setProductBarcode(''); setProductBarcodeConfirmed(false);
+    setProductBarcodeScanInput('');
+    setAssembleOpen(true);
+  };
+
+  // 成品条码扫码
+  const handleProductBarcodeScan = (e) => {
+    if (e.key !== 'Enter' || !productBarcodeScanInput.trim()) return;
+    const barcode = productBarcodeScanInput.trim();
+    setProductBarcode(barcode);
+    setProductBarcodeConfirmed(true);
+    message.success('成品条码已确认：' + barcode);
+    setProductBarcodeScanInput('');
+    if (scanInputRef.current) scanInputRef.current.focus();
+  };
   const extractMaterialCode = (barcode) => { const match = barcode.match(/^(.+?)(\d{6})$/); return match ? match[1] : barcode; };
 
   const handleAssembleScan = (e) => {
@@ -197,15 +299,8 @@ export default function AssemblyOutbound() {
       message.error('未找到该物料编码：' + materialCode);
       setAssembleScanLogs(prev => [...prev, { id: Date.now(), barcode, materialCode, status: 'error', msg: '未找到物料' }]);
     } else {
-      const existIdx = assembleComponents.findIndex(c => c.materialCode === materialCode);
-      if (existIdx >= 0) {
-        const newComps = [...assembleComponents];
-        newComps[existIdx] = { ...newComps[existIdx], qty: (newComps[existIdx].qty || 0) + 1, barcodes: [...(newComps[existIdx].barcodes || []), barcode] };
-        setAssembleComponents(newComps); message.success(`${mat.name} 数量+1`);
-      } else {
-        setAssembleComponents([...assembleComponents, { id: genId('AC'), materialName: mat.name, materialCode: mat.code, attribute: mat.attribute, unit: mat.unit || '个', model: mat.model || '-', manufacturer: mat.manufacturerShort || mat.manufacturer || '-', qty: 1, barcodes: [barcode] }]);
-        message.success(`已添加：${mat.name}`);
-      }
+      setAssembleComponents([...assembleComponents, { id: genId('AC'), materialName: mat.name, materialCode: mat.code, attribute: mat.attribute, unit: mat.unit || '个', model: mat.model || '-', manufacturer: mat.manufacturerShort || mat.manufacturer || '-', qty: 1, barcode, barcodes: [barcode] }]);
+      message.success(`已添加：${mat.name}`);
       setAssembleScanLogs(prev => [...prev, { id: Date.now(), barcode, materialCode, materialName: mat.name, status: 'success', msg: '匹配成功' }]);
     }
     setAssembleScanInput(''); if (scanInputRef.current) scanInputRef.current.focus();
@@ -229,7 +324,7 @@ export default function AssemblyOutbound() {
       if (assembleComponents.length === 0) { message.warning('请先添加零部件'); return; }
       const now = dayjs().format('YYYY-MM-DD HH:mm:ss');
       const totalQty = assembleComponents.reduce((sum, c) => sum + (c.qty || 0), 0);
-      save([...list, { orderNo: genOrderNo(), direction: '入库', type: '成品入库', productName: v.productName || '未命名产品', assemblyQty: v.assemblyQty || 1, materialQty: totalQty, applicant: '装配人员', assembler: v.assembler || '', assemblyTime: v.assemblyTime || now, inspector: v.inspector || '', inspectTime: v.inspectTime || '', status: submit ? '已组装' : '草稿', createTime: now, items: assembleComponents }]);
+      save([...list, { orderNo: genOrderNo(), direction: '入库', type: '成品入库', productName: v.productName || '未命名产品', assemblyQty: 1, materialQty: totalQty, applicant: '装配人员', assembler: v.assembler || '', assemblyTime: v.assemblyTime || now, inspector: v.inspector || '', inspectTime: v.inspectTime || '', status: submit ? '已组装' : '草稿', createTime: now, items: assembleComponents }]);
       message.success(submit ? '组装完成，成品已入库' : '草稿已保存'); setAssembleOpen(false);
     });
   };
@@ -238,11 +333,48 @@ export default function AssemblyOutbound() {
   const [viewOpen, setViewOpen] = useState(false);
   const [viewRecord, setViewRecord] = useState(null);
 
+  // 成品条码打印
+  const [fpBarcodeOpen, setFpBarcodeOpen] = useState(false);
+  const [fpBarcodeCount, setFpBarcodeCount] = useState(10);
+  const [fpGeneratedBarcodes, setFpGeneratedBarcodes] = useState([]);
+
+  const genFpBarcode = () => {
+    const now = dayjs();
+    const seq = String(Math.floor(Math.random() * 900) + 100);
+    return 'CP' + now.format('YYYYMMDDHHmmss') + seq;
+  };
+
+  const handleGenFpBarcodes = () => {
+    if (!fpBarcodeCount || fpBarcodeCount < 1) { message.warning('请输入生成数量'); return; }
+    const codes = [];
+    for (let i = 1; i <= fpBarcodeCount; i++) {
+      codes.push({ barcode: genFpBarcode(), id: i });
+    }
+    setFpGeneratedBarcodes(codes);
+    message.success(`已生成 ${codes.length} 条条码`);
+  };
+
+  const handleFpBarcodePrint = () => {
+    if (fpGeneratedBarcodes.length === 0) { message.warning('请先生成条码'); return; }
+    const pw = window.open('', '_blank');
+    let html = '<div style="display:flex;flex-wrap:wrap;gap:12px;padding:20px">';
+    fpGeneratedBarcodes.forEach(b => {
+      html += '<div style="border:1px solid #333;padding:12px 16px;text-align:center;min-width:200px">';
+      html += '<div style="font-size:11px;color:#666;margin-bottom:6px">成品条码</div>';
+      html += '<div style="font-size:16px;font-family:monospace;letter-spacing:2px;font-weight:600">' + b.barcode + '</div>';
+      html += '</div>';
+    });
+    html += '</div>';
+    pw.document.write('<html><head><title>成品条码打印</title><style>@media print{body{margin:0}}</style></head><body>' + html + '</body></html>');
+    pw.document.close(); pw.print();
+    message.success('打印中...');
+  };
+
   return (
     <Card>
       <Tabs activeKey={activeTab} onChange={setActiveTab} items={[
         { key: 'material', label: '物料库存' },
-        { key: 'io', label: '物料出入库' },
+        { key: 'io', label: '出入库流水' },
         { key: 'product', label: '成品库存' },
       ]} />
 
@@ -260,7 +392,7 @@ export default function AssemblyOutbound() {
             </Space>
             <Space>
               <Button type="primary" icon={<PlusOutlined />} onClick={openOutboundModal}>物料申领</Button>
-              <Button type="primary" style={{ background: '#722ed1', borderColor: '#722ed1' }} icon={<PlusOutlined />} onClick={openAssembleModal}>成品装配</Button>
+              <Button type="primary" style={{ background: '#722ed1', borderColor: '#722ed1' }} icon={<PlusOutlined />} onClick={openAssembleModal}>成品组装</Button>
             </Space>
           </div>
           <Table columns={materialColumns} dataSource={filteredMaterial} rowKey="materialCode" pagination={{ pageSize: 10 }} scroll={{ x: 1000 }} />
@@ -296,11 +428,14 @@ export default function AssemblyOutbound() {
               <Input placeholder="成品名称" value={fpNameFilter} onChange={e => setFpNameFilter(e.target.value)} style={{ width: 200 }} allowClear />
               <Button type="primary" icon={<SearchOutlined />}>查询</Button>
             </div>
-            <Button type="primary" icon={<CheckCircleOutlined />} onClick={() => {
+            <div style={{ display: 'flex', gap: 12 }}>
+              <Button icon={<BarcodeOutlined />} onClick={() => { setFpBarcodeCount(10); setFpGeneratedBarcodes([]); setFpBarcodeOpen(true); }}>条码打印</Button>
+              <Button type="primary" icon={<CheckCircleOutlined />} onClick={() => {
               const items = finishedProducts.length > 0 ? finishedProducts : sampleFinishedProducts;
               if (items.length === 0) { message.warning('没有待入库的成品'); return; }
               items.forEach(r => handleProductInbound(r));
             }}>全部成品入库</Button>
+            </div>
           </div>
           <Table columns={fpColumns} dataSource={filteredFP} rowKey="orderNo" pagination={{ pageSize: 10 }} scroll={{ x: 1000 }} />
         </>
@@ -333,78 +468,148 @@ export default function AssemblyOutbound() {
         </div>
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, marginTop: 16, paddingTop: 16, borderTop: '1px solid #f0f0f0' }}>
           <Button onClick={() => setOutboundModalOpen(false)}>取消</Button>
-          <Button type="primary" style={{ background: '#52c41a', borderColor: '#52c41a' }} onClick={() => handleOutboundSave(false)}>保存草稿</Button>
-          <Button type="primary" onClick={() => handleOutboundSave(true)}>提交</Button>
+          <Button type="primary" onClick={() => handleOutboundSave(true)}>完成</Button>
         </div>
       </Modal>
 
       {/* 选择物料弹窗 */}
-      <Modal title="选择物料" open={selectMaterialOpen} onCancel={() => setSelectMaterialOpen(false)} width={800}
-        footer={[<Button key="cancel" onClick={() => setSelectMaterialOpen(false)}>取消</Button>, <Button key="ok" type="primary" onClick={confirmSelectMaterial}>确定</Button>]}>
-        <div style={{ marginBottom: 16, display: 'flex', gap: 12 }}>
-          <Input placeholder="物料名称" value={materialSearch} onChange={e => setMaterialSearch(e.target.value)} style={{ width: 200 }} allowClear />
-          <Button type="primary" icon={<SearchOutlined />}>查询</Button>
+      <Modal title="选择物料" open={selectMaterialOpen} onOk={confirmSelectMaterial} onCancel={() => setSelectMaterialOpen(false)} width={1000}>
+        <div style={{ display: 'flex', gap: 16 }}>
+          <div style={{ width: 180, borderRight: '1px solid #f0f0f0', paddingRight: 16 }}>
+            <div style={{ fontWeight: 'bold', marginBottom: 8 }}>物料分类</div>
+            <Tree
+              treeData={categoryTree}
+              selectedKeys={selectCatFilter ? [selectCatFilter] : []}
+              onSelect={(keys) => setSelectCatFilter(keys[0] || null)}
+              defaultExpandAll
+            />
+          </div>
+          <div style={{ flex: 1 }}>
+            <Input placeholder="搜索物料名称/编码" value={materialSearch} onChange={e => setMaterialSearch(e.target.value)} style={{ width: 220, marginBottom: 12 }} allowClear />
+            <Table
+              size="small"
+              rowSelection={{ type: 'checkbox', selectedRowKeys: selectedMaterialKeys, onChange: setSelectedMaterialKeys }}
+              columns={[
+                { title: '物料编码', dataIndex: 'code', width: 80 },
+                { title: '物料名称', dataIndex: 'name', width: 130 },
+                { title: '规格型号', dataIndex: 'model', width: 140 },
+                { title: '生产厂家', dataIndex: 'manufacturerShort', width: 100 },
+                { title: '单位', dataIndex: 'unit', width: 60 },
+              ]}
+              dataSource={filteredSelectMaterials}
+              rowKey="id"
+              pagination={{ pageSize: 8 }}
+              scroll={{ x: 600 }}
+            />
+          </div>
         </div>
-        <Table size="small" rowKey="id" pagination={false}
-          rowSelection={{ type: 'checkbox', selectedRowKeys: selectedMaterialKeys, onChange: setSelectedMaterialKeys }}
-          dataSource={materialInfos.filter(m => !materialSearch || m.name.includes(materialSearch))}
-          columns={[{ title: '序号', width: 60, render: (_, __, i) => i + 1 }, { title: '物料名称', dataIndex: 'name', width: 130 }, { title: '物料编码', dataIndex: 'code', width: 100 }, { title: '物料属性', dataIndex: 'attribute', width: 90 }, { title: '单位', dataIndex: 'unit', width: 60 }, { title: '规格型号', dataIndex: 'model', width: 140 }, { title: '生产厂家', dataIndex: 'manufacturerShort', width: 110 }]} />
       </Modal>
 
       {/* 成品装配弹窗 */}
-      <Modal title={<span style={{ fontSize: 16, fontWeight: 600 }}>成品装配</span>} open={assembleOpen} onCancel={() => setAssembleOpen(false)} width={1100} footer={null} styles={{ body: { maxHeight: '70vh', overflowY: 'auto' } }}>
-        <Form form={assembleForm} layout="inline" requiredMark={false} style={{ marginBottom: 16, flexWrap: 'wrap', gap: 8 }}>
-          <Form.Item name="productName" label="产品名称" rules={[{ required: true, message: '请输入产品名称' }]}>
-            <Select style={{ width: 180 }} placeholder="请选择产品" showSearch optionFilterProp="label">
-              {bomProducts.map(p => <Select.Option key={p.id} value={p.name} label={p.name}>{p.name}</Select.Option>)}
-              {bomProducts.length === 0 && <><Select.Option value="终端设备A">终端设备A</Select.Option><Select.Option value="终端设备B">终端设备B</Select.Option></>}
-            </Select>
-          </Form.Item>
-          <Form.Item name="assemblyQty" label="组装数量" initialValue={1}><InputNumber min={1} style={{ width: 80 }} /></Form.Item>
-          <Form.Item name="assembler" label="组装人员"><Input placeholder="请输入" style={{ width: 120 }} /></Form.Item>
-          <Form.Item name="assemblyTime" label="组装时间" initialValue={dayjs().format('YYYY-MM-DD HH:mm:ss')}><Input placeholder="请输入" style={{ width: 160 }} /></Form.Item>
-          <Form.Item name="inspector" label="测试人员"><Input placeholder="请输入" style={{ width: 120 }} /></Form.Item>
-          <Form.Item name="inspectTime" label="测试时间" initialValue={dayjs().format('YYYY-MM-DD HH:mm:ss')}><Input placeholder="请输入" style={{ width: 160 }} /></Form.Item>
-        </Form>
-        <div style={{ marginBottom: 16, padding: '16px 20px', background: '#f0f5ff', borderRadius: 10, border: '2px solid #adc6ff' }}>
-          <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 10, color: '#1677ff' }}><ScanOutlined style={{ marginRight: 6 }} />扫码添加零部件</div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 8 }}>
-            <Input ref={scanInputRef} value={assembleScanInput} onChange={e => setAssembleScanInput(e.target.value)} onKeyDown={handleAssembleScan} placeholder="扫码枪扫描零部件条码后按回车..." style={{ flex: 1, fontSize: 16, height: 44 }} prefix={<ScanOutlined style={{ fontSize: 20 }} />} autoFocus allowClear />
-            <Button icon={<PlusOutlined />} onClick={openAssembleSelectMat}>手动选料</Button>
-          </div>
-          {assembleScanLogs.length > 0 && (
-            <div style={{ maxHeight: 80, overflowY: 'auto', fontSize: 12 }}>
-              {assembleScanLogs.slice(-5).reverse().map(log => (
-                <div key={log.id} style={{ padding: '2px 0', color: log.status === 'success' ? '#52c41a' : '#ff4d4f' }}>
-                  {log.status === 'success' ? '✅' : '❌'} {log.materialName || log.materialCode} - {log.msg}
-                  <span style={{ color: '#999', marginLeft: 8 }}>{log.barcode}</span>
-                </div>
-              ))}
+      <Modal title={<span style={{ fontSize: 16, fontWeight: 600 }}>成品组装</span>} open={assembleOpen} onCancel={() => setAssembleOpen(false)} width={1200} footer={null} styles={{ body: { maxHeight: '70vh', overflowY: 'auto' } }}>
+        {/* 基本信息 */}
+        <div style={{ marginBottom: 20 }}>
+          <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 12, paddingBottom: 8, borderBottom: '1px solid #f0f0f0', color: '#333' }}>基本信息</div>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px 24px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <span style={{ minWidth: 72, textAlign: 'right', color: '#555' }}><span style={{ color: 'red' }}>*</span> 成品名称</span>
+              <div style={{ flex: 1 }}>
+                <Form.Item name="productName" rules={[{ required: true, message: '请选择成品' }]} style={{ marginBottom: 4 }}>
+                  <Select placeholder="请选择成品" showSearch optionFilterProp="label">
+                    {materialInfos.filter(m => m.attribute === '成品').map(m => (
+                      <Select.Option key={m.name} value={m.name}>{m.name}</Select.Option>
+                    ))}
+                  </Select>
+                </Form.Item>
+                <div style={{ fontSize: 12, color: '#999' }}>字段数据来自物料信息功能中的成品物料</div>
+              </div>
             </div>
-          )}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <span style={{ minWidth: 72, textAlign: 'right', color: '#555' }}>组装人员</span>
+              <Form.Item name="assembler" style={{ marginBottom: 0, flex: 1 }}>
+                <Input placeholder="请输入" />
+              </Form.Item>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <span style={{ minWidth: 72, textAlign: 'right', color: '#555' }}>组装时间</span>
+              <Form.Item name="assemblyTime" initialValue={dayjs().format('YYYY-MM-DD HH:mm:ss')} style={{ marginBottom: 0, flex: 1 }}>
+                <Input placeholder="请输入" />
+              </Form.Item>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <span style={{ minWidth: 72, textAlign: 'right', color: '#555' }}>测试人员</span>
+              <Form.Item name="inspector" style={{ marginBottom: 0, flex: 1 }}>
+                <Input placeholder="请输入" />
+              </Form.Item>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <span style={{ minWidth: 72, textAlign: 'right', color: '#555' }}>测试时间</span>
+              <Form.Item name="inspectTime" initialValue={dayjs().format('YYYY-MM-DD HH:mm:ss')} style={{ marginBottom: 0, flex: 1 }}>
+                <Input placeholder="请输入" />
+              </Form.Item>
+            </div>
+          </div>
         </div>
-        <div style={{ marginBottom: 16 }}>
-          <div style={{ fontWeight: 600, marginBottom: 8 }}>已用零部件清单（{assembleComponents.length} 种）</div>
-          {assembleComponents.length > 0 ? (
-            <Table size="small" pagination={false} dataSource={assembleComponents} rowKey="id" scroll={{ x: 900 }}
-              columns={[
-                { title: '序号', width: 60, render: (_, __, i) => i + 1 },
-                { title: '物料名称', dataIndex: 'materialName', width: 120 },
-                { title: '物料编码', dataIndex: 'materialCode', width: 100 },
-                { title: '物料属性', dataIndex: 'attribute', width: 90 },
-                { title: '单位', dataIndex: 'unit', width: 60 },
-                { title: '规格型号', dataIndex: 'model', width: 130 },
-                { title: '生产厂家', dataIndex: 'manufacturer', width: 100 },
-                { title: '数量', width: 100, render: (_, r) => <InputNumber min={1} value={r.qty} size="small" style={{ width: 80 }} onChange={v => updateAssembleQty(r.id, v)} /> },
-                { title: '已扫条码数', width: 90, align: 'center', render: (_, r) => <Tag color={(r.barcodes || []).length > 0 ? 'blue' : 'default'}>{(r.barcodes || []).length} 条</Tag> },
-                { title: '操作', width: 60, render: (_, r) => <Button type="link" size="small" danger onClick={() => removeAssembleComponent(r.id)}>移除</Button> },
-              ]} />
-          ) : <div style={{ textAlign: 'center', padding: 24, color: '#bbb', border: '1px dashed #d9d9d9', borderRadius: 6 }}>请通过扫码或手动选料添加零部件</div>}
+        {/* 左右并排：成品条码 + 零部件清单 */}
+        <div style={{ display: 'flex', gap: 20, marginBottom: 20 }}>
+          {/* 左侧：成品条码扫码 */}
+          <div style={{ flex: '0 0 380px' }}>
+            <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 12, paddingBottom: 8, borderBottom: '1px solid #f0f0f0', color: '#333' }}>成品条码</div>
+            <div style={{ padding: '14px 16px', background: '#f6ffed', borderRadius: 8, border: '2px solid #b7eb8f' }}>
+              <Input
+                ref={productBarcodeScanRef}
+                value={productBarcodeScanInput}
+                onChange={e => setProductBarcodeScanInput(e.target.value)}
+                onKeyDown={handleProductBarcodeScan}
+                placeholder="扫码枪扫描成品条码后按回车..."
+                style={{ width: '100%', fontSize: 15, height: 42, textAlign: 'center' }}
+                prefix={<ScanOutlined style={{ fontSize: 18 }} />}
+                allowClear
+              />
+              {productBarcodeConfirmed && (
+                <div style={{ marginTop: 10, padding: '8px 12px', background: '#fff', borderRadius: 6, border: '1px solid #d9d9d9', textAlign: 'center' }}>
+                  <Tag color="success" icon={<CheckCircleOutlined />} style={{ fontSize: 12, marginBottom: 4 }}>已确认</Tag>
+                  <div style={{ fontFamily: 'monospace', fontSize: 13, fontWeight: 500, color: '#333', wordBreak: 'break-all' }}>{productBarcode}</div>
+                </div>
+              )}
+            </div>
+          </div>
+          {/* 右侧：零部件清单 */}
+          <div style={{ flex: 1 }}>
+            <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 12, paddingBottom: 8, borderBottom: '1px solid #f0f0f0', color: '#333' }}>零部件清单</div>
+            <div style={{ padding: '14px 16px', background: '#f0f5ff', borderRadius: 8, border: '1px solid #adc6ff', marginBottom: 12 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <Input ref={scanInputRef} value={assembleScanInput} onChange={e => setAssembleScanInput(e.target.value)} onKeyDown={handleAssembleScan} placeholder="扫码枪扫描零部件条码后按回车..." style={{ flex: 1, fontSize: 14, height: 38 }} prefix={<ScanOutlined style={{ fontSize: 18 }} />} allowClear />
+                <Button icon={<PlusOutlined />} onClick={openAssembleSelectMat}>手动选料</Button>
+              </div>
+              {assembleScanLogs.length > 0 && (
+                <div style={{ marginTop: 8, maxHeight: 60, overflowY: 'auto', fontSize: 12 }}>
+                  {assembleScanLogs.slice(-3).reverse().map(log => (
+                    <div key={log.id} style={{ padding: '2px 0', color: log.status === 'success' ? '#52c41a' : '#ff4d4f' }}>
+                      {log.status === 'success' ? '✅' : '❌'} {log.materialName || log.materialCode} - {log.msg}
+                      <span style={{ color: '#999', marginLeft: 8 }}>{log.barcode}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+            {assembleComponents.length > 0 ? (
+              <Table size="small" pagination={false} dataSource={assembleComponents} rowKey="id" scroll={{ x: 600 }}
+                columns={[
+                  { title: '序号', width: 50, render: (_, __, i) => i + 1 },
+                  { title: '条码编码', dataIndex: 'barcode', width: 150, render: v => v ? <span style={{ fontFamily: 'monospace' }}>{v}</span> : '-' },
+                  { title: '物料名称', dataIndex: 'materialName', width: 110 },
+                  { title: '物料编码', dataIndex: 'materialCode', width: 90 },
+                  { title: '规格型号', dataIndex: 'model', width: 120 },
+                  { title: '操作', width: 60, render: (_, r) => <Button type="link" size="small" danger onClick={() => removeAssembleComponent(r.id)}>移除</Button> },
+                ]} />
+            ) : <div style={{ textAlign: 'center', padding: 24, color: '#bbb', border: '1px dashed #d9d9d9', borderRadius: 6 }}>请通过扫码或手动选料添加零部件</div>}
+          </div>
         </div>
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, marginTop: 16, paddingTop: 16, borderTop: '1px solid #f0f0f0' }}>
+        {/* 底部按钮 */}
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, paddingTop: 16, borderTop: '1px solid #f0f0f0' }}>
           <Button onClick={() => setAssembleOpen(false)}>取消</Button>
-          <Button type="primary" style={{ background: '#52c41a', borderColor: '#52c41a' }} onClick={() => handleAssembleSubmit(false)}>保存草稿</Button>
-          <Button type="primary" icon={<CheckCircleOutlined />} onClick={() => handleAssembleSubmit(true)}>完成组装</Button>
+          <Button type="primary" icon={<CheckCircleOutlined />} onClick={() => handleAssembleSubmit(true)}>组装完成</Button>
         </div>
       </Modal>
 
@@ -438,6 +643,58 @@ export default function AssemblyOutbound() {
             </div>
             <Table size="small" pagination={false} dataSource={viewRecord.items || []} rowKey="id"
               columns={[{ title: '序号', width: 50, render: (_, __, i) => i + 1 }, { title: '物料名称', dataIndex: 'materialName' }, { title: '物料编码', dataIndex: 'materialCode' }, { title: '物料属性', dataIndex: 'attribute' }, { title: '单位', dataIndex: 'unit' }, { title: '规格型号', dataIndex: 'model' }, { title: '生产厂家', dataIndex: 'manufacturer' }, { title: '数量', dataIndex: 'qty' }]} />
+          </div>
+        )}
+      </Modal>
+      {/* 成品条码打印弹窗 */}
+      <Modal title="成品条码打印" open={fpBarcodeOpen} onCancel={() => setFpBarcodeOpen(false)} width={700} footer={null} styles={{ body: { maxHeight: '70vh', overflowY: 'auto', padding: '4px 24px 16px' } }}>
+        <div style={{ marginBottom: 16, display: 'flex', gap: 16, alignItems: 'center' }}>
+          <div>
+            <div style={{ marginBottom: 4, fontWeight: 500 }}>生成数量</div>
+            <InputNumber min={1} max={100} value={fpBarcodeCount} onChange={v => setFpBarcodeCount(v || 1)} style={{ width: 120 }} />
+          </div>
+          <div style={{ paddingTop: 22 }}>
+            <Button type="primary" onClick={handleGenFpBarcodes}>生成条码</Button>
+          </div>
+        </div>
+        {fpGeneratedBarcodes.length > 0 && (
+          <>
+            <div style={{ marginBottom: 8, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <span style={{ fontWeight: 500 }}>已生成 {fpGeneratedBarcodes.length} 条条码</span>
+              <Button type="primary" icon={<BarcodeOutlined />} onClick={handleFpBarcodePrint}>一键打印</Button>
+            </div>
+            <Table size="small" pagination={{ pageSize: 20 }} dataSource={fpGeneratedBarcodes} rowKey="id"
+              columns={[
+                { title: '序号', width: 60, render: (_, __, i) => i + 1 },
+                { title: '条码编码', dataIndex: 'barcode', render: v => <span style={{ fontFamily: 'monospace', letterSpacing: 1, fontWeight: 500 }}>{v}</span> },
+              ]}
+            />
+          </>
+        )}
+      </Modal>
+      {/* 成品组成明细弹窗 */}
+      <Modal title="成品组成明细" open={fpDetailOpen} onCancel={() => setFpDetailOpen(false)} footer={null} width={900}>
+        {fpDetailRecord && (
+          <div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 20, padding: '12px 16px', background: '#f6ffed', borderRadius: 8, border: '1px solid #b7eb8f' }}>
+              <div><b>成品名称：</b>{fpDetailRecord.productName}</div>
+              <div><b>成品条码：</b><span style={{ fontFamily: 'monospace' }}>{fpDetailRecord.productBarcode || '-'}</span></div>
+              <div><b>组装时间：</b>{fpDetailRecord.assemblyTime || '-'}</div>
+              <div><b>组装人员：</b>{fpDetailRecord.assembler || '-'}</div>
+              <div><b>测试时间：</b>{fpDetailRecord.inspectTime || '-'}</div>
+              <div><b>测试人员：</b>{fpDetailRecord.inspector || '-'}</div>
+            </div>
+            <div style={{ fontWeight: 600, marginBottom: 12 }}>零部件清单：</div>
+            <Table size="small" pagination={false} dataSource={fpDetailRecord.items || []} rowKey="id"
+              columns={[
+                { title: '序号', width: 60, render: (_, __, i) => i + 1 },
+                { title: '条码编码', dataIndex: 'barcode', width: 180, render: v => v ? <span style={{ fontFamily: 'monospace' }}>{v}</span> : '-' },
+                { title: '物料名称', dataIndex: 'materialName', width: 140 },
+                { title: '物料编码', dataIndex: 'materialCode', width: 100 },
+                { title: '规格型号', dataIndex: 'model', width: 140, render: v => v || '-' },
+                { title: '生产厂家', dataIndex: 'manufacturer', width: 120, render: v => v || '-' },
+                { title: '数量', dataIndex: 'qty', width: 80, align: 'center' },
+              ]} />
           </div>
         )}
       </Modal>

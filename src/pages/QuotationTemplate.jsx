@@ -1,11 +1,10 @@
 import { useState } from 'react';
-import { Table, Button, Modal, Form, Input, Select, Card, message, Space, Tag, InputNumber } from 'antd';
+import { Table, Button, Modal, Form, Input, Select, Card, message, Space, Tag, InputNumber, Checkbox } from 'antd';
 import { PlusOutlined, SearchOutlined } from '@ant-design/icons';
 import { getData, setData, genId } from '../data/mockData';
 import dayjs from 'dayjs';
 
 const STATUSES = ['启用', '停用'];
-const PURCHASE_METHODS = ['航易采购', '客户自购'];
 
 export default function QuotationTemplate() {
   const [list, setList] = useState(getData('quotationTemplates') || []);
@@ -14,26 +13,24 @@ export default function QuotationTemplate() {
   const [statusFilter, setStatusFilter] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
   const [viewModalOpen, setViewModalOpen] = useState(false);
-  const [selectModalOpen, setSelectModalOpen] = useState(false);
-  const [quickModalOpen, setQuickModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [viewRecord, setViewRecord] = useState(null);
   const [form] = Form.useForm();
   const [items, setItems] = useState([]);
-  const [supSearch, setSupSearch] = useState('');
-  const [supSelectedKeys, setSupSelectedKeys] = useState([]);
   const [materialList] = useState(getData('materialInfos') || []);
-  const [quickSearchCat, setQuickSearchCat] = useState('');
-  const [quickSearchName, setQuickSearchName] = useState('');
-  const [quickSelectedKey, setQuickSelectedKey] = useState('');
+  const [templateCategory, setTemplateCategory] = useState('');
 
   const save = (d) => { setList(d); setData('quotationTemplates', d); };
 
-  // 获取所有产品分类（从物料信息中提取）
+  // 产品分类选项（从物料信息中提取）
   const allCategories = [...new Set(materialList.map(m => m.categoryName).filter(Boolean))];
 
-  // 获取产品版本（从已有模板中提取）
+  // 产品版本
   const allVersions = [...new Set(list.map(t => t.version).filter(Boolean))];
+
+  // 报价模板类别选项（从产品组成表获取）
+  const productCompositions = getData('productCompositions') || [];
+  const templateCategoryOptions = [...new Set(productCompositions.map(p => p.category).filter(Boolean))];
 
   // 过滤列表
   const filteredList = list.filter(t => {
@@ -43,16 +40,46 @@ export default function QuotationTemplate() {
     return matchCat && matchName && matchStatus;
   });
 
-  // 计算合计
+  // 计算合计（仅勾选设备）
   const calcEquipmentTotal = (itemList) =>
-    itemList.filter(i => i.purchaseMethod === '航易采购').reduce((sum, i) => sum + (Number(i.unitPrice) || 0) * (Number(i.quantity) || 0), 0);
+    itemList.filter(i => i.checked).reduce((sum, i) => sum + (Number(i.factoryPrice) || 0) * (Number(i.quantity) || 0), 0);
   const calcQuoteTotal = (itemList) =>
-    itemList.reduce((sum, i) => sum + (Number(i.unitPrice) || 0) * (Number(i.quantity) || 0), 0);
+    itemList.filter(i => i.checked).reduce((sum, i) => sum + (Number(i.guidePrice) || 0) * (Number(i.quantity) || 0), 0);
+
+  // 根据报价模板类别自动带入配件
+  const loadItemsFromComposition = (category) => {
+    const composition = productCompositions.find(p => p.category === category);
+    if (!composition) {
+      setItems([]);
+      return;
+    }
+    const newItems = (composition.items || []).map(item => {
+      // 自动读取进货价（第一个供应商的quote）
+      const material = materialList.find(m => m.code === item.materialCode);
+      const purchasePrice = (material?.suppliers && material.suppliers.length > 0) ? material.suppliers[0].quote || 0 : 0;
+      return {
+        id: genId('QI'),
+        materialId: material?.id || '',
+        materialName: item.materialName,
+        materialCode: item.materialCode || '',
+        model: item.model || '',
+        manufacturer: item.manufacturer || '',
+        isKit: item.isKit,
+        checked: item.isKit, // 必选设备默认勾选
+        purchasePrice,
+        factoryPrice: 0,
+        guidePrice: 0,
+        quantity: 1,
+      };
+    });
+    setItems(newItems);
+  };
 
   // 新增
   const handleAdd = () => {
     setEditing(null);
     setItems([]);
+    setTemplateCategory('');
     form.resetFields();
     setModalOpen(true);
   };
@@ -61,6 +88,7 @@ export default function QuotationTemplate() {
   const handleEdit = (record) => {
     setEditing(record);
     setItems(record.items || []);
+    setTemplateCategory(record.templateCategory || '');
     form.setFieldsValue(record);
     setModalOpen(true);
   };
@@ -74,10 +102,15 @@ export default function QuotationTemplate() {
   // 保存
   const handleOk = () => {
     form.validateFields().then(v => {
+      if (!templateCategory) {
+        message.warning('请选择报价模板类别');
+        return;
+      }
       const now = dayjs().format('YYYY-MM-DD HH:mm:ss');
       const record = {
         id: editing ? editing.id : genId('QT'),
         ...v,
+        templateCategory,
         items,
         updater: '当前操作员',
         updateTime: now,
@@ -93,36 +126,6 @@ export default function QuotationTemplate() {
     });
   };
 
-  // 打开配件选择弹窗
-  const openSelectModal = () => {
-    setSupSelectedKeys([]);
-    setSupSearch('');
-    setSelectModalOpen(true);
-  };
-
-  // 确认选择配件
-  const handleSelectConfirm = () => {
-    if (supSelectedKeys.length === 0) {
-      message.warning('请至少选择一个配件');
-      return;
-    }
-    const selected = materialList.filter(m => supSelectedKeys.includes(m.id));
-    const newItems = selected.map(m => ({
-      id: genId('QI'),
-      materialId: m.id,
-      materialName: m.name,
-      materialCode: m.code,
-      model: m.model || '',
-      purchaseMethod: '航易采购',
-      manufacturer: m.manufacturerShort || m.manufacturer || '',
-      quantity: 1,
-      unitPrice: 0,
-    }));
-    setItems([...items, ...newItems]);
-    setSelectModalOpen(false);
-    message.success(`已添加 ${newItems.length} 个配件`);
-  };
-
   // 删除配件
   const handleDeleteItem = (idx) => {
     setItems(items.filter((_, i) => i !== idx));
@@ -135,40 +138,12 @@ export default function QuotationTemplate() {
     setItems(updated);
   };
 
-  // 快速生成 - 打开弹窗
-  const openQuickModal = () => {
-    setQuickSelectedKey('');
-    setQuickSearchCat('');
-    setQuickSearchName('');
-    setQuickModalOpen(true);
+  // 切换勾选
+  const handleToggleCheck = (idx) => {
+    const item = items[idx];
+    if (item.isKit) return; // 必选设备不可取消
+    handleUpdateItem(idx, 'checked', !item.checked);
   };
-
-  // 快速生成 - 确认
-  const handleQuickConfirm = () => {
-    if (!quickSelectedKey) {
-      message.warning('请选择一个模板');
-      return;
-    }
-    const source = list.find(t => t.id === quickSelectedKey);
-    if (source) {
-      setItems((source.items || []).map(item => ({ ...item, id: genId('QI') })));
-      message.success('已复制模板配件');
-    }
-    setQuickModalOpen(false);
-  };
-
-  // 配件选择弹窗的过滤列表
-  const filteredMaterials = materialList.filter(m => {
-    if (!supSearch) return true;
-    return m.name.includes(supSearch) || (m.code || '').includes(supSearch);
-  });
-
-  // 快速生成弹窗的过滤列表
-  const filteredQuickList = list.filter(t => {
-    const matchCat = !quickSearchCat || t.category === quickSearchCat;
-    const matchName = !quickSearchName || t.name.includes(quickSearchName);
-    return matchCat && matchName;
-  });
 
   const columns = [
     { title: '序号', width: 60, render: (_, __, idx) => idx + 1 },
@@ -191,34 +166,46 @@ export default function QuotationTemplate() {
   const itemColumns = [
     { title: '序号', width: 60, render: (_, __, idx) => idx + 1 },
     {
-      title: '配件名称', width: 200, render: (_, __, idx) => (
-        <Button size="small" onClick={() => {
-          // 单独打开选择替换该行的配件
-          setSupSelectedKeys([]);
-          setSelectModalOpen(true);
-          // 保存当前操作索引
-          window._replaceItemIdx = idx;
-        }}>选择配件</Button>
-      ),
+      title: '勾选', width: 60, align: 'center',
+      render: (_, __, idx) => {
+        const item = items[idx];
+        return (
+          <Checkbox
+            checked={item?.checked}
+            disabled={item?.isKit}
+            onChange={() => handleToggleCheck(idx)}
+          />
+        );
+      },
     },
-    {
-      title: '采购方式', width: 120, render: (_, __, idx) => (
-        <Select size="small" value={items[idx]?.purchaseMethod} onChange={v => handleUpdateItem(idx, 'purchaseMethod', v)} style={{ width: '100%' }} options={PURCHASE_METHODS.map(m => ({ value: m, label: m }))} />
-      ),
-    },
+    { title: '配件名称', dataIndex: 'materialName', width: 150, render: (v, _, idx) => items[idx]?.materialName || '-' },
+    { title: '配件编码', dataIndex: 'materialCode', width: 110, render: (v, _, idx) => items[idx]?.materialCode || '-' },
+    { title: '型号规格', dataIndex: 'model', width: 130, render: (v, _, idx) => items[idx]?.model || '-' },
     { title: '厂家简称', dataIndex: 'manufacturer', width: 100, render: (v, _, idx) => items[idx]?.manufacturer || '-' },
-    { title: '型号规格', dataIndex: 'model', width: 120, render: (v, _, idx) => items[idx]?.model || '-' },
     {
-      title: '数量', width: 100, render: (_, __, idx) => (
+      title: '进货价', width: 90, align: 'right',
+      render: (_, __, idx) => {
+        const p = items[idx]?.purchasePrice;
+        return p ? `${p}` : '-';
+      },
+    },
+    {
+      title: '出厂价', width: 110,
+      render: (_, __, idx) => (
+        <InputNumber size="small" min={0} precision={2} value={items[idx]?.factoryPrice} onChange={v => handleUpdateItem(idx, 'factoryPrice', v)} style={{ width: '100%' }} />
+      ),
+    },
+    {
+      title: '销售指导价', width: 110,
+      render: (_, __, idx) => (
+        <InputNumber size="small" min={0} precision={2} value={items[idx]?.guidePrice} onChange={v => handleUpdateItem(idx, 'guidePrice', v)} style={{ width: '100%' }} />
+      ),
+    },
+    {
+      title: '数量', width: 90,
+      render: (_, __, idx) => (
         <InputNumber size="small" min={1} value={items[idx]?.quantity} onChange={v => handleUpdateItem(idx, 'quantity', v)} style={{ width: '100%' }} />
       ),
-    },
-    {
-      title: '公司标准售价', width: 120, render: (_, __, idx) => {
-        const item = items[idx];
-        if (item?.purchaseMethod === '客户自购') return '/';
-        return item?.unitPrice ? `${item.unitPrice}元/个` : '';
-      },
     },
     {
       title: '操作', width: 60, render: (_, __, idx) => (
@@ -230,12 +217,13 @@ export default function QuotationTemplate() {
   const viewColumns = [
     { title: '序号', width: 60, render: (_, __, idx) => idx + 1 },
     { title: '配件名称', dataIndex: 'materialName', width: 150 },
-    { title: '配件编码', dataIndex: 'materialCode', width: 100 },
-    { title: '采购方式', dataIndex: 'purchaseMethod', width: 100 },
+    { title: '配件编码', dataIndex: 'materialCode', width: 110 },
+    { title: '型号规格', dataIndex: 'model', width: 130 },
     { title: '厂家简称', dataIndex: 'manufacturer', width: 100 },
-    { title: '型号规格', dataIndex: 'model', width: 120 },
-    { title: '数量', dataIndex: 'quantity', width: 80 },
-    { title: '公司标准售价', dataIndex: 'unitPrice', width: 120, render: v => v ? `${v}元/个` : '-' },
+    { title: '进货价', dataIndex: 'purchasePrice', width: 90, align: 'right', render: v => v || '-' },
+    { title: '出厂价', dataIndex: 'factoryPrice', width: 110, align: 'right', render: v => v || '-' },
+    { title: '销售指导价', dataIndex: 'guidePrice', width: 110, align: 'right', render: v => v || '-' },
+    { title: '数量', dataIndex: 'quantity', width: 80, align: 'center' },
   ];
 
   return (
@@ -266,7 +254,7 @@ export default function QuotationTemplate() {
         open={modalOpen}
         onOk={handleOk}
         onCancel={() => setModalOpen(false)}
-        width={900}
+        width={1100}
         okText="保存"
         cancelText="取消"
       >
@@ -274,11 +262,33 @@ export default function QuotationTemplate() {
           <div style={{ display: 'flex', gap: 40 }}>
             <div style={{ flex: 1 }}>
               <Form.Item name="name" label="产品名称" rules={[{ required: true, message: '请输入' }]}><Input /></Form.Item>
-              <Form.Item name="category" label="产品分类" rules={[{ required: true, message: '请选择' }]}>
-                <Select placeholder="请选择" options={allCategories.map(c => ({ value: c, label: c }))} />
+              <Form.Item label="报价模板类别" rules={[{ required: true, message: '请选择' }]}>
+                <Select
+                  value={templateCategory}
+                  onChange={(val) => {
+                    if (items.length > 0) {
+                      Modal.confirm({
+                        title: '确认切换',
+                        content: '切换报价模板类别将重置当前配件组成，是否继续？',
+                        onOk: () => {
+                          setTemplateCategory(val);
+                          loadItemsFromComposition(val);
+                        },
+                      });
+                    } else {
+                      setTemplateCategory(val);
+                      loadItemsFromComposition(val);
+                    }
+                  }}
+                  placeholder="请选择报价模板类别"
+                  options={templateCategoryOptions.map(c => ({ value: c, label: c }))}
+                />
               </Form.Item>
             </div>
             <div style={{ flex: 1 }}>
+              <Form.Item name="category" label="产品分类" rules={[{ required: true, message: '请选择' }]}>
+                <Select placeholder="请选择" options={allCategories.map(c => ({ value: c, label: c }))} />
+              </Form.Item>
               <Form.Item name="status" label="状态" initialValue="启用">
                 <Select options={STATUSES.map(s => ({ value: s, label: s }))} />
               </Form.Item>
@@ -288,10 +298,11 @@ export default function QuotationTemplate() {
             </div>
           </div>
 
-          <div style={{ marginBottom: 8, display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div style={{ marginBottom: 8 }}>
             <span style={{ fontWeight: 'bold' }}>报价模版组成</span>
-            <Button type="link" onClick={openSelectModal}>添加配件</Button>
-            <Button type="link" onClick={openQuickModal}>快速生成</Button>
+            <span style={{ marginLeft: 12, fontSize: 12, color: '#999' }}>
+              选择报价模板类别后自动带入配件，必选设备不可取消勾选
+            </span>
           </div>
 
           <Table
@@ -300,7 +311,7 @@ export default function QuotationTemplate() {
             rowKey={(r) => r.id}
             pagination={false}
             size="small"
-            scroll={{ x: 900 }}
+            scroll={{ x: 1100 }}
             footer={() => (
               <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 'bold' }}>
                 <span>设备费合计：{calcEquipmentTotal(items).toFixed(2)}元</span>
@@ -311,99 +322,19 @@ export default function QuotationTemplate() {
         </Form>
       </Modal>
 
-      {/* 配件选择弹窗 */}
-      <Modal
-        title="配件选择"
-        open={selectModalOpen}
-        onOk={handleSelectConfirm}
-        onCancel={() => setSelectModalOpen(false)}
-        width={900}
-        okText="选择"
-        cancelText="取消"
-      >
-        <div style={{ marginBottom: 12, display: 'flex', gap: 8 }}>
-          <span>配件名称:</span>
-          <Input value={supSearch} onChange={e => setSupSearch(e.target.value)} style={{ width: 200 }} placeholder="请输入配件名称" allowClear />
-          <Button type="primary">查询</Button>
-        </div>
-        <Table
-          rowSelection={{
-            type: 'checkbox',
-            selectedRowKeys: supSelectedKeys,
-            onChange: (keys) => setSupSelectedKeys(keys),
-          }}
-          columns={[
-            { title: '配件类别', dataIndex: 'categoryName', width: 120 },
-            { title: '配件名称', dataIndex: 'name', width: 180 },
-            { title: '配件版本', dataIndex: 'version', width: 100 },
-            { title: '规格型号', dataIndex: 'model', width: 120 },
-            { title: '配件编码', dataIndex: 'code', width: 100 },
-            {
-              title: '缺省供应商报价(元)', width: 140, render: (_, r) => {
-                const sup = (r.suppliers || [])[0];
-                return sup?.quote || '-';
-              }
-            },
-          ]}
-          dataSource={filteredMaterials}
-          rowKey="id"
-          pagination={{ pageSize: 5 }}
-          scroll={{ x: 800 }}
-        />
-      </Modal>
-
-      {/* 快速生成弹窗 */}
-      <Modal
-        title="选择已有模板快速填充"
-        open={quickModalOpen}
-        onOk={handleQuickConfirm}
-        onCancel={() => setQuickModalOpen(false)}
-        width={900}
-        okText="确认选择"
-        cancelText="取消"
-      >
-        <div style={{ marginBottom: 12, display: 'flex', alignItems: 'center', gap: 12 }}>
-          <span>产品分类:</span>
-          <Select value={quickSearchCat} onChange={setQuickSearchCat} style={{ width: 160 }} placeholder="请选择产品分类" allowClear options={allCategories.map(c => ({ value: c, label: c }))} />
-          <span>产品名称:</span>
-          <Input value={quickSearchName} onChange={e => setQuickSearchName(e.target.value)} style={{ width: 180 }} placeholder="请输入产品名称" allowClear />
-          <Button type="primary">查询</Button>
-          <Button onClick={() => { setQuickSearchCat(''); setQuickSearchName(''); }}>重置</Button>
-        </div>
-        <Table
-          rowSelection={{
-            type: 'radio',
-            selectedRowKeys: quickSelectedKey ? [quickSelectedKey] : [],
-            onChange: (keys) => setQuickSelectedKey(keys[0] || ''),
-          }}
-          columns={[
-            { title: '序号', width: 60, render: (_, __, idx) => idx + 1 },
-            { title: '产品名称', dataIndex: 'name', width: 150 },
-            { title: '产品分类', dataIndex: 'category', width: 130 },
-            { title: '产品版本', dataIndex: 'version', width: 160 },
-            { title: '状态', dataIndex: 'status', width: 80, render: v => <Tag color={v === '启用' ? 'green' : 'red'}>{v}</Tag> },
-            { title: '更新人', dataIndex: 'updater', width: 100 },
-            { title: '更新时间', dataIndex: 'updateTime', width: 160 },
-          ]}
-          dataSource={filteredQuickList}
-          rowKey="id"
-          pagination={{ pageSize: 10 }}
-          scroll={{ x: 900 }}
-        />
-      </Modal>
-
       {/* 查看弹窗 */}
       <Modal
         title="查看报价模板"
         open={viewModalOpen}
         onCancel={() => setViewModalOpen(false)}
         footer={<Button onClick={() => setViewModalOpen(false)}>关闭</Button>}
-        width={900}
+        width={1100}
       >
         {viewRecord && (
           <div>
             <div style={{ marginBottom: 16, display: 'flex', gap: 40 }}>
               <div><strong>产品名称：</strong>{viewRecord.name}</div>
+              <div><strong>报价模板类别：</strong>{viewRecord.templateCategory || '-'}</div>
               <div><strong>产品分类：</strong>{viewRecord.category}</div>
               <div><strong>产品版本：</strong>{viewRecord.version}</div>
               <div><strong>状态：</strong><Tag color={viewRecord.status === '启用' ? 'green' : 'red'}>{viewRecord.status}</Tag></div>
@@ -414,7 +345,7 @@ export default function QuotationTemplate() {
               rowKey="id"
               pagination={false}
               size="small"
-              scroll={{ x: 900 }}
+              scroll={{ x: 1100 }}
               footer={() => (
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 'bold' }}>
                   <span>设备费合计：{calcEquipmentTotal(viewRecord.items || []).toFixed(2)}元</span>

@@ -820,24 +820,6 @@ export default function IOProcessQueue() {
                         ))}
                       </div>
                     )}
-                    {/* 样例数据 */}
-                    <div style={{ marginTop: 12, padding: '10px 12px', background: '#fffbe6', borderRadius: 6, border: '1px solid #ffe58f' }}>
-                      <div style={{ fontWeight: 600, marginBottom: 6, fontSize: 12, color: '#d48806' }}>📋 样例数据（打印条码 → 扫码入库效果演示）</div>
-                      <Table size="small" pagination={false} dataSource={[
-                        { key: '1', step: '打印条码', barcode: 'CP20250717103025001', productName: '智能终端一体机', status: '已打印', statusIcon: '🖨️' },
-                        { key: '2', step: '贴码扫码', barcode: 'CP20250717103025001', productName: '智能终端一体机', status: '扫码成功 ✅ 已入库', statusIcon: '✅' },
-                        { key: '3', step: '打印条码', barcode: 'CP20250717103025002', productName: '智能终端一体机', status: '已打印', statusIcon: '🖨️' },
-                        { key: '4', step: '贴码扫码', barcode: 'CP20250717103025002', productName: '智能终端一体机', status: '待扫码', statusIcon: '—' },
-                        { key: '5', step: '扫码校验', barcode: 'WRONG000001', productName: '-', status: '条码不匹配', statusIcon: '❌' },
-                      ]} rowKey="key"
-                        columns={[
-                          { title: '操作步骤', dataIndex: 'step', width: 90 },
-                          { title: '条码编码', dataIndex: 'barcode', width: 180, render: v => <span style={{ fontFamily: 'monospace', fontWeight: 500 }}>{v}</span> },
-                          { title: '成品名称', dataIndex: 'productName', width: 120 },
-                          { title: '状态', dataIndex: 'status', width: 130, align: 'center', render: (v, r) => <span>{r.statusIcon} {v}</span> },
-                        ]}
-                      />
-                    </div>
                   </div>
                 </div>
               )}
@@ -1049,27 +1031,6 @@ export default function IOProcessQueue() {
         ) : (
           <div style={{ textAlign: 'center', padding: 30, color: '#bbb', border: '1px dashed #d9d9d9', borderRadius: 6 }}>请扫码添加入库物料</div>
         )}
-
-        {/* 样例数据 */}
-        <div style={{ marginTop: 12, padding: '10px 12px', background: '#fffbe6', borderRadius: 6, border: '1px solid #ffe58f' }}>
-          <div style={{ fontWeight: 600, marginBottom: 6, fontSize: 12, color: '#d48806' }}>📋 样例数据（扫码入库效果演示）</div>
-          <Table size="small" pagination={false} dataSource={[
-            { key: '1', barcode: '0001000001', materialName: '终端主机3068', materialCode: '0001', qty: 1, warehouse: '主仓库', status: '已入库 ✅', statusIcon: '✅' },
-            { key: '2', barcode: '0001000002', materialName: '终端主机3068', materialCode: '0001', qty: 1, warehouse: '主仓库', status: '已入库 ✅', statusIcon: '✅' },
-            { key: '3', barcode: '0002000001', materialName: '疲劳算法摄像头', materialCode: '0002', qty: 1, warehouse: '主仓库', status: '已入库 ✅', statusIcon: '✅' },
-            { key: '4', barcode: '0003000001', materialName: '128g存储卡', materialCode: '0003', qty: 1, warehouse: '副仓库', status: '已入库 ✅', statusIcon: '✅' },
-            { key: '5', barcode: '8888000001', materialName: '新物料未录入', materialCode: '8888', qty: '-', warehouse: '-', status: '未找到物料', statusIcon: '❌' },
-          ]} rowKey="key"
-            columns={[
-              { title: '条码', dataIndex: 'barcode', width: 130, render: v => <span style={{ fontFamily: 'monospace', fontWeight: 500 }}>{v}</span> },
-              { title: '物料名称', dataIndex: 'materialName', width: 130 },
-              { title: '物料编码', dataIndex: 'materialCode', width: 70 },
-              { title: '数量', dataIndex: 'qty', width: 50, align: 'center' },
-              { title: '入库仓库', dataIndex: 'warehouse', width: 90, render: v => v === '-' ? '-' : <Tag color="green">{v}</Tag> },
-              { title: '状态', width: 100, render: (_, r) => <span>{r.statusIcon} {r.status}</span> },
-            ]}
-          />
-        </div>
 
         {/* 入库类型 + 入库仓库 */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 24, marginTop: 16 }}>

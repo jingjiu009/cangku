@@ -1,1 +1,126 @@
-[]
+[
+  {
+    "inboundNo": "CGRK20260730001",
+    "orderNo": "CG0001",
+    "demandNo": "CGXQ0002",
+    "requestId": "CGSQ0002",
+    "supplierName": "广州市航易信息科技有限公司",
+    "totalQty": 2,
+    "inboundDate": "2026-07-30",
+    "warehouse": "黄埔大道仓库",
+    "handler": "钟玲",
+    "items": [
+      {
+        "id": "IRms6vzaznwbaq1",
+        "barcode": "0001000001",
+        "materialCode": "0001",
+        "materialName": "3068终端主机",
+        "model": "DS-2CD2T26FWDA3-IS",
+        "orderNo": "CG0001",
+        "supplierName": "广州市航易信息科技有限公司",
+        "expectedQty": 5,
+        "batchNo": "62932445",
+        "scanTime": "10:19:44",
+        "matchStatus": "匹配成功",
+        "actualQty": 2
+      }
+    ],
+    "status": "差异入库",
+    "creator": "钟玲",
+    "createTime": "2026-07-30 10:20:27",
+    "updateTime": "2026-07-30 10:20:27"
+  },
+  {
+    "inboundNo": "CGRK20260730002",
+    "orderNo": "CG0003",
+    "demandNo": "CGXQ0002",
+    "requestId": "CGSQ0002",
+    "supplierName": "广州海康威视科技有限公司",
+    "totalQty": 1,
+    "inboundDate": "2026-07-30",
+    "warehouse": "黄埔大道仓库",
+    "handler": "钟玲",
+    "items": [
+      {
+        "id": "IRms6w1911u9qyf",
+        "barcode": "0002000001",
+        "materialCode": "0002",
+        "materialName": "疲劳算法摄像头",
+        "model": "DS-2CD2T46FWDA3-IS",
+        "orderNo": "CG0003",
+        "supplierName": "广州海康威视科技有限公司",
+        "expectedQty": 5,
+        "batchNo": "72229463",
+        "scanTime": "10:21:50",
+        "matchStatus": "匹配成功",
+        "actualQty": 1
+      }
+    ],
+    "status": "差异入库",
+    "creator": "钟玲",
+    "createTime": "2026-07-30 10:21:58",
+    "updateTime": "2026-07-30 10:21:58"
+  },
+  {
+    "inboundNo": "CGRK20260730003",
+    "orderNo": "CG0005",
+    "demandNo": "CGXQ0002",
+    "requestId": "CGSQ0002",
+    "supplierName": "闪迪科技有限公司",
+    "totalQty": 1,
+    "inboundDate": "2026-07-30",
+    "warehouse": "黄埔大道仓库",
+    "handler": "钟玲",
+    "items": [
+      {
+        "id": "IRms6w1u4zi1sgh",
+        "barcode": "0003000001",
+        "materialCode": "0003",
+        "materialName": "128g存储卡",
+        "model": "DS-2CD2T46FWDA3-IS",
+        "orderNo": "CG0005",
+        "supplierName": "闪迪科技有限公司",
+        "expectedQty": 5,
+        "batchNo": "56419034",
+        "scanTime": "10:22:18",
+        "matchStatus": "匹配成功",
+        "actualQty": 1
+      }
+    ],
+    "status": "差异入库",
+    "creator": "钟玲",
+    "createTime": "2026-07-30 10:22:26",
+    "updateTime": "2026-07-30 10:22:26"
+  },
+  {
+    "inboundNo": "CGRK20260730004",
+    "orderNo": "CG0007",
+    "demandNo": "CGXQ0002",
+    "requestId": "CGSQ0002",
+    "supplierName": "广州移动",
+    "totalQty": 1,
+    "inboundDate": "2026-07-30",
+    "warehouse": "黄埔大道仓库",
+    "handler": "钟玲",
+    "items": [
+      {
+        "id": "IRms6w2kklwv0ja",
+        "barcode": "0004000001",
+        "materialCode": "0004",
+        "materialName": "中国移动物联网卡",
+        "model": "",
+        "orderNo": "CG0007",
+        "supplierName": "广州移动",
+        "expectedQty": 5,
+        "batchNo": "59519950",
+        "scanTime": "10:22:56",
+        "matchStatus": "匹配成功",
+        "actualQty": 1
+      }
+    ],
+    "status": "差异入库",
+    "creator": "钟玲",
+    "createTime": "2026-07-30 10:23:00",
+    "updateTime": "2026-07-30 10:23:00"
+  }
+]

@@ -9,8 +9,7 @@ export default function InventoryManage() {
   const ioRecords = getData('ioRecords') || [];
 
   // ===== 搜索条件 =====
-  const [finishedCodeFilter, setFinishedCodeFilter] = useState('');
-  const [finishedCatFilter, setFinishedCatFilter] = useState('all');
+  const [finishedBarcodeFilter, setFinishedBarcodeFilter] = useState('');
   const [componentNameFilter, setComponentNameFilter] = useState('all');
 
   // ===== 成品库存 =====
@@ -49,9 +48,8 @@ export default function InventoryManage() {
 
   // ===== 过滤 =====
   const filteredFinished = finishedProducts.filter(p => {
-    const matchCode = !finishedCodeFilter || p.id.includes(finishedCodeFilter);
-    const matchCat = finishedCatFilter === 'all' || p.productCategory === finishedCatFilter;
-    return matchCode && matchCat;
+    const matchBarcode = !finishedBarcodeFilter || (p.productBarcode && p.productBarcode.includes(finishedBarcodeFilter));
+    return matchBarcode;
   });
 
   const filteredComponents = componentInventory.filter(c => {
@@ -61,9 +59,7 @@ export default function InventoryManage() {
   // 成品库存列
   const finishedColumns = [
     { title: '序号', width: 60, render: (_, __, i) => i + 1 },
-    { title: '唯一编码', dataIndex: 'id', width: 120 },
-    { title: '产品类别', dataIndex: 'productCategory', width: 120 },
-    { title: '产品版本', dataIndex: 'productVersion', width: 140 },
+    { title: '成品条码', dataIndex: 'productBarcode', width: 180, render: v => v ? <span style={{ fontFamily: 'monospace' }}>{v}</span> : '-' },
     { title: '物料属性', dataIndex: 'attribute', width: 80, render: v => <Tag>{v}</Tag> },
     { title: '物料类别', dataIndex: 'materialCategory', width: 120 },
     { title: '物料编码', dataIndex: 'materialCode', width: 90 },
@@ -82,9 +78,7 @@ export default function InventoryManage() {
             width: 600,
             content: (
               <Descriptions column={2} bordered size="small">
-                <Descriptions.Item label="唯一编码">{record.id}</Descriptions.Item>
-                <Descriptions.Item label="产品类别">{record.productCategory}</Descriptions.Item>
-                <Descriptions.Item label="产品版本">{record.productVersion}</Descriptions.Item>
+                <Descriptions.Item label="成品条码">{record.productBarcode}</Descriptions.Item>
                 <Descriptions.Item label="物料属性">{record.attribute}</Descriptions.Item>
                 <Descriptions.Item label="物料类别">{record.materialCategory}</Descriptions.Item>
                 <Descriptions.Item label="物料编码">{record.materialCode}</Descriptions.Item>
@@ -116,8 +110,6 @@ export default function InventoryManage() {
     { title: '当前库存总金额（元）', dataIndex: 'totalAmount', width: 140, render: v => v > 0 ? `¥${v.toFixed(2)}` : <span style={{ color: '#bbb' }}>-</span> },
   ];
 
-  // 成品类别选项
-  const finishedCategories = [...new Set(finishedProducts.map(p => p.productCategory))];
   // 组件物料名称选项
   const componentNames = materialInfos.map(m => m.name);
 
@@ -131,16 +123,11 @@ export default function InventoryManage() {
       {activeTab === 'finished' && (
         <>
           <div style={{ marginBottom: 16, display: 'flex', gap: 12, alignItems: 'center' }}>
-            <span style={{ fontWeight: 500 }}>产品唯一编码：</span>
-            <Input placeholder="请输入" value={finishedCodeFilter} onChange={e => setFinishedCodeFilter(e.target.value)} style={{ width: 200 }} allowClear />
-            <span style={{ fontWeight: 500, marginLeft: 16 }}>产品类别：</span>
-            <Select value={finishedCatFilter} onChange={setFinishedCatFilter} style={{ width: 160 }}>
-              <Select.Option value="all">全部</Select.Option>
-              {finishedCategories.map(c => <Select.Option key={c} value={c}>{c}</Select.Option>)}
-            </Select>
+            <span style={{ fontWeight: 500 }}>成品条码：</span>
+            <Input placeholder="请输入" value={finishedBarcodeFilter} onChange={e => setFinishedBarcodeFilter(e.target.value)} style={{ width: 200 }} allowClear />
             <Button type="primary" icon={<SearchOutlined />} onClick={() => {}}>查询</Button>
           </div>
-          <Table columns={finishedColumns} dataSource={filteredFinished} rowKey="id" pagination={{ pageSize: 10 }} scroll={{ x: 1600 }} />
+          <Table columns={finishedColumns} dataSource={filteredFinished} rowKey="id" pagination={{ pageSize: 10 }} scroll={{ x: 1400 }} />
         </>
       )}
 

@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react';
-import { Table, Button, Modal, Form, Select, InputNumber, DatePicker, Input, Card, message, Space, Tag, Divider, Row, Col, Upload } from 'antd';
+import { Table, Button, Modal, Form, Select, InputNumber, DatePicker, Input, Card, message, Space, Tag, Divider, Row, Col, Upload, Tabs } from 'antd';
 import { SearchOutlined, PrinterOutlined, UploadOutlined, EyeOutlined, SettingOutlined } from '@ant-design/icons';
 import { getData, setData, genId } from '../data/mockData';
 import dayjs from 'dayjs';
@@ -25,6 +25,7 @@ export default function PurchaseOrder() {
   const [tempTemplate, setTempTemplate] = useState({ printTitle: '采购付款单', showTaxNo: true, showSeal: true, footerNote: '' });
   const [viewOpen, setViewOpen] = useState(false);
   const [viewOrder, setViewOrder] = useState(null);
+  const [activeTab, setActiveTab] = useState('pending');
   const printRef = useRef(null);
 
   const save = (d) => { setList(d); setData('purchaseOrders', d); };
@@ -35,7 +36,8 @@ export default function PurchaseOrder() {
     const matchDemand = !demandNoFilter || o.demandNo?.includes(demandNoFilter);
     const matchSupplier = !supplierFilter || o.supplierName?.includes(supplierFilter);
     const matchStatus = statusFilter === 'all' || o.status === statusFilter;
-    return matchNo && matchDemand && matchSupplier && matchStatus;
+    const matchTab = activeTab === 'pending' ? o.status !== '全部入库' : o.status === '全部入库';
+    return matchNo && matchDemand && matchSupplier && matchStatus && matchTab;
   });
 
   const openPrintModal = (order) => { setPrintOrder(order); setPrintOpen(true); };
@@ -138,6 +140,7 @@ export default function PurchaseOrder() {
           {o.status === '线上待传凭证' && <Button type="link" size="small" icon={<UploadOutlined />} onClick={() => openUploadModal(o)}>上传凭证</Button>}
           {['已付款待入库', '部分入库', '全部入库'].includes(o.status) && <Button type="link" size="small" icon={<EyeOutlined />} onClick={() => openViewModal(o)}>查看详情</Button>}
           {o.status === '待付款' && <Button type="link" size="small" danger onClick={() => { save(list.map(x => x.orderNo === o.orderNo ? { ...x, status: '已作废', updateTime: dayjs().format('YYYY-MM-DD HH:mm:ss') } : x)); message.success('已作废'); }}>作废</Button>}
+          <Button type="link" size="small" danger onClick={() => { save(list.filter(x => x.orderNo !== o.orderNo)); message.success('已删除'); }}>删除</Button>
         </Space>
       );
     }},
@@ -165,6 +168,10 @@ export default function PurchaseOrder() {
 
   return (
     <Card>
+      <Tabs activeKey={activeTab} onChange={setActiveTab} items={[
+        { key: 'pending', label: '待处理' },
+        { key: 'completed', label: '已完成' },
+      ]} />
       <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <Space wrap>
           <Input placeholder="订单编号" value={orderNoFilter} onChange={e => setOrderNoFilter(e.target.value)} style={{ width: 160 }} allowClear />

@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Table, Button, Modal, Form, Select, Input, InputNumber, Card, message, Space, Tag, Upload, Divider, Row, Col, DatePicker } from 'antd';
-import { PlusOutlined, SearchOutlined, UploadOutlined, DeleteOutlined, ShopOutlined, UserAddOutlined, EyeOutlined, EyeInvisibleOutlined } from '@ant-design/icons';
+import { PlusOutlined, SearchOutlined, UploadOutlined, DeleteOutlined, ShopOutlined, UserAddOutlined } from '@ant-design/icons';
 import { getData, setData, genId } from '../data/mockData';
 import dayjs from 'dayjs';
 
@@ -26,7 +26,6 @@ export default function MaterialInfo() {
   const [viewRecord, setViewRecord] = useState(null);
   const [suppliers, setSuppliers] = useState([]);
   const [fileList, setFileList] = useState([]);
-  const [showPrice, setShowPrice] = useState(false);
   const modalRef = useRef(null);
 
   // 选择已有供应商弹窗
@@ -240,12 +239,7 @@ export default function MaterialInfo() {
       render: v => <Tag color={v === '成品' ? 'green' : v === '半成品' ? 'orange' : 'blue'}>{v}</Tag>,
     },
     { title: '单位', dataIndex: 'unit', width: 60 },
-    {
-      title: '出厂价', width: 100,
-      render: (_, record) => showPrice && record.factoryPrice ? `¥${record.factoryPrice.toFixed(2)}` : '****',
-    },
-    {
-      title: '物料图片', width: 80,
+    { title: '物料图片', width: 80,
       render: () => <div style={{ width: 40, height: 40, background: '#f5f5f5', borderRadius: 4, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#999' }}>无</div>,
     },
     { title: '生产厂家简称', dataIndex: 'manufacturerShort', width: 120 },
@@ -272,9 +266,6 @@ export default function MaterialInfo() {
       {/* 搜索区域 */}
       <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <Space wrap>
-          <Button type={showPrice ? 'primary' : 'default'} icon={showPrice ? <EyeInvisibleOutlined /> : <EyeOutlined />} onClick={() => setShowPrice(!showPrice)}>
-            {showPrice ? '隐藏金额' : '显示金额'}
-          </Button>
           <Select placeholder="物料类别" value={catFilter} onChange={setCatFilter} style={{ width: 140 }} allowClear>
             {allCategories.map(c => <Select.Option key={c.id} value={c.name}>{c.fullPath}</Select.Option>)}
           </Select>
@@ -356,11 +347,6 @@ export default function MaterialInfo() {
                   <Select placeholder="请选择">
                     {STATUSES.map(s => <Select.Option key={s} value={s}>{s}</Select.Option>)}
                   </Select>
-                </Form.Item>
-              </Col>
-              <Col span={8}>
-                <Form.Item name="factoryPrice" label={<span style={{ fontWeight: 500 }}>出厂价</span>}>
-                  <InputNumber min={0} precision={2} style={{ width: '100%' }} placeholder="请输入出厂价" />
                 </Form.Item>
               </Col>
               <Col span={8}>
@@ -598,7 +584,6 @@ export default function MaterialInfo() {
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
             <div><b>物料类别：</b>{viewRecord.categoryName}</div>
             <div><b>物料名称：</b>{viewRecord.name}</div>
-            <div><b>出厂价：</b>{showPrice && viewRecord.factoryPrice ? `¥${viewRecord.factoryPrice.toFixed(2)}` : '****'}</div>
             <div><b>物料属性：</b>{viewRecord.attribute}</div>
             <div><b>单位：</b>{viewRecord.unit}</div>
             <div><b>生产厂家：</b>{viewRecord.manufacturer}</div>

@@ -29,6 +29,8 @@ import PurchaseReturn from './pages/PurchaseReturn';
 import IOProcessQueue from './pages/IOProcessQueue';
 import OtherIO from './pages/OtherIO';
 import QuotationTemplate from './pages/QuotationTemplate';
+import SalesQuotation from './pages/SalesQuotation'; // 销售报价
+import ProductComposition from './pages/ProductComposition'; // 产品组成表
 
 function App() {
   useEffect(() => { initData(); }, []);
@@ -64,6 +66,8 @@ function App() {
             <Route path="io-process" element={<IOProcessQueue />} />
             <Route path="other-io" element={<OtherIO />} />
             <Route path="quotation-template" element={<QuotationTemplate />} />
+            <Route path="sales-quotation" element={<SalesQuotation />} />
+            <Route path="product-composition" element={<ProductComposition />} />
           </Route>
         </Routes>
       </BrowserRouter>

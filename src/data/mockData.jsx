@@ -28,6 +28,8 @@ const TABLE_MAP = {
   purchaseRequests: 'purchaseRequests',
   purchaseDemands: 'purchaseDemands',
   paymentTemplates: 'paymentTemplates',
+  salesQuotations: 'salesQuotations',
+  productCompositions: 'productCompositions',
 };
 
 // 从后端获取所有数据，存入 localStorage 缓存
@@ -54,15 +56,19 @@ export function getData(key) {
 }
 
 // 保存数据（写 localStorage + 同步到后端）
-export function setData(key, data) {
+export async function setData(key, data) {
   localStorage.setItem(`wh_${key}`, JSON.stringify(data));
   const tableName = TABLE_MAP[key];
   if (tableName) {
-    fetch(`${API_BASE}/${tableName}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
-    }).catch(e => console.warn('[数据层] 同步失败:', e.message));
+    try {
+      await fetch(`${API_BASE}/${tableName}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+    } catch (e) {
+      console.warn('[数据层] 同步失败:', e.message);
+    }
   }
 }
 

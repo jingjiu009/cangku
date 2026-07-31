@@ -103,5 +103,35 @@
     "deliveryDays": 1,
     "status": "正常",
     "remark": ""
+  },
+  {
+    "id": "SUPms6uel0xvkc3f",
+    "name": "广州数码科技有限公司",
+    "contact": "李勇",
+    "phone": "15521296335",
+    "address": "天河电脑城",
+    "deliveryDays": 1,
+    "status": "正常",
+    "remark": ""
+  },
+  {
+    "id": "SUPms6uel0x2ffgw",
+    "name": "深圳灵眸科技有限公司",
+    "contact": "王安",
+    "phone": "18869963556",
+    "address": "深圳南山科技园",
+    "deliveryDays": 3,
+    "status": "正常",
+    "remark": ""
+  },
+  {
+    "id": "SUPms6ugwc7civ05",
+    "name": "东莞雄帝科技有限公司",
+    "contact": "李其",
+    "phone": "15568845623",
+    "address": "东莞创业大道",
+    "deliveryDays": 2,
+    "status": "正常",
+    "remark": ""
   }
 ]

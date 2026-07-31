@@ -130,6 +130,7 @@ export default function PurchaseInbound() {
       materialCode,
       materialName: item.materialName || '',
       model: item.model || '',
+      unitPrice: item.unitPrice || 0,
       orderNo: order.orderNo,
       supplierName: order.supplierName,
       expectedQty: item.purchaseQty || 0,
@@ -333,27 +334,6 @@ export default function PurchaseInbound() {
           </div>
         </div>
 
-        {/* 样例数据展示 */}
-        <div style={{ marginBottom: 16, padding: '12px 16px', background: '#fffbe6', borderRadius: 8, border: '1px solid #ffe58f' }}>
-          <div style={{ fontWeight: 600, marginBottom: 8, fontSize: 13, color: '#d48806' }}>📋 样例数据（以下为扫码匹配效果演示）</div>
-          <Table size="small" pagination={false} dataSource={[
-            { key: '1', barcode: '0001000001', materialCode: '0001', materialName: '终端主机3068', orderNo: 'CG0001', supplierName: '广东同进科技', status: '匹配成功', statusColor: 'success' },
-            { key: '2', barcode: '0001000002', materialCode: '0001', materialName: '终端主机3068', orderNo: 'CG0003', supplierName: '广东同进科技', status: '匹配成功', statusColor: 'success' },
-            { key: '3', barcode: '0002000001', materialCode: '0002', materialName: '疲劳算法摄像头', orderNo: 'CG0003', supplierName: '广州海康威视', status: '匹配成功', statusColor: 'success' },
-            { key: '4', barcode: '0003000001', materialCode: '0003', materialName: '128g存储卡', orderNo: '-', supplierName: '-', status: '无匹配订单', statusColor: 'error' },
-            { key: '5', barcode: '0001000003', materialCode: '0001', materialName: '终端主机3068', orderNo: '弹窗选择', supplierName: '多订单匹配', status: '待选择订单', statusColor: 'warning' },
-          ]} rowKey="key" scroll={{ x: 900 }}
-            columns={[
-              { title: '条码编码', dataIndex: 'barcode', width: 140, render: v => <span style={{ fontFamily: 'monospace', fontWeight: 500 }}>{v}</span> },
-              { title: '物料编码', dataIndex: 'materialCode', width: 90 },
-              { title: '物料名称', dataIndex: 'materialName', width: 140 },
-              { title: '匹配订单', dataIndex: 'orderNo', width: 110, render: v => v === '-' ? <span style={{ color: '#999' }}>-</span> : <Tag color="blue">{v}</Tag> },
-              { title: '供应商', dataIndex: 'supplierName', width: 120 },
-              { title: '匹配结果', dataIndex: 'status', width: 110, render: (v, r) => <Tag color={r.statusColor}>{v}</Tag> },
-            ]}
-          />
-        </div>
-
         {/* 扫码记录列表 */}
         {scanRecords.length > 0 && (
           <div style={{ marginBottom: 16 }}>
@@ -366,10 +346,10 @@ export default function PurchaseInbound() {
                 { title: '物料编码', dataIndex: 'materialCode', width: 100 },
                 { title: '物料名称', dataIndex: 'materialName', width: 140 },
                 { title: '规格型号', dataIndex: 'model', width: 100 },
-                { title: '匹配订单', dataIndex: 'orderNo', width: 120, render: v => <Tag color="blue">{v}</Tag> },
+                { title: '采购订单号', dataIndex: 'orderNo', width: 130, render: v => <Tag color="blue">{v}</Tag> },
                 { title: '供应商', dataIndex: 'supplierName', width: 140 },
-                { title: '应入库', dataIndex: 'expectedQty', width: 70 },
-                { title: '匹配结果', dataIndex: 'matchStatus', width: 90, render: v => (
+                { title: '单价', dataIndex: 'unitPrice', width: 90, render: v => v ? '¥' + (v?.toFixed(2) || '0.00') : '-' },
+                { title: '匹配状态', dataIndex: 'matchStatus', width: 90, render: v => (
                   v === '匹配成功' ? <Tag color="success" icon={<CheckCircleOutlined />}>匹配成功</Tag>
                   : <Tag color="warning" icon={<WarningOutlined />}>超收</Tag>
                 )},
@@ -409,6 +389,7 @@ export default function PurchaseInbound() {
             { title: '供应商', dataIndex: ['order', 'supplierName'], width: 180 },
             { title: '物料名称', width: 140, render: (_, r) => r.item.materialName },
             { title: '应入库数量', width: 100, render: (_, r) => r.item.purchaseQty },
+            { title: '单价', width: 100, render: (_, r) => r.item.unitPrice ? '¥' + (r.item.unitPrice?.toFixed(2) || '0.00') : '-' },
             { title: '已扫码', width: 80, render: (_, r) => r.alreadyScanned },
             { title: '剩余', width: 80, render: (_, r) => <span style={{ color: r.remaining > 0 ? '#52c41a' : '#ff4d4f', fontWeight: 500 }}>{r.remaining}</span> },
           ]}

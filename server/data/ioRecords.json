@@ -1,1 +1,58 @@
-﻿[]
+[
+  {
+    "id": "IOms6vzazoh18ya",
+    "materialName": "3068终端主机",
+    "materialCode": "0001",
+    "model": "DS-2CD2T26FWDA3-IS",
+    "quantity": 2,
+    "direction": "入库",
+    "type": "采购入库",
+    "warehouseName": "黄埔大道仓库",
+    "relatedNo": "CG0001",
+    "handler": "钟玲",
+    "time": "2026-07-30 10:20:27",
+    "remark": "采购入库 - CGRK20260730001"
+  },
+  {
+    "id": "IOms6w1912ahtaz",
+    "materialName": "疲劳算法摄像头",
+    "materialCode": "0002",
+    "model": "DS-2CD2T46FWDA3-IS",
+    "quantity": 1,
+    "direction": "入库",
+    "type": "采购入库",
+    "warehouseName": "黄埔大道仓库",
+    "relatedNo": "CG0003",
+    "handler": "钟玲",
+    "time": "2026-07-30 10:21:58",
+    "remark": "采购入库 - CGRK20260730002"
+  },
+  {
+    "id": "IOms6w1u4z8x3uy",
+    "materialName": "128g存储卡",
+    "materialCode": "0003",
+    "model": "DS-2CD2T46FWDA3-IS",
+    "quantity": 1,
+    "direction": "入库",
+    "type": "采购入库",
+    "warehouseName": "黄埔大道仓库",
+    "relatedNo": "CG0005",
+    "handler": "钟玲",
+    "time": "2026-07-30 10:22:26",
+    "remark": "采购入库 - CGRK20260730003"
+  },
+  {
+    "id": "IOms6w2kklvh8ky",
+    "materialName": "中国移动物联网卡",
+    "materialCode": "0004",
+    "model": "",
+    "quantity": 1,
+    "direction": "入库",
+    "type": "采购入库",
+    "warehouseName": "黄埔大道仓库",
+    "relatedNo": "CG0007",
+    "handler": "钟玲",
+    "time": "2026-07-30 10:23:00",
+    "remark": "采购入库 - CGRK20260730004"
+  }
+]

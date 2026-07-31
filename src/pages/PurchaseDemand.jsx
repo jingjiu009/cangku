@@ -391,13 +391,12 @@ export default function PurchaseDemand() {
 
             {compareMaterials.map((mat, matIdx) => (
               <div key={mat.id} style={{ marginBottom: 20, padding: '16px 20px', background: '#fafbfc', borderRadius: 8, border: '1px solid #f0f0f0' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+                <div style={{ marginBottom: 12 }}>
                   <Space>
                     <Tag color="blue">{mat.materialName}</Tag>
                     <span style={{ color: '#666', fontSize: 12 }}>需求数量: {mat.demandQty}</span>
                     <span style={{ color: '#666', fontSize: 12 }}>规格: {mat.model}</span>
                   </Space>
-                  <Button type="dashed" size="small" icon={<PlusOutlined />} onClick={() => addQuote(matIdx)}>添加供应商报价</Button>
                 </div>
                 <Table
                   size="small"
@@ -416,22 +415,13 @@ export default function PurchaseDemand() {
                         />
                       ) : null
                     )},
-                    { title: '供应商', width: 180, render: (_, r, qIdx) => (
-                      <Select size="small" value={r.supplierId || undefined} placeholder="选择供应商" style={{ width: 160 }} onChange={v => updateQuote(matIdx, qIdx, 'supplierId', v)} showSearch optionFilterProp="label">
-                        {suppliers.map(s => <Select.Option key={s.id} value={s.id}>{s.name}</Select.Option>)}
-                      </Select>
-                    )},
-                    { title: '单品报价(元)', width: 110, render: (_, r, qIdx) => (
-                      <InputNumber size="small" min={0} precision={2} value={r.unitPrice} style={{ width: 90 }} onChange={v => updateQuote(matIdx, qIdx, 'unitPrice', v || 0)} />
-                    )},
+                    { title: '供应商', width: 180, render: (_, r) => {
+                      const sup = suppliers.find(s => s.id === r.supplierId);
+                      return sup ? sup.name : <span style={{ color: '#bbb' }}>-</span>;
+                    }},
+                    { title: '单品报价(元)', width: 110, render: (_, r) => r.unitPrice ? r.unitPrice : <span style={{ color: '#bbb' }}>-</span> },
                     { title: '到货周期', width: 80, render: (_, r) => r.deliveryDays ? `${r.deliveryDays}天` : <span style={{ color: '#bbb' }}>-</span> },
                     { title: '报价有效期', width: 100, render: (_, r) => r.quoteValidUntil || <span style={{ color: '#bbb' }}>-</span> },
-                    { title: '报价备注', width: 130, render: (_, r, qIdx) => (
-                      <Input size="small" value={r.remark} style={{ width: 110 }} onChange={e => updateQuote(matIdx, qIdx, 'remark', e.target.value)} />
-                    )},
-                    { title: '操作', width: 50, render: (_, r, qIdx) => (
-                      <Button type="link" size="small" danger onClick={() => removeQuote(matIdx, qIdx)}>删除</Button>
-                    )},
                   ]}
                 />
               </div>

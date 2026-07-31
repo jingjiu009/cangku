@@ -1,0 +1,405 @@
+[
+  {
+    "id": "SQ001",
+    "quotationNo": "BJ20250606001",
+    "customerName": "中远海运",
+    "constructionMethod": "航易安装",
+    "status": "草稿",
+    "updater": "吴红柳",
+    "updateTime": "2025-06-06 12:12:12",
+    "projectName": "船舶智能监控系统",
+    "customerContact": "张经理",
+    "customerPhone": "13800138001",
+    "salesCompany": "广州航易科技",
+    "installMethod": "航易安装",
+    "stageProduct": true,
+    "stageConstruction": false,
+    "stageAcceptance": false,
+    "stageDrawing": false,
+    "contractProvider": "客户提供",
+    "contractLegal": false,
+    "vessels": [
+      {
+        "id": "V001",
+        "vesselName": "中远01",
+        "vesselType": "客船",
+        "route": "",
+        "grossTonnage": "",
+        "length": "",
+        "width": "",
+        "depth": "",
+        "passengerSeats": "",
+        "installLocation": "",
+        "installEnv": "",
+        "ccsStandard": "满足",
+        "productName": "中交海警货船监控",
+        "annualFee": "",
+        "annualFeeDesc": "",
+        "accessories": [
+          {
+            "id": "A001",
+            "name": "高清摄像头",
+            "config": "北斗定位、数据传输、连接海事、驾驶员行为分析功能、可分析1路视频",
+            "qty": 1,
+            "factoryPrice": 2100,
+            "guidePrice": 2300,
+            "quotePrice": 2400,
+            "totalPrice": 2400,
+            "remark": "含主机、含通讯、含流量卡、512G 内存等 AI 智能分析预警、驾驶员提醒"
+          }
+        ],
+        "installFee": "",
+        "materialFee": "",
+        "drawingFee": ""
+      }
+    ],
+    "contracts": [],
+    "discount": 9,
+    "businessFee": 1000,
+    "totalEquipment": 7200,
+    "totalInstall": 0,
+    "totalMaterial": 0,
+    "totalPrice": 7200,
+    "actualPrice": 6200
+  },
+  {
+    "id": "SQ002",
+    "quotationNo": "BJ20250606002",
+    "customerName": "中远海运",
+    "constructionMethod": "航易安装",
+    "status": "会签中",
+    "updater": "吴红柳",
+    "updateTime": "2025-06-06 12:12:12",
+    "projectName": "船舶智能监控系统",
+    "customerContact": "张经理",
+    "customerPhone": "13800138001",
+    "salesCompany": "广州航易科技",
+    "installMethod": "航易安装",
+    "stageProduct": true,
+    "stageConstruction": false,
+    "stageAcceptance": false,
+    "stageDrawing": false,
+    "contractProvider": "客户提供",
+    "contractLegal": true,
+    "vessels": [
+      {
+        "id": "V001",
+        "vesselName": "中远01",
+        "vesselType": "客船",
+        "route": "",
+        "grossTonnage": "",
+        "length": "",
+        "width": "",
+        "depth": "",
+        "passengerSeats": "",
+        "installLocation": "",
+        "installEnv": "",
+        "ccsStandard": "满足",
+        "productName": "中交海警货船监控",
+        "annualFee": "",
+        "annualFeeDesc": "",
+        "accessories": [
+          {
+            "id": "A001",
+            "name": "高清摄像头",
+            "config": "北斗定位、数据传输",
+            "qty": 1,
+            "factoryPrice": 2100,
+            "guidePrice": 2300,
+            "quotePrice": 2400,
+            "totalPrice": 2400,
+            "remark": ""
+          }
+        ],
+        "installFee": "",
+        "materialFee": "",
+        "drawingFee": ""
+      }
+    ],
+    "contracts": [
+      {
+        "id": "C001",
+        "name": "船舶智能监控值班室系统销售合同"
+      }
+    ],
+    "discount": 9,
+    "businessFee": 1000,
+    "totalEquipment": 7200,
+    "totalInstall": 0,
+    "totalMaterial": 0,
+    "totalPrice": 7200,
+    "actualPrice": 6200
+  },
+  {
+    "id": "SQ003",
+    "quotationNo": "BJ20250606003",
+    "customerName": "中远海运",
+    "constructionMethod": "航易安装",
+    "status": "会签完成，待提交",
+    "updater": "吴红柳",
+    "updateTime": "2025-06-06 12:12:12",
+    "projectName": "船舶智能监控系统",
+    "customerContact": "张经理",
+    "customerPhone": "13800138001",
+    "salesCompany": "广州航易科技",
+    "installMethod": "航易安装",
+    "stageProduct": true,
+    "stageConstruction": true,
+    "stageAcceptance": false,
+    "stageDrawing": false,
+    "contractProvider": "客户提供",
+    "contractLegal": true,
+    "vessels": [
+      {
+        "id": "V001",
+        "vesselName": "中远01",
+        "vesselType": "客船",
+        "route": "",
+        "grossTonnage": "",
+        "length": "",
+        "width": "",
+        "depth": "",
+        "passengerSeats": "",
+        "installLocation": "",
+        "installEnv": "",
+        "ccsStandard": "满足",
+        "productName": "中交海警货船监控",
+        "annualFee": "",
+        "annualFeeDesc": "",
+        "accessories": [
+          {
+            "id": "A001",
+            "name": "高清摄像头",
+            "config": "北斗定位、数据传输",
+            "qty": 1,
+            "factoryPrice": 2100,
+            "guidePrice": 2300,
+            "quotePrice": 2400,
+            "totalPrice": 2400,
+            "remark": ""
+          }
+        ],
+        "installFee": "",
+        "materialFee": "",
+        "drawingFee": ""
+      }
+    ],
+    "contracts": [
+      {
+        "id": "C001",
+        "name": "船舶智能监控值班室系统销售合同"
+      }
+    ],
+    "discount": 9,
+    "businessFee": 1000,
+    "totalEquipment": 7200,
+    "totalInstall": 0,
+    "totalMaterial": 0,
+    "totalPrice": 7200,
+    "actualPrice": 6200
+  },
+  {
+    "id": "SQ004",
+    "quotationNo": "BJ20250606004",
+    "customerName": "中远海运",
+    "constructionMethod": "航易安装",
+    "status": "待总经理审批",
+    "updater": "吴红柳",
+    "updateTime": "2025-06-06 12:12:12",
+    "projectName": "船舶智能监控系统",
+    "customerContact": "张经理",
+    "customerPhone": "13800138001",
+    "salesCompany": "广州航易科技",
+    "installMethod": "航易安装",
+    "stageProduct": true,
+    "stageConstruction": true,
+    "stageAcceptance": true,
+    "stageDrawing": false,
+    "contractProvider": "客户提供",
+    "contractLegal": true,
+    "vessels": [
+      {
+        "id": "V001",
+        "vesselName": "中远01",
+        "vesselType": "客船",
+        "route": "",
+        "grossTonnage": "",
+        "length": "",
+        "width": "",
+        "depth": "",
+        "passengerSeats": "",
+        "installLocation": "",
+        "installEnv": "",
+        "ccsStandard": "满足",
+        "productName": "中交海警货船监控",
+        "annualFee": "",
+        "annualFeeDesc": "",
+        "accessories": [
+          {
+            "id": "A001",
+            "name": "高清摄像头",
+            "config": "北斗定位、数据传输",
+            "qty": 1,
+            "factoryPrice": 2100,
+            "guidePrice": 2300,
+            "quotePrice": 2400,
+            "totalPrice": 2400,
+            "remark": ""
+          }
+        ],
+        "installFee": "",
+        "materialFee": "",
+        "drawingFee": ""
+      }
+    ],
+    "contracts": [
+      {
+        "id": "C001",
+        "name": "船舶智能监控值班室系统销售合同"
+      }
+    ],
+    "discount": 9,
+    "businessFee": 1000,
+    "totalEquipment": 7200,
+    "totalInstall": 0,
+    "totalMaterial": 0,
+    "totalPrice": 7200,
+    "actualPrice": 6200
+  },
+  {
+    "id": "SQ005",
+    "quotationNo": "BJ20250606005",
+    "customerName": "中远海运",
+    "constructionMethod": "航易安装",
+    "status": "待总经办审批",
+    "updater": "吴红柳",
+    "updateTime": "2025-06-06 12:12:12",
+    "projectName": "船舶智能监控系统",
+    "customerContact": "张经理",
+    "customerPhone": "13800138001",
+    "salesCompany": "广州航易科技",
+    "installMethod": "航易安装",
+    "stageProduct": true,
+    "stageConstruction": true,
+    "stageAcceptance": true,
+    "stageDrawing": false,
+    "contractProvider": "客户提供",
+    "contractLegal": true,
+    "vessels": [
+      {
+        "id": "V001",
+        "vesselName": "中远01",
+        "vesselType": "客船",
+        "route": "",
+        "grossTonnage": "",
+        "length": "",
+        "width": "",
+        "depth": "",
+        "passengerSeats": "",
+        "installLocation": "",
+        "installEnv": "",
+        "ccsStandard": "满足",
+        "productName": "中交海警货船监控",
+        "annualFee": "",
+        "annualFeeDesc": "",
+        "accessories": [
+          {
+            "id": "A001",
+            "name": "高清摄像头",
+            "config": "北斗定位、数据传输",
+            "qty": 1,
+            "factoryPrice": 2100,
+            "guidePrice": 2300,
+            "quotePrice": 2400,
+            "totalPrice": 2400,
+            "remark": ""
+          }
+        ],
+        "installFee": "",
+        "materialFee": "",
+        "drawingFee": ""
+      }
+    ],
+    "contracts": [
+      {
+        "id": "C001",
+        "name": "船舶智能监控值班室系统销售合同"
+      }
+    ],
+    "discount": 9,
+    "businessFee": 1000,
+    "totalEquipment": 7200,
+    "totalInstall": 0,
+    "totalMaterial": 0,
+    "totalPrice": 7200,
+    "actualPrice": 6200
+  },
+  {
+    "id": "SQ006",
+    "quotationNo": "BJ20250606006",
+    "customerName": "中远海运",
+    "constructionMethod": "航易安装",
+    "status": "已通过",
+    "updater": "吴红柳",
+    "updateTime": "2025-06-06 12:12:12",
+    "projectName": "船舶智能监控系统",
+    "customerContact": "张经理",
+    "customerPhone": "13800138001",
+    "salesCompany": "广州航易科技",
+    "installMethod": "航易安装",
+    "stageProduct": true,
+    "stageConstruction": true,
+    "stageAcceptance": true,
+    "stageDrawing": false,
+    "contractProvider": "客户提供",
+    "contractLegal": true,
+    "vessels": [
+      {
+        "id": "V001",
+        "vesselName": "中远01",
+        "vesselType": "客船",
+        "route": "",
+        "grossTonnage": "",
+        "length": "",
+        "width": "",
+        "depth": "",
+        "passengerSeats": "",
+        "installLocation": "",
+        "installEnv": "",
+        "ccsStandard": "满足",
+        "productName": "中交海警货船监控",
+        "annualFee": "",
+        "annualFeeDesc": "",
+        "accessories": [
+          {
+            "id": "A001",
+            "name": "高清摄像头",
+            "config": "北斗定位、数据传输",
+            "qty": 1,
+            "factoryPrice": 2100,
+            "guidePrice": 2300,
+            "quotePrice": 2400,
+            "totalPrice": 2400,
+            "remark": ""
+          }
+        ],
+        "installFee": "",
+        "materialFee": "",
+        "drawingFee": ""
+      }
+    ],
+    "contracts": [
+      {
+        "id": "C001",
+        "name": "船舶智能监控值班室系统销售合同"
+      }
+    ],
+    "discount": 9,
+    "businessFee": 1000,
+    "totalEquipment": 7200,
+    "totalInstall": 0,
+    "totalMaterial": 0,
+    "totalPrice": 7200,
+    "actualPrice": 6200
+  }
+]

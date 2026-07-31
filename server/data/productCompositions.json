@@ -1,0 +1,160 @@
+[
+  {
+    "id": "PC001",
+    "productName": "视频类",
+    "category": "视频类",
+    "items": [
+      {
+        "id": "PCI001",
+        "materialName": "终端主机",
+        "materialCode": "CGY-6068",
+        "model": "CGY-6068",
+        "manufacturer": "航易科技",
+        "isKit": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "PCI002",
+        "materialName": "疲劳监测摄像机",
+        "materialCode": "",
+        "model": "",
+        "manufacturer": "",
+        "isKit": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "PCI003",
+        "materialName": "室内摄像机",
+        "materialCode": "",
+        "model": "",
+        "manufacturer": "",
+        "isKit": true,
+        "defaultQty": 3
+      },
+      {
+        "id": "PCI004",
+        "materialName": "室外防水摄像机",
+        "materialCode": "",
+        "model": "",
+        "manufacturer": "",
+        "isKit": true,
+        "defaultQty": 2
+      },
+      {
+        "id": "PCI005",
+        "materialName": "不锈钢防爆摄像机",
+        "materialCode": "SLD-EX300",
+        "model": "SLD-EX300口-123",
+        "manufacturer": "",
+        "isKit": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "PCI006",
+        "materialName": "硬盘录像机",
+        "materialCode": "",
+        "model": "DS-7816N-Q1",
+        "manufacturer": "海康威视",
+        "isKit": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "PCI007",
+        "materialName": "录像机屏幕键盘鼠标",
+        "materialCode": "",
+        "model": "AOC",
+        "manufacturer": "AOC",
+        "isKit": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "PCI008",
+        "materialName": "硬盘",
+        "materialCode": "",
+        "model": "4T",
+        "manufacturer": "",
+        "isKit": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "PCI009",
+        "materialName": "显示器",
+        "materialCode": "",
+        "model": "22寸",
+        "manufacturer": "",
+        "isKit": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "PCI010",
+        "materialName": "不间断电源",
+        "materialCode": "",
+        "model": "山特C1K",
+        "manufacturer": "山特",
+        "isKit": false,
+        "defaultQty": 1
+      },
+      {
+        "id": "PCI011",
+        "materialName": "信号放大器",
+        "materialCode": "",
+        "model": "",
+        "manufacturer": "",
+        "isKit": false,
+        "defaultQty": 1
+      },
+      {
+        "id": "PCI012",
+        "materialName": "耗材（6068）",
+        "materialCode": "",
+        "model": "",
+        "manufacturer": "",
+        "isKit": false,
+        "defaultQty": 1
+      }
+    ]
+  },
+  {
+    "id": "PC002",
+    "productName": "油耗类",
+    "category": "油耗类",
+    "items": [
+      {
+        "id": "PCI013",
+        "materialName": "终端主机",
+        "materialCode": "",
+        "model": "",
+        "manufacturer": "",
+        "isKit": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "PCI014",
+        "materialName": "液位计",
+        "materialCode": "",
+        "model": "",
+        "manufacturer": "",
+        "isKit": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "PCI015",
+        "materialName": "不间断电源",
+        "materialCode": "",
+        "model": "",
+        "manufacturer": "",
+        "isKit": true,
+        "defaultQty": 1
+      },
+      {
+        "id": "PCI016",
+        "materialName": "信号放大器",
+        "materialCode": "",
+        "model": "",
+        "manufacturer": "",
+        "isKit": false,
+        "defaultQty": 1
+      }
+    ]
+  }
+]

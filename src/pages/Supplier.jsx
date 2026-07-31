@@ -16,13 +16,13 @@ export default function Supplier() {
     !search || s.name.includes(search) || s.id.includes(search) || s.contact.includes(search) || s.phone.includes(search)
   );
 
-  const save = (d) => { setList(d); setData('suppliers', d); };
+  const save = async (d) => { setList(d); await setData('suppliers', d); };
 
   const handleAdd = () => { setEditing(null); form.resetFields(); setModalOpen(true); };
   const handleEdit = (r) => { setEditing(r); form.setFieldsValue(r); setModalOpen(true); };
 
-  const handleStatus = (id, status) => {
-    save(list.map(s => s.id === id ? { ...s, status } : s));
+  const handleStatus = async (id, status) => {
+    await save(list.map(s => s.id === id ? { ...s, status } : s));
     message.success(`已标记为${status}`);
   };
 
@@ -33,29 +33,28 @@ export default function Supplier() {
       okText: '确认删除',
       okType: 'danger',
       cancelText: '取消',
-      onOk: () => {
-        save(list.filter(s => s.id !== record.id));
+      onOk: async () => {
+        await save(list.filter(s => s.id !== record.id));
         message.success('供应商已删除');
       },
     });
   };
 
-  const handleOk = () => {
-    form.validateFields().then(v => {
-      if (editing) {
-        save(list.map(s => s.id === editing.id ? { ...s, ...v } : s));
-        message.success('修改成功');
-      } else {
-        const maxNum = list.reduce((max, s) => {
-          const num = parseInt(s.id.replace('GYS', ''), 10);
-          return isNaN(num) ? max : Math.max(max, num);
-        }, 0);
-        const newId = 'GYS' + String(maxNum + 1).padStart(3, '0');
-        save([...list, { ...v, id: newId, status: '正常' }]);
-        message.success('添加成功');
-      }
-      setModalOpen(false);
-    });
+  const handleOk = async () => {
+    const v = await form.validateFields();
+    if (editing) {
+      await save(list.map(s => s.id === editing.id ? { ...s, ...v } : s));
+      message.success('修改成功');
+    } else {
+      const maxNum = list.reduce((max, s) => {
+        const num = parseInt(s.id.replace('GYS', ''), 10);
+        return isNaN(num) ? max : Math.max(max, num);
+      }, 0);
+      const newId = 'GYS' + String(maxNum + 1).padStart(3, '0');
+      await save([...list, { ...v, id: newId, status: '正常' }]);
+      message.success('添加成功');
+    }
+    setModalOpen(false);
   };
 
   const columns = [

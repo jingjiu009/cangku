@@ -2,40 +2,42 @@
   {
     "id": "MI001",
     "categoryName": "终端主机",
-    "name": "终端主机3068",
-    "attribute": "零配件",
+    "name": "3068终端主机",
+    "attribute": "成品",
     "model": "DS-2CD2T26FWDA3-IS",
     "version": "V1.0",
     "unit": "台",
     "status": "启用",
+    "factoryPrice": 3000,
     "code": "0001",
-    "manufacturer": "广东同进科技有限公司",
-    "manufacturerShort": "同进科技",
+    "manufacturer": "广州市航易科技有限公司",
+    "manufacturerShort": "航易科技",
     "suppliers": [
       {
-        "id": "Sms2yaa31m6a98",
-        "name": "广东同进科技有限公司",
-        "contact": "张三",
+        "id": "Sms6uaf0t8g3li",
+        "name": "广州市航易信息科技有限公司",
+        "contact": "罗永福",
         "phone": "15569698888",
-        "address": "广州天河中山大道11号",
-        "quote": "",
-        "deliveryDays": "7"
+        "address": "黄埔大道88号",
+        "quote": "3000",
+        "deliveryDays": "1",
+        "quoteValidUntil": "2027-07-31"
       }
     ],
     "updater": "当前操作员",
-    "updateTime": "2026-07-27 16:13:59",
-    "fileList": [],
-    "factoryPrice": 2400
+    "updateTime": "2026-07-30 15:00:15",
+    "fileList": []
   },
   {
     "id": "MI002",
-    "categoryName": "算法摄像头",
+    "categoryName": "摄像头",
     "name": "疲劳算法摄像头",
     "attribute": "零配件",
     "model": "DS-2CD2T46FWDA3-IS",
     "version": "V2.0",
     "unit": "套",
     "status": "启用",
+    "factoryPrice": 350,
     "code": "0002",
     "manufacturer": "海康威视",
     "manufacturerShort": "海康",
@@ -46,14 +48,34 @@
         "contact": "李四",
         "phone": "15893635227",
         "address": "广州黄埔香雪大道11号",
-        "quote": "",
-        "deliveryDays": "3"
+        "quote": "300",
+        "deliveryDays": "3",
+        "quoteValidUntil": "2027-07-31"
+      },
+      {
+        "id": "Sms6uc31x4vbl4",
+        "name": "广州数码科技有限公司",
+        "contact": "李勇",
+        "address": "天河电脑城",
+        "phone": "15521296335",
+        "quote": "290",
+        "deliveryDays": "1",
+        "quoteValidUntil": "2027-07-31"
+      },
+      {
+        "id": "Sms6udcthd06a8",
+        "name": "深圳灵眸科技有限公司",
+        "contact": "王安",
+        "address": "深圳南山科技园",
+        "phone": "18869963556",
+        "quote": "280",
+        "deliveryDays": "3",
+        "quoteValidUntil": "2027-07-31"
       }
     ],
     "updater": "当前操作员",
-    "updateTime": "2026-07-27 16:14:08",
-    "fileList": [],
-    "factoryPrice": 350
+    "updateTime": "2026-07-30 09:39:24",
+    "fileList": []
   },
   {
     "id": "MImrye6c04qlfou",
@@ -64,6 +86,7 @@
     "version": "V2.0",
     "unit": "件",
     "status": "启用",
+    "factoryPrice": 180,
     "code": "0003",
     "manufacturer": "闪迪科技有限公司",
     "manufacturerShort": "闪迪",
@@ -74,14 +97,24 @@
         "contact": "王五",
         "phone": "",
         "address": "",
-        "quote": "",
-        "deliveryDays": "7"
+        "quote": "150",
+        "deliveryDays": "7",
+        "quoteValidUntil": "2027-07-30"
+      },
+      {
+        "id": "Sms6ufib95lkbc",
+        "name": "东莞雄帝科技有限公司",
+        "contact": "李其",
+        "address": "东莞创业大道",
+        "phone": "15568845623",
+        "quote": "160",
+        "deliveryDays": "2",
+        "quoteValidUntil": "2027-07-31"
       }
     ],
     "updater": "当前操作员",
-    "updateTime": "2026-07-27 16:14:53",
-    "fileList": [],
-    "factoryPrice": 180
+    "updateTime": "2026-07-30 09:38:09",
+    "fileList": []
   },
   {
     "id": "MImrye7bb91ec3u",
@@ -157,5 +190,34 @@
     "updateTime": "2026-07-24 11:47:03",
     "fileList": [],
     "factoryPrice": 0.8
+  },
+  {
+    "id": "MIms6ui7xxjzcox",
+    "categoryName": "摄像头",
+    "name": "防暴摄像头",
+    "attribute": "零配件",
+    "model": "DS-2CD2T46FWDA3-IS",
+    "version": "V2.0",
+    "unit": "个",
+    "status": "启用",
+    "factoryPrice": 600,
+    "code": "0007",
+    "manufacturer": "海康威视",
+    "manufacturerShort": "海康",
+    "suppliers": [
+      {
+        "id": "Sms6uhxitoyzlp",
+        "name": "广州海康威视数字技术有限公司",
+        "contact": "李四",
+        "phone": "15893635227",
+        "address": "广州黄埔香雪大道11号",
+        "quote": "500",
+        "deliveryDays": "3",
+        "quoteValidUntil": "2027-07-31"
+      }
+    ],
+    "updater": "当前操作员",
+    "updateTime": "2026-07-30 09:39:11",
+    "fileList": []
   }
 ]
