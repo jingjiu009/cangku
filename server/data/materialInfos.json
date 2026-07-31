@@ -1684,6 +1684,8 @@
     "categoryName": "终端主机",
     "name": "货舱监控主控箱",
     "attribute": "成品",
+    "model": "DS-2CD2T46FWDA3-IS",
+    "version": "V2.0",
     "unit": "台",
     "status": "启用",
     "code": "0036",
@@ -1702,7 +1704,7 @@
       }
     ],
     "updater": "当前操作员",
-    "updateTime": "2026-07-31 16:32:03",
+    "updateTime": "2026-07-31 17:11:19",
     "fileList": []
   }
 ]
