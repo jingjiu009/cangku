@@ -105,5 +105,41 @@
     "directorOpinion": "",
     "mailAddress": "",
     "requisitionItems": []
+  },
+  {
+    "id": "SDmsbo3ifjt9pus",
+    "implementationId": "SImsbo30q4sbrhh",
+    "implementationNo": "SImsbo30q4sbrhh",
+    "vesselName": "0802船试测",
+    "companyName": "招商局集团",
+    "projectName": "全流程测试项目-0802",
+    "product": "船舶视频监控套装(6068)",
+    "salesCompany": "广州航易科技",
+    "applicant": "当前用户",
+    "summary": "全流程测试项目-0802-招商局集团",
+    "installMethod": "我方安装",
+    "acceptMethod": "后台验收",
+    "mailAddress": "",
+    "contact": "",
+    "contactPhone": "",
+    "shipTime": "2026-08-02 18:39:19",
+    "requisitionItems": [
+      {
+        "id": "cphc000001",
+        "materialName": "货舱监控成品",
+        "materialCode": "2566",
+        "attribute": "成品",
+        "productCategory": "货舱监控",
+        "productVersion": "货舱监控-珠电版",
+        "productCode": "cphc000001",
+        "model": "1080p、高清摄像头",
+        "manufacturer": "航易科技"
+      }
+    ],
+    "status": "已完成发货",
+    "createTime": "2026-08-02 18:38:38",
+    "gmOpinion": "",
+    "directorOpinion": "",
+    "completeTime": "2026-08-02 18:39:19"
   }
 ]

@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { Table, Card, Input, Button, Select, DatePicker, Tag, Modal, Form, InputNumber, Radio, Space, message, Divider, Checkbox } from 'antd';
-import { SearchOutlined, PlusOutlined, UploadOutlined, AppstoreOutlined } from '@ant-design/icons';
+import { SearchOutlined, PlusOutlined, UploadOutlined, AppstoreOutlined, RightOutlined, DownOutlined } from '@ant-design/icons';
 import { getData, setData, genId } from '../data/mockData';
 import dayjs from 'dayjs';
 
 const { RangePicker } = DatePicker;
-const STATUSES = ['草稿', '会签中', '会签完成，待提交', '待总经理审批', '待总经办审批', '已通过', '已作废'];
-const STATUS_COLORS = { '草稿': 'default', '会签中': 'processing', '会签完成，待提交': 'warning', '待总经理审批': 'warning', '待总经办审批': 'warning', '已通过': 'success', '已作废': 'error' };
+const STATUSES = ['草稿', '会签中', '会签完成，待提交', '待总经理审批', '待总经办审批', '已通过', '已驳回', '已作废'];
+const STATUS_COLORS = { '草稿': 'default', '会签中': 'processing', '会签完成，待提交': 'warning', '待总经理审批': 'warning', '待总经办审批': 'warning', '已通过': 'success', '已驳回': 'error', '已作废': 'error' };
 
 export default function SalesQuotation() {
   const [list, setList] = useState(getData('salesQuotations') || []);
@@ -68,7 +68,13 @@ export default function SalesQuotation() {
     },
   ];
 
-  const handleWithdraw = (r) => { save(list.map(x => x.id === r.id ? { ...x, status: '草稿' } : x)); message.success('已撤回'); };
+  const handleWithdraw = (r) => {
+    save(list.map(x => x.id === r.id ? { ...x, status: '草稿' } : x));
+    // 同步取消审批池中该报价的待审批记录
+    const approvals = getData('approvalPool') || [];
+    setData('approvalPool', approvals.filter(a => !(a.bizId === r.id && a.status === '待审批')));
+    message.success('已撤回，审批池中对应待办已取消');
+  };
   const handleVoid = (r) => { save(list.map(x => x.id === r.id ? { ...x, status: '已作废' } : x)); message.success('已作废'); };
 
   // ===== 编辑弹窗 =====
@@ -84,6 +90,14 @@ export default function SalesQuotation() {
   const [currentVesselId, setCurrentVesselId] = useState(null);
   const quotationTemplates = getData('quotationTemplates') || [];
 
+  // 客户单位选项：常用客户 + 已有报价单中的客户（去重）
+  const customerOptions = ['中远海运', '中交三航', '招商局集团', '长荣海运', '中海油服', ...list.map(r => r.customerName)]
+    .filter((v, i, arr) => v && arr.indexOf(v) === i);
+
+  // 船舶尺寸参数折叠状态（按船舶 id 独立控制）
+  const [sizeOpenVessels, setSizeOpenVessels] = useState({});
+  const toggleSizeOpen = (vid) => setSizeOpenVessels(prev => ({ ...prev, [vid]: !prev[vid] }));
+
   // 增配弹窗
   const [optionalModalOpen, setOptionalModalOpen] = useState(false);
   const [optionalSelectedKeys, setOptionalSelectedKeys] = useState([]);
@@ -94,16 +108,19 @@ export default function SalesQuotation() {
     const data = record ? JSON.parse(JSON.stringify(record)) : {
       id: genId('SQ'), quotationNo: genQuotationNo(), customerName: '', constructionMethod: '航易安装', status: '草稿',
       updater: '当前用户', updateTime: dayjs().format('YYYY-MM-DD HH:mm:ss'),
-      projectName: '', customerContact: '', customerPhone: '', salesCompany: '广州航易科技', installMethod: '航易安装',
+      projectName: '', customerContact: '', customerPhone: '', salesCompany: '广州航易科技',
       stageProduct: false, stageConstruction: false, stageAcceptance: false, stageDrawing: false,
       contractProvider: '客户提供', contractLegal: false,
       vessels: [], contracts: [], discount: 9, businessFee: 0,
       totalEquipment: 0, totalInstall: 0, totalMaterial: 0, totalPrice: 0, actualPrice: 0,
     };
+    // 统一字段：客户单位 customerName、施工方式 constructionMethod（移除旧字段，避免两套并存）
+    delete data.customerCompany;
+    delete data.installMethod;
     setEditData(data);
     editForm.setFieldsValue({
-      projectName: data.projectName, customerContact: data.customerContact, customerPhone: data.customerPhone,
-      salesCompany: data.salesCompany, installMethod: data.installMethod,
+      projectName: data.projectName, customerName: data.customerName, customerContact: data.customerContact, customerPhone: data.customerPhone,
+      salesCompany: data.salesCompany, constructionMethod: data.constructionMethod,
       contractProvider: data.contractProvider, contractLegal: data.contractLegal,
     });
     setEditOpen(true);
@@ -166,7 +183,23 @@ export default function SalesQuotation() {
     const existIdx = list.findIndex(x => x.id === updated.id);
     const newList = existIdx >= 0 ? [...list.slice(0, existIdx), updated, ...list.slice(existIdx + 1)] : [...list, updated];
     save(newList);
-    message.success('已提交公司领导审批');
+    // 写入审批池（待总经理审批）
+    const approvals = getData('approvalPool') || [];
+    const newApproval = {
+      id: genId('AP'),
+      approvalNo: 'SP' + dayjs().format('YYYYMMDD') + Math.floor(Math.random() * 1000).toString().padStart(3, '0'),
+      bizType: '销售报价审批',
+      bizId: updated.id,
+      summary: `${updated.customerName || '未知客户'}-${updated.projectName || '未命名项目'}`,
+      applicant: updated.updater || '当前用户',
+      submitTime: now,
+      status: '待审批',
+      approver: '',
+      approveTime: '',
+      approveRemark: '',
+    };
+    setData('approvalPool', [...approvals, newApproval]);
+    message.success('已提交公司领导审批，进入审批池');
     setEditOpen(false);
   };
 
@@ -191,7 +224,12 @@ export default function SalesQuotation() {
   };
 
   const updateVessel = (vid, key, value) => {
-    updateEditData('vessels', editData.vessels.map(v => v.id === vid ? { ...v, [key]: value } : v));
+    setEditData(prev => {
+      const vessels = (prev.vessels || []).map(v => v.id === vid ? { ...v, [key]: value } : v);
+      const next = { ...prev, vessels };
+      calcTotals(next);
+      return next;
+    });
   };
 
   // 打开选择报价模板弹窗
@@ -285,12 +323,6 @@ export default function SalesQuotation() {
     return t.name.includes(templateSearch) || (t.templateCategory || '').includes(templateSearch);
   });
 
-  const removeAccessory = (vid, aid) => {
-    const vessel = editData.vessels.find(v => v.id === vid);
-    if (!vessel) return;
-    updateVessel(vid, 'accessories', vessel.accessories.filter(a => a.id !== aid));
-  };
-
   const updateAccessory = (vid, aid, key, value) => {
     const vessel = editData.vessels.find(v => v.id === vid);
     if (!vessel) return;
@@ -369,14 +401,14 @@ export default function SalesQuotation() {
             {/* 项目信息 */}
             <div style={{ marginBottom: 20 }}>
               <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 12, paddingLeft: 8, borderLeft: '3px solid #1677ff' }}>项目信息</div>
-              <Form form={editForm} layout="vertical" disabled={isView}>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px 20px' }}>
-                  <Form.Item name="projectName" label="项目名称"><Input placeholder="请输入" /></Form.Item>
-                  <Form.Item name="customerContact" label="客户联系人"><Input placeholder="请输入" /></Form.Item>
-                  <Form.Item name="salesCompany" label="销售公司"><Select><Select.Option value="广州航易科技">广州航易科技</Select.Option></Select></Form.Item>
-                  <Form.Item name="customerCompany" label="客户公司"><Select placeholder="请选择"><Select.Option value="中远海运">中远海运</Select.Option><Select.Option value="中交三航">中交三航</Select.Option></Select></Form.Item>
-                  <Form.Item name="customerPhone" label="客户联系电话"><Input placeholder="请输入" /></Form.Item>
-                  <Form.Item name="installMethod" label="*安装方式"><Select><Select.Option value="航易安装">航易安装</Select.Option><Select.Option value="客户自装">客户自装</Select.Option></Select></Form.Item>
+              <Form form={editForm} layout="horizontal" disabled={isView}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: '8px 16px' }}>
+                  <Form.Item name="projectName" label="项目名称" style={{ marginBottom: 0 }} labelCol={{ flex: '100px' }}><Input placeholder="请输入" /></Form.Item>
+                  <Form.Item name="customerContact" label="客户联系人" style={{ marginBottom: 0 }} labelCol={{ flex: '100px' }}><Input placeholder="请输入" /></Form.Item>
+                  <Form.Item name="customerName" label="*客户单位" style={{ marginBottom: 0 }} labelCol={{ flex: '100px' }}><Select showSearch allowClear placeholder="请选择或输入" optionFilterProp="children">{customerOptions.map(c => <Select.Option key={c} value={c}>{c}</Select.Option>)}</Select></Form.Item>
+                  <Form.Item name="customerPhone" label="客户联系电话" style={{ marginBottom: 0 }} labelCol={{ flex: '100px' }}><Input placeholder="请输入" /></Form.Item>
+                  <Form.Item name="constructionMethod" label="*施工方式" style={{ marginBottom: 0 }} labelCol={{ flex: '100px' }}><Select><Select.Option value="航易安装">航易安装</Select.Option><Select.Option value="客户自装">客户自装</Select.Option></Select></Form.Item>
+                  <Form.Item name="salesCompany" label="销售公司" style={{ marginBottom: 0 }} labelCol={{ flex: '100px' }}><Select><Select.Option value="广州航易科技">广州航易科技</Select.Option><Select.Option value="贵港公司">贵港公司</Select.Option></Select></Form.Item>
                 </div>
               </Form>
             </div>
@@ -387,40 +419,94 @@ export default function SalesQuotation() {
               {(editData.vessels || []).map((vessel, vIdx) => (
                 <Card key={vessel.id} size="small" style={{ marginBottom: 16 }} title={
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <span><Tag color="blue">{vIdx + 1}</Tag> {vessel.vesselName || `船舶${vIdx + 1}`}</span>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <Tag color="blue">{vIdx + 1}</Tag> {vessel.vesselName || `船舶${vIdx + 1}`}
+                      <span style={{ fontSize: 12, color: '#666', marginLeft: 8 }}>船舶图纸</span>
+                      <Button size="small" icon={<UploadOutlined />} disabled={isView}>上传文件</Button>
+                    </span>
                     {!isView && <Space><Button size="small" onClick={() => duplicateVessel(vessel.id)}>复制</Button><Button size="small" danger onClick={() => removeVessel(vessel.id)}>删除</Button></Space>}
                   </div>
                 } styles={{ body: { padding: '16px 20px' } }}>
                   {/* 基本信息 */}
                   <div style={{ marginBottom: 20 }}>
-                    <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 12, color: '#555', paddingBottom: 6, borderBottom: '1px solid #f0f0f0' }}>基本信息</div>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '14px 24px' }}>
-                      <div><div style={{ fontSize: 12, color: '#666', marginBottom: 4 }}>*船舶名称</div><Input value={vessel.vesselName} onChange={e => updateVessel(vessel.id, 'vesselName', e.target.value)} disabled={isView} /></div>
-                      <div><div style={{ fontSize: 12, color: '#666', marginBottom: 4 }}>*船舶类型</div><Select value={vessel.vesselType} onChange={val => updateVessel(vessel.id, 'vesselType', val)} disabled={isView} style={{ width: '100%' }}><Select.Option value="客船">客船</Select.Option><Select.Option value="货船">货船</Select.Option><Select.Option value="危化品船">危化品船</Select.Option></Select></div>
-                      <div><div style={{ fontSize: 12, color: '#666', marginBottom: 4 }}>*航区</div><Input value={vessel.route} onChange={e => updateVessel(vessel.id, 'route', e.target.value)} disabled={isView} /></div>
-                      <div><div style={{ fontSize: 12, color: '#666', marginBottom: 4 }}>总吨</div><Input value={vessel.grossTonnage} onChange={e => updateVessel(vessel.id, 'grossTonnage', e.target.value)} disabled={isView} /></div>
-                      <div><div style={{ fontSize: 12, color: '#666', marginBottom: 4 }}>船长</div><Input value={vessel.length} onChange={e => updateVessel(vessel.id, 'length', e.target.value)} disabled={isView} addonAfter="米" /></div>
-                      <div><div style={{ fontSize: 12, color: '#666', marginBottom: 4 }}>船宽</div><Input value={vessel.width} onChange={e => updateVessel(vessel.id, 'width', e.target.value)} disabled={isView} addonAfter="米" /></div>
-                      <div><div style={{ fontSize: 12, color: '#666', marginBottom: 4 }}>型深</div><Input value={vessel.depth} onChange={e => updateVessel(vessel.id, 'depth', e.target.value)} disabled={isView} addonAfter="米" /></div>
-                      <div><div style={{ fontSize: 12, color: '#666', marginBottom: 4 }}>客位数</div><Input value={vessel.passengerSeats} onChange={e => updateVessel(vessel.id, 'passengerSeats', e.target.value)} disabled={isView} /></div>
-                      <div><div style={{ fontSize: 12, color: '#666', marginBottom: 4 }}>CCS标准</div><Radio.Group value={vessel.ccsStandard} onChange={e => updateVessel(vessel.id, 'ccsStandard', e.target.value)} disabled={isView} style={{ width: '100%' }}><Radio value="满足">满足</Radio><Radio value="无需满足">无需满足</Radio></Radio.Group></div>
-                      <div><div style={{ fontSize: 12, color: '#666', marginBottom: 4 }}>安装地点</div><Input value={vessel.installLocation} onChange={e => updateVessel(vessel.id, 'installLocation', e.target.value)} disabled={isView} /></div>
-                      <div><div style={{ fontSize: 12, color: '#666', marginBottom: 4 }}>安装环境</div><Select value={vessel.installEnv} onChange={val => updateVessel(vessel.id, 'installEnv', val)} disabled={isView} placeholder="请选择" style={{ width: '100%' }}><Select.Option value="船厂">船厂</Select.Option><Select.Option value="码头">码头</Select.Option><Select.Option value="锚地">锚地</Select.Option><Select.Option value="其它">其它</Select.Option></Select></div>
-                      <div><div style={{ fontSize: 12, color: '#666', marginBottom: 4 }}>船东指定要求</div><Input value={vessel.ownerRequirement} onChange={e => updateVessel(vessel.id, 'ownerRequirement', e.target.value)} disabled={isView} /></div>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: '8px 16px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <span style={{ flex: '0 0 100px', textAlign: 'right', paddingRight: 8, color: 'rgba(0,0,0,0.88)', whiteSpace: 'nowrap' }}>*船舶名称：</span>
+                        <Input value={vessel.vesselName} onChange={e => updateVessel(vessel.id, 'vesselName', e.target.value)} disabled={isView} style={{ flex: 1, minWidth: 0 }} />
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <span style={{ flex: '0 0 100px', textAlign: 'right', paddingRight: 8, color: 'rgba(0,0,0,0.88)', whiteSpace: 'nowrap' }}>*船舶类型：</span>
+                        <Select value={vessel.vesselType} onChange={val => updateVessel(vessel.id, 'vesselType', val)} disabled={isView} style={{ flex: 1, minWidth: 0 }}><Select.Option value="客船">客船</Select.Option><Select.Option value="货船">货船</Select.Option><Select.Option value="危化品船">危化品船</Select.Option></Select>
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <span style={{ flex: '0 0 100px', textAlign: 'right', paddingRight: 8, color: 'rgba(0,0,0,0.88)', whiteSpace: 'nowrap' }}>*航区：</span>
+                        <Input value={vessel.route} onChange={e => updateVessel(vessel.id, 'route', e.target.value)} disabled={isView} style={{ flex: 1, minWidth: 0 }} />
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <span style={{ flex: '0 0 100px', textAlign: 'right', paddingRight: 8, color: 'rgba(0,0,0,0.88)', whiteSpace: 'nowrap' }}>CCS标准：</span>
+                        <Radio.Group value={vessel.ccsStandard} onChange={e => updateVessel(vessel.id, 'ccsStandard', e.target.value)} disabled={isView} style={{ flex: 1 }}><Radio value="满足">满足</Radio><Radio value="无需满足">无需满足</Radio></Radio.Group>
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <span style={{ flex: '0 0 100px', textAlign: 'right', paddingRight: 8, color: 'rgba(0,0,0,0.88)', whiteSpace: 'nowrap' }}>安装地点：</span>
+                        <Input value={vessel.installLocation} onChange={e => updateVessel(vessel.id, 'installLocation', e.target.value)} disabled={isView} style={{ flex: 1, minWidth: 0 }} />
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <span style={{ flex: '0 0 100px', textAlign: 'right', paddingRight: 8, color: 'rgba(0,0,0,0.88)', whiteSpace: 'nowrap' }}>安装环境：</span>
+                        <Select value={vessel.installEnv} onChange={val => updateVessel(vessel.id, 'installEnv', val)} disabled={isView} placeholder="请选择" style={{ flex: 1, minWidth: 0 }}><Select.Option value="船厂">船厂</Select.Option><Select.Option value="码头">码头</Select.Option><Select.Option value="锚地">锚地</Select.Option><Select.Option value="其它">其它</Select.Option></Select>
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <span style={{ flex: '0 0 100px', textAlign: 'right', paddingRight: 8, color: 'rgba(0,0,0,0.88)', whiteSpace: 'nowrap' }}>船东指定要求：</span>
+                        <Input value={vessel.ownerRequirement} onChange={e => updateVessel(vessel.id, 'ownerRequirement', e.target.value)} disabled={isView} style={{ flex: 1, minWidth: 0 }} />
+                      </div>
                     </div>
-                    <div style={{ marginTop: 14, display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <span style={{ fontSize: 12, color: '#666' }}>船舶图纸</span>
-                      <Button size="small" icon={<UploadOutlined />} disabled={isView}>上传文件</Button>
+                    {/* 船舶尺寸参数（折叠） */}
+                    <div style={{ marginTop: 14 }}>
+                      <div
+                        style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer', userSelect: 'none' }}
+                        onClick={() => toggleSizeOpen(vessel.id)}
+                      >
+                        {sizeOpenVessels[vessel.id] ? <DownOutlined style={{ fontSize: 12, color: '#1677ff' }} /> : <RightOutlined style={{ fontSize: 12, color: '#1677ff' }} />}
+                        <span style={{ fontSize: 13, fontWeight: 600, color: '#555' }}>船舶尺寸参数</span>
+                        <span style={{ fontSize: 12, color: '#999' }}>（总吨/船长/船宽/型深/客位数）</span>
+                        <Button size="small" type="link" style={{ padding: 0, height: 'auto' }}>{sizeOpenVessels[vessel.id] ? '收起' : '展开填写'}</Button>
+                      </div>
+                      {sizeOpenVessels[vessel.id] && (
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: '8px 16px', marginTop: 12 }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                            <span style={{ flex: '0 0 100px', textAlign: 'right', paddingRight: 8, color: 'rgba(0,0,0,0.88)', whiteSpace: 'nowrap' }}>总吨：</span>
+                            <Input value={vessel.grossTonnage} onChange={e => updateVessel(vessel.id, 'grossTonnage', e.target.value)} disabled={isView} style={{ flex: 1, minWidth: 0 }} />
+                          </div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                            <span style={{ flex: '0 0 100px', textAlign: 'right', paddingRight: 8, color: 'rgba(0,0,0,0.88)', whiteSpace: 'nowrap' }}>船长：</span>
+                            <Input value={vessel.length} onChange={e => updateVessel(vessel.id, 'length', e.target.value)} disabled={isView} addonAfter="米" style={{ flex: 1, minWidth: 0 }} />
+                          </div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                            <span style={{ flex: '0 0 100px', textAlign: 'right', paddingRight: 8, color: 'rgba(0,0,0,0.88)', whiteSpace: 'nowrap' }}>船宽：</span>
+                            <Input value={vessel.width} onChange={e => updateVessel(vessel.id, 'width', e.target.value)} disabled={isView} addonAfter="米" style={{ flex: 1, minWidth: 0 }} />
+                          </div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                            <span style={{ flex: '0 0 100px', textAlign: 'right', paddingRight: 8, color: 'rgba(0,0,0,0.88)', whiteSpace: 'nowrap' }}>型深：</span>
+                            <Input value={vessel.depth} onChange={e => updateVessel(vessel.id, 'depth', e.target.value)} disabled={isView} addonAfter="米" style={{ flex: 1, minWidth: 0 }} />
+                          </div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                            <span style={{ flex: '0 0 100px', textAlign: 'right', paddingRight: 8, color: 'rgba(0,0,0,0.88)', whiteSpace: 'nowrap' }}>客位数：</span>
+                            <Input value={vessel.passengerSeats} onChange={e => updateVessel(vessel.id, 'passengerSeats', e.target.value)} disabled={isView} style={{ flex: 1, minWidth: 0 }} />
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </div>
 
                   {/* 产品信息 */}
                   <div style={{ marginBottom: 20 }}>
-                    <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 12, color: '#555', paddingBottom: 6, borderBottom: '1px solid #f0f0f0' }}>产品信息</div>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '14px 24px', marginBottom: 16 }}>
-                      <div>
-                        <div style={{ fontSize: 12, color: '#666', marginBottom: 4 }}>*产品名称</div>
-                        <div style={{ position: 'relative' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, paddingBottom: 6, borderBottom: '1px solid #f0f0f0' }}>
+                      <span style={{ fontSize: 13, fontWeight: 600, color: '#555' }}>产品信息</span>
+                      {!isView && <Button size="small" type="primary" icon={<PlusOutlined />} onClick={() => openOptionalModal(vessel.id)}>增配</Button>}
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: '8px 16px', marginBottom: 16 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <span style={{ flex: '0 0 100px', textAlign: 'right', paddingRight: 8, color: 'rgba(0,0,0,0.88)', whiteSpace: 'nowrap' }}>*产品名称：</span>
+                        <div style={{ position: 'relative', flex: 1, minWidth: 0 }}>
                           <Input
                             value={vessel.productName}
                             readOnly
@@ -432,36 +518,64 @@ export default function SalesQuotation() {
                           {!isView && <AppstoreOutlined onClick={() => openTemplateModal(vessel.id)} style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', color: '#1677ff', cursor: 'pointer', fontSize: 16 }} />}
                         </div>
                       </div>
-                      <div><div style={{ fontSize: 12, color: '#666', marginBottom: 4 }}>*年费金额</div><Input value={vessel.annualFee} onChange={e => updateVessel(vessel.id, 'annualFee', e.target.value)} disabled={isView} placeholder="请输入年费" addonAfter="元/年" /></div>
-                      <div><div style={{ fontSize: 12, color: '#666', marginBottom: 4 }}>年费说明</div><Input value={vessel.annualFeeDesc} onChange={e => updateVessel(vessel.id, 'annualFeeDesc', e.target.value)} disabled={isView} /></div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <span style={{ flex: '0 0 100px', textAlign: 'right', paddingRight: 8, color: 'rgba(0,0,0,0.88)', whiteSpace: 'nowrap' }}>*年费金额：</span>
+                        <Input value={vessel.annualFee} onChange={e => updateVessel(vessel.id, 'annualFee', e.target.value)} disabled={isView} placeholder="请输入年费" addonAfter="元/年" style={{ flex: 1, minWidth: 0 }} />
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <span style={{ flex: '0 0 100px', textAlign: 'right', paddingRight: 8, color: 'rgba(0,0,0,0.88)', whiteSpace: 'nowrap' }}>年费说明：</span>
+                        <Input value={vessel.annualFeeDesc} onChange={e => updateVessel(vessel.id, 'annualFeeDesc', e.target.value)} disabled={isView} style={{ flex: 1, minWidth: 0 }} />
+                      </div>
                     </div>
 
                     {/* 配件明细表 */}
                     <Table size="small" pagination={false} dataSource={vessel.accessories || []} rowKey="id"
                       columns={[
-                        { title: '配件名称', dataIndex: 'name', width: 120 },
-                        { title: '配件编码', dataIndex: 'materialCode', width: 100, render: v => v || '-' },
-                        { title: '型号规格', dataIndex: 'config', width: 140, render: (_, r) => r.config || '-' },
-                        { title: '厂家简称', dataIndex: 'manufacturer', width: 90, render: (_, r) => r.manufacturer || '-' },
-                        { title: '出厂价', dataIndex: 'factoryPrice', width: 80, align: 'right', render: v => v || '-' },
-                        { title: '销售指导价', dataIndex: 'guidePrice', width: 90, align: 'right', render: v => v || '-' },
-                        { title: '本项目报价单价', width: 120, align: 'right', render: (_, r) => isView ? r.quotePrice : <InputNumber size="small" min={r.factoryPrice || 0} value={r.quotePrice} style={{ width: 100 }} onChange={val => updateAccessory(vessel.id, r.id, 'quotePrice', val)} /> },
-                        { title: '数量', dataIndex: 'qty', width: 60, align: 'center', render: (_, r) => isView ? r.qty : <InputNumber size="small" min={1} value={r.qty} style={{ width: 60 }} onChange={val => updateAccessory(vessel.id, r.id, 'qty', val)} /> },
-                        { title: '总价', dataIndex: 'totalPrice', width: 90, align: 'right', render: v => v || 0 },
-                        { title: '备注', dataIndex: 'remark', width: 120, render: (_, r) => isView ? r.remark : <Input size="small" value={r.remark} onChange={e => updateAccessory(vessel.id, r.id, 'remark', e.target.value)} /> },
-                        { title: '操作', width: 60, render: (_, r) => (!isView && !r?.isKit) ? <Button type="link" size="small" danger onClick={() => removeAccessory(vessel.id, r.id)}>删除</Button> : null },
-                      ].filter(Boolean)}
+                        { title: '配件名称', dataIndex: 'name', width: 140 },
+                        { title: '型号规格', dataIndex: 'config', width: 160, render: (_, r) => r.config || '-' },
+                        { title: '出厂价', dataIndex: 'factoryPrice', width: 100, align: 'right', render: v => v || '-' },
+                        { title: '销售指导价', dataIndex: 'guidePrice', width: 110, align: 'right', render: v => v || '-' },
+                        { title: '本项目报价单价', width: 130, align: 'right', render: (_, r) => isView ? r.quotePrice : <InputNumber size="small" min={r.factoryPrice || 0} value={r.quotePrice} style={{ width: 110 }} onChange={val => updateAccessory(vessel.id, r.id, 'quotePrice', val)} /> },
+                        { title: '数量', dataIndex: 'qty', width: 70, align: 'center', render: (_, r) => isView ? r.qty : <InputNumber size="small" min={1} value={r.qty} style={{ width: 70 }} onChange={val => updateAccessory(vessel.id, r.id, 'qty', val)} /> },
+                        { title: '总价', dataIndex: 'totalPrice', width: 100, align: 'right', render: v => v || 0 },
+                        { title: '备注', dataIndex: 'remark', width: 130, render: (_, r) => isView ? r.remark : <Input size="small" value={r.remark} onChange={e => updateAccessory(vessel.id, r.id, 'remark', e.target.value)} /> },
+                      ]}
+                      summary={() => {
+                        const accs = vessel.accessories || [];
+                        const totalFactory = accs.reduce((s, a) => s + (Number(a.factoryPrice) || 0) * (a.qty || 1), 0);
+                        const totalGuide = accs.reduce((s, a) => s + (Number(a.guidePrice) || 0) * (a.qty || 1), 0);
+                        const totalPrice = accs.reduce((s, a) => s + (a.totalPrice || 0), 0);
+                        return (
+                          <Table.Summary.Row style={{ background: '#fafafa' }}>
+                            <Table.Summary.Cell index={0} colSpan={2}><b>合计</b></Table.Summary.Cell>
+                            <Table.Summary.Cell index={1} align="right"><b>{totalFactory}</b></Table.Summary.Cell>
+                            <Table.Summary.Cell index={2} align="right"><b>{totalGuide}</b></Table.Summary.Cell>
+                            <Table.Summary.Cell index={3} align="center">/</Table.Summary.Cell>
+                            <Table.Summary.Cell index={4} align="center">/</Table.Summary.Cell>
+                            <Table.Summary.Cell index={5} align="right"><b>{totalPrice}</b></Table.Summary.Cell>
+                            <Table.Summary.Cell index={6} align="center">/</Table.Summary.Cell>
+                          </Table.Summary.Row>
+                        );
+                      }}
                     />
-                    {!isView && <Button size="small" type="dashed" icon={<PlusOutlined />} style={{ marginTop: 8 }} onClick={() => openOptionalModal(vessel.id)}>增配</Button>}
                   </div>
 
                   {/* 施工费用 */}
                   <div>
                     <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 12, color: '#555', paddingBottom: 6, borderBottom: '1px solid #f0f0f0' }}>施工费用</div>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '14px 24px' }}>
-                      <div><div style={{ fontSize: 12, color: '#666', marginBottom: 4 }}>安装费</div><Input value={vessel.installFee} onChange={e => updateVessel(vessel.id, 'installFee', e.target.value)} disabled={isView} placeholder="由安装人员评估补充" /></div>
-                      <div><div style={{ fontSize: 12, color: '#666', marginBottom: 4 }}>耗材费</div><Input value={vessel.materialFee} onChange={e => updateVessel(vessel.id, 'materialFee', e.target.value)} disabled={isView} placeholder="由安装人员评估补充" /></div>
-                      <div><div style={{ fontSize: 12, color: '#666', marginBottom: 4 }}>图纸送审费</div><Input value={vessel.drawingFee} onChange={e => updateVessel(vessel.id, 'drawingFee', e.target.value)} disabled={isView} placeholder="由安装人员评估补充" /></div>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: '8px 16px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <span style={{ flex: '0 0 100px', textAlign: 'right', paddingRight: 8, color: 'rgba(0,0,0,0.88)', whiteSpace: 'nowrap' }}>安装费：</span>
+                        <Input value={vessel.installFee} onChange={e => updateVessel(vessel.id, 'installFee', e.target.value)} disabled={isView} placeholder="由安装人员评估补充" style={{ flex: 1, minWidth: 0 }} />
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <span style={{ flex: '0 0 100px', textAlign: 'right', paddingRight: 8, color: 'rgba(0,0,0,0.88)', whiteSpace: 'nowrap' }}>耗材费：</span>
+                        <Input value={vessel.materialFee} onChange={e => updateVessel(vessel.id, 'materialFee', e.target.value)} disabled={isView} placeholder="由安装人员评估补充" style={{ flex: 1, minWidth: 0 }} />
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <span style={{ flex: '0 0 100px', textAlign: 'right', paddingRight: 8, color: 'rgba(0,0,0,0.88)', whiteSpace: 'nowrap' }}>图纸送审费：</span>
+                        <Input value={vessel.drawingFee} onChange={e => updateVessel(vessel.id, 'drawingFee', e.target.value)} disabled={isView} placeholder="由安装人员评估补充" style={{ flex: 1, minWidth: 0 }} />
+                      </div>
                     </div>
                   </div>
                 </Card>

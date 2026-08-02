@@ -13,8 +13,8 @@
     "estimatedShipTime": "",
     "constructionCompleteTime": "",
     "deliveryAcceptTime": "",
-    "status": "待处理",
-    "stage": "草稿",
+    "status": "已处理",
+    "stage": "整单终止",
     "createTime": "2026-07-17 10:14:03",
     "vessels": [
       {
@@ -34,5 +34,40 @@
         "mailAddress": ""
       }
     ]
+  },
+  {
+    "id": "SImsbo30q4sbrhh",
+    "salesCompany": "广州航易科技",
+    "projectName": "全流程测试项目-0802",
+    "companyName": "招商局集团",
+    "product": "船舶视频监控套装(6068)",
+    "salesAmount": 14175,
+    "applicant": "当前用户",
+    "quotationId": "SQmsbnusfw41yno",
+    "quotationNo": "BJ20260802935",
+    "acceptMethod": "后台验收",
+    "installMethod": "我方安装",
+    "status": "已通过",
+    "stage": "实施中",
+    "createTime": "2026-08-02 18:38:15",
+    "vessels": [
+      {
+        "id": "Vmsbo1zyzzjvzf",
+        "vesselName": "0802船试测",
+        "vesselType": "客船",
+        "productType": "船舶视频监控套装(6068)",
+        "equipmentConfig": "终端主机×1；疲劳监测摄像机×1；室内摄像机×3；室外防水摄像机×2；不锈钢防爆摄像机×1；硬盘录像机×1；录像机屏幕键盘鼠标×1；硬盘×1；显示器×1",
+        "contact": "",
+        "contactPhone": "",
+        "annualFee": "2000",
+        "annualFeeDesc": "",
+        "annualFeeStart": "",
+        "annualFeeEnd": "",
+        "mmsi": "",
+        "platforms": [],
+        "mailAddress": ""
+      }
+    ],
+    "approveTime": "2026-08-02 18:38:38"
   }
 ]

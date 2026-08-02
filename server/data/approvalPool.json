@@ -1,0 +1,130 @@
+[
+  {
+    "id": "AP001",
+    "approvalNo": "SP20260731001",
+    "bizType": "销售报价审批",
+    "bizId": "SQ004",
+    "summary": "长荣海运-两船视频监控+油耗监控",
+    "applicant": "吴红柳",
+    "submitTime": "2026-07-31 15:24:49",
+    "status": "已通过",
+    "approver": "总经理",
+    "approveTime": "2026-08-02 14:24:27",
+    "approveRemark": "同意，按方案执行"
+  },
+  {
+    "id": "AP002",
+    "approvalNo": "SP20260730001",
+    "bizType": "销售报价审批",
+    "bizId": "SQ003",
+    "summary": "招商局集团-货仓监控系统工程",
+    "applicant": "杨波",
+    "submitTime": "2026-07-30 10:00:00",
+    "status": "已通过",
+    "approver": "总经理",
+    "approveTime": "2026-07-30 11:30:00",
+    "approveRemark": "同意，按方案执行"
+  },
+  {
+    "id": "APmsbf4e6ubv323",
+    "approvalNo": "SP20260802207",
+    "bizType": "销售报价审批",
+    "bizId": "SQ001",
+    "summary": "中远海运-远海1号视频监控改造",
+    "applicant": "吴红柳",
+    "submitTime": "2026-08-02 14:27:22",
+    "status": "已驳回",
+    "approver": "总经理",
+    "approveTime": "2026-08-02 14:27:46",
+    "approveRemark": "报价偏高，需重新与客户沟通后再报"
+  },
+  {
+    "id": "AP004",
+    "approvalNo": "SP20260802008",
+    "bizType": "销售报价审批",
+    "bizId": "SQ004",
+    "summary": "长荣海运-两船视频监控+油耗监控",
+    "applicant": "吴红柳",
+    "submitTime": "2026-08-02 15:30:00",
+    "status": "待审批",
+    "countersignFlow": [
+      {
+        "name": "流程发起",
+        "status": "发起",
+        "time": "2099-03-01 15:13",
+        "user": "发起人：吴红柳"
+      },
+      {
+        "name": "安装费评估",
+        "status": "完成",
+        "time": "2099-03-01 16:27",
+        "user": "提交人：刘智斌"
+      },
+      {
+        "name": "耗材费评估",
+        "status": "完成",
+        "time": "2099-03-01 16:27",
+        "user": "提交人：刘智斌"
+      },
+      {
+        "name": "安装方案和验收标准",
+        "status": "完成",
+        "time": "2099-03-01 16:27",
+        "user": "提交人：徐铁"
+      },
+      {
+        "name": "合同审核",
+        "status": "完成",
+        "time": "2099-03-01 16:27",
+        "user": "提交人：覃顾问",
+        "comment": "意见：无异议。"
+      },
+      {
+        "name": "提交公司审批",
+        "status": "完成",
+        "time": "2099-03-01 15:13",
+        "user": "发起人：吴红柳",
+        "tagColor": "green"
+      }
+    ]
+  },
+  {
+    "id": "APmsbnyf09gcygn",
+    "approvalNo": "SP20260802594",
+    "bizType": "销售报价审批",
+    "bizId": "SQ002",
+    "summary": "中交三航-搅拌船油耗监控项目",
+    "applicant": "吴红柳",
+    "submitTime": "2026-08-02 18:34:40",
+    "status": "待审批",
+    "approver": "",
+    "approveTime": "",
+    "approveRemark": ""
+  },
+  {
+    "id": "APmsbo08iop06s6",
+    "approvalNo": "SP20260802028",
+    "bizType": "销售报价审批",
+    "bizId": "SQmsbnusfw41yno",
+    "summary": "招商局集团-全流程测试项目-0802",
+    "applicant": "当前用户",
+    "submitTime": "2026-08-02 18:36:05",
+    "status": "已通过",
+    "approver": "总经理",
+    "approveTime": "2026-08-02 18:36:39",
+    "approveRemark": "同意，按方案执行"
+  },
+  {
+    "id": "APmsbo30q50vmyh",
+    "approvalNo": "SP20260802978",
+    "bizType": "销售实施审批",
+    "bizId": "SImsbo30q4sbrhh",
+    "summary": "全流程测试项目-0802-招商局集团",
+    "applicant": "当前用户",
+    "submitTime": "2026-08-02 18:38:15",
+    "status": "已通过",
+    "approver": "总经理",
+    "approveTime": "2026-08-02 18:38:38",
+    "approveRemark": "同意，生成提成与邮寄单"
+  }
+]

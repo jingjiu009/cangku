@@ -40,11 +40,16 @@ export default function QuotationTemplate() {
 
   const save = (d) => { setList(d); setData('quotationTemplates', d); };
 
-  // 产品分类选项（从物料信息中提取）
-  const allCategories = [...new Set(materialList.map(m => m.categoryName).filter(Boolean))];
-
-  // 产品版本
-  const allVersions = [...new Set(list.map(t => t.version).filter(Boolean))];
+  // 产品分类/产品版本选项（数据源：产品分类页面的 productCategories，一级=产品类别，二级=产品版本）
+  const productCats = getData('productCategories') || [];
+  const catIdToName = (id) => { const c = productCats.find(x => x.id === id); return c ? c.name : ''; };
+  // 产品分类选项（一级：产品类别）
+  const categoryOptions = productCats.filter(c => !c.parentId).map(c => c.name);
+  // 产品版本选项（二级：选中产品类别下的产品版本）
+  const versionsOf = (l1Name) => productCats
+    .filter(c => c.parentId && catIdToName(c.parentId) === l1Name)
+    .map(c => c.name);
+  const [selCategory, setSelCategory] = useState('');
 
   // 报价模板类别选项（从产品组成表获取）
   const productCompositions = getData('productCompositions') || [];
@@ -97,6 +102,7 @@ export default function QuotationTemplate() {
     setEditing(null);
     setItems([]);
     setTemplateCategory('');
+    setSelCategory('');
     form.resetFields();
     setModalOpen(true);
   };
@@ -106,6 +112,7 @@ export default function QuotationTemplate() {
     setEditing(record);
     setItems(record.items || []);
     setTemplateCategory(record.templateCategory || '');
+    setSelCategory(record.category || '');
     form.setFieldsValue(record);
     setModalOpen(true);
   };
@@ -241,7 +248,7 @@ export default function QuotationTemplate() {
       {/* 搜索栏 */}
       <div style={{ marginBottom: 16, display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
         <span>产品分类:</span>
-        <Select value={catFilter} onChange={setCatFilter} style={{ width: 160 }} placeholder="请选择产品分类" allowClear options={allCategories.map(c => ({ value: c, label: c }))} />
+        <Select value={catFilter} onChange={setCatFilter} style={{ width: 160 }} placeholder="请选择产品分类" allowClear options={categoryOptions.map(c => ({ value: c, label: c }))} />
         <span>产品名称:</span>
         <Input value={nameFilter} onChange={e => setNameFilter(e.target.value)} style={{ width: 180 }} placeholder="请输入产品名称" allowClear />
         <span>状态:</span>
@@ -282,12 +289,6 @@ export default function QuotationTemplate() {
           {/* 基本信息 */}
           <SectionTitle icon={<AppstoreOutlined />}>基本信息</SectionTitle>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px 24px', marginBottom: 20, paddingLeft: 11 }}>
-            <Form.Item name="name" label="产品名称" rules={[{ required: true, message: '请输入' }]} style={{ marginBottom: 0 }}>
-              <Input />
-            </Form.Item>
-            <Form.Item name="deviceModel" label="设备型号" rules={[{ required: true, message: '请选择' }]} style={{ marginBottom: 0 }}>
-              <Select placeholder="请选择设备型号" options={DEVICE_MODELS.map(m => ({ value: m, label: m }))} />
-            </Form.Item>
             <Form.Item label={<span><span style={{ color: '#ff4d4f' }}>*</span> 报价模板类别</span>} style={{ marginBottom: 0 }}>
               <Select
                 value={templateCategory}
@@ -307,11 +308,28 @@ export default function QuotationTemplate() {
                 options={templateCategoryOptions.map(c => ({ value: c, label: c }))}
               />
             </Form.Item>
+            <Form.Item name="deviceModel" label="设备型号" rules={[{ required: true, message: '请选择' }]} style={{ marginBottom: 0 }}>
+              <Select placeholder="请选择设备型号" options={DEVICE_MODELS.map(m => ({ value: m, label: m }))} />
+            </Form.Item>
             <Form.Item name="category" label="产品分类" rules={[{ required: true, message: '请选择' }]} style={{ marginBottom: 0 }}>
-              <Select placeholder="请选择" options={allCategories.map(c => ({ value: c, label: c }))} />
+              <Select
+                placeholder="请选择产品分类"
+                showSearch
+                optionFilterProp="label"
+                onChange={(v) => { setSelCategory(v); form.setFieldsValue({ version: undefined }); }}
+                options={categoryOptions.map(c => ({ value: c, label: c }))}
+              />
             </Form.Item>
             <Form.Item name="version" label="产品版本" style={{ marginBottom: 0 }}>
-              <Select placeholder="请选择" options={allVersions.map(v => ({ value: v, label: v }))} allowClear />
+              <Select
+                placeholder={selCategory ? '请选择产品版本' : '请先选择产品分类'}
+                disabled={!selCategory}
+                allowClear
+                options={versionsOf(selCategory).map(v => ({ value: v, label: v }))}
+              />
+            </Form.Item>
+            <Form.Item name="name" label="产品名称" rules={[{ required: true, message: '请输入' }]} style={{ marginBottom: 0 }}>
+              <Input />
             </Form.Item>
             <Form.Item name="status" label="状态" initialValue="启用" style={{ marginBottom: 0 }}>
               <Select options={STATUSES.map(s => ({ value: s, label: s }))} />

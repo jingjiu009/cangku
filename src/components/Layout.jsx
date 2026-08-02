@@ -6,6 +6,7 @@ import {
   SearchOutlined, BarChartOutlined, AppstoreOutlined, HomeOutlined,
   PartitionOutlined, StockOutlined, DollarOutlined, SendOutlined, CarOutlined,
   EditOutlined, CheckOutlined, FileProtectOutlined, SolutionOutlined,
+  AppstoreAddOutlined, AuditOutlined,
 } from '@ant-design/icons';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 
@@ -52,22 +53,15 @@ const menuItems = [
       { key: '/product-composition', icon: <SolutionOutlined />, label: '产品组成表' },
       { key: '/quotation-template', icon: <FileProtectOutlined />, label: '报价模板管理' },
       { key: '/sales-quotation', icon: <FileTextOutlined />, label: '销售报价' },
+      { key: '/approval-pool', icon: <AuditOutlined />, label: '审批池' },
       { key: '/sales-implementation', icon: <EditOutlined />, label: '销售实施申请单' },
-      { key: '/sales-delivery', icon: <CarOutlined />, label: '销售发货' },
-      { key: '/equipment-mailing', icon: <SendOutlined />, label: '设备邮寄' }
+      { key: '/equipment-mailing', icon: <SendOutlined />, label: '设备邮寄' },
     ],
   },
   {
     key: 'finance', label: '财务管理', type: 'group',
     children: [
-      { key: '/sales-outbound', icon: <ExportOutlined />, label: '销售出库（成本）' },
-      { key: '/revenue-stats', icon: <DollarOutlined />, label: '营收统计' },
-    ],
-  },
-  {
-    key: 'query', label: '查询报表', type: 'group',
-    children: [
-      { key: '/reports', icon: <BarChartOutlined />, label: '统计报表' },
+      { key: '/commission-manage', icon: <DollarOutlined />, label: '销售提成' },
     ],
   },
   {
@@ -77,6 +71,8 @@ const menuItems = [
       { key: '/other-io', icon: <ImportOutlined />, label: '其它出入库申请' },
       { key: '/inventory-ledger', icon: <UnorderedListOutlined />, label: '库存批次台账' },
       { key: '/monthly-check', icon: <CalendarOutlined />, label: '年度盘点' },
+      { key: '/product-classify', icon: <AppstoreAddOutlined />, label: '产品分类' },
+      { key: '/reports', icon: <BarChartOutlined />, label: '统计报表' },
     ],
   },
 ];
@@ -95,7 +91,7 @@ export default function AppLayout() {
           theme="dark"
           mode="inline"
           selectedKeys={[location.pathname]}
-          defaultOpenKeys={['material-mgmt', 'purchase', 'inventory', 'outbound', 'sales', 'finance', 'query', 'backup']}
+          defaultOpenKeys={['material-mgmt', 'purchase', 'inventory', 'outbound', 'sales', 'finance', 'backup']}
           items={menuItems}
           onClick={({ key }) => navigate(key)}
         />

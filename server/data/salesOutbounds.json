@@ -70,5 +70,23 @@
     "installCost": 1800,
     "materialCost": 19,
     "travelCost": 720
+  },
+  {
+    "id": "SO-TEST-0802",
+    "outboundTime": "2026-08-02 10:42:28",
+    "outboundNo": "TEST20260802001",
+    "productCode": "cphc000003",
+    "quantity": 1,
+    "productVersion": "货舱监控-珠电版",
+    "productCategory": "货舱监控",
+    "implementNo": "SI001",
+    "salesperson": "吴红柳",
+    "customer": "宁波明州航运",
+    "vesselName": "明州8号",
+    "actualPrice": 236000,
+    "equipmentCost": 200000,
+    "installCost": 10000,
+    "materialCost": 5000,
+    "travelCost": 2000
   }
 ]

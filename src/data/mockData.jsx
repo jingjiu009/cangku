@@ -30,6 +30,9 @@ const TABLE_MAP = {
   paymentTemplates: 'paymentTemplates',
   salesQuotations: 'salesQuotations',
   productCompositions: 'productCompositions',
+  productCategories: 'productCategories',
+  approvalPool: 'approvalPool',
+  commissionRecords: 'commissionRecords',
 };
 
 // 从后端获取所有数据，存入 localStorage 缓存
