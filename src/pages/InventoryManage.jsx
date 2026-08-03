@@ -16,7 +16,7 @@ export default function InventoryManage() {
   const [assemblerFilter, setAssemblerFilter] = useState('');
   const [componentNameFilter, setComponentNameFilter] = useState('all');
 
-  // ===== 套装库存 =====
+  // ===== 装配成品库存 =====
   // 从装配成品入库记录中读取已组装的成品
   const finishedProductsRaw = assemblyOutbounds
     .filter(r => r.direction === '入库' && r.type === '成品入库' && (r.status === '已组装' || r.status === '已处理'))
@@ -86,7 +86,7 @@ export default function InventoryManage() {
     return componentNameFilter === 'all' || c.materialName === componentNameFilter;
   });
 
-  // 套装库存列
+  // 装配成品库存列
   const finishedColumns = [
     { title: '序号', width: 60, render: (_, __, i) => i + 1 },
     { title: '成品名称', dataIndex: 'productName', width: 140, render: v => v || '-' },
@@ -148,7 +148,7 @@ export default function InventoryManage() {
   return (
     <Card>
       <Tabs activeKey={activeTab} onChange={setActiveTab} items={[
-        { key: 'finished', label: '套装库存' },
+        { key: 'finished', label: '装配成品库存' },
         { key: 'component', label: '零配件库存' },
       ]} />
 

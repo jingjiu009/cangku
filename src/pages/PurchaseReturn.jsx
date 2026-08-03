@@ -129,7 +129,8 @@ export default function PurchaseReturn() {
     const inboundList = getData('purchaseInbounds') || [];
     if (inboundList.length > 0) {
       const updatedInbounds = inboundList.map(r => {
-        if (r.orderNo !== selectedOrder.orderNo) return r;
+        // 订单号+询价单号双重匹配，避免同号订单错配
+        if (r.orderNo !== selectedOrder.orderNo || (r.demandNo || '') !== (selectedOrder.demandNo || '')) return r;
         const items = (r.items || []).map(it => {
           const returnedItem = validItems.find(vi => vi.materialCode === it.materialCode);
           const returnQty = returnedItem ? returnedItem.returnQty : 0;
@@ -140,7 +141,7 @@ export default function PurchaseReturn() {
           };
         });
         const allComplete = items.every(it => (it.expectedQty || 0) - (it.inboundQty || 0) <= 0);
-        return { ...r, items, status: allComplete ? '已入库' : '待入库' };
+        return { ...r, items, status: allComplete ? '已入库' : (items.some(it => (it.inboundQty || 0) > 0) ? '部分入库' : '待入库') };
       });
       setData('purchaseInbounds', updatedInbounds);
     }

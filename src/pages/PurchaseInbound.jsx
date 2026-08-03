@@ -16,10 +16,10 @@ export default function PurchaseInbound() {
     const inboundList = getData('purchaseInbounds') || [];
     let changed = false;
 
-    // 补偿生成
-    const paidOrders = orders.filter(o => o.status === '已付款待入库');
-    const existingOrderNos = new Set(inboundList.map(r => r.orderNo));
-    const missing = paidOrders.filter(o => !existingOrderNos.has(o.orderNo));
+    // 补偿生成（订单号+询价单号双重匹配）
+    const paidOrders = orders.filter(o => o.status === '待入库');
+    const existingKeys = new Set(inboundList.map(r => (r.orderNo || '') + '_' + (r.demandNo || '')));
+    const missing = paidOrders.filter(o => !existingKeys.has((o.orderNo || '') + '_' + (o.demandNo || '')));
     const now = dayjs().format('YYYY-MM-DD HH:mm:ss');
     let prefix = 'CGRK' + dayjs().format('YYYYMMDD');
     let existCount = inboundList.filter(r => r.inboundNo && r.inboundNo.startsWith(prefix)).length;

@@ -80,6 +80,7 @@ export default function ApprovalPool() {
   const [current, setCurrent] = useState(null);
   const [approveResult, setApproveResult] = useState('pass');
   const [approveRemark, setApproveRemark] = useState('');
+  const [readOnly, setReadOnly] = useState(false); // true=查看模式（已处理记录）
   const [expandedVessels, setExpandedVessels] = useState([]);
 
   // 关联的销售报价数据
@@ -124,6 +125,14 @@ export default function ApprovalPool() {
     setCurrent(r);
     setApproveResult('pass');
     setApproveRemark('');
+    setReadOnly(false);
+    setApproveOpen(true);
+  };
+
+  // 查看已处理记录（只读）
+  const openView = (r) => {
+    setCurrent(r);
+    setReadOnly(true);
     setApproveOpen(true);
   };
 
@@ -383,6 +392,9 @@ export default function ApprovalPool() {
           {r.status === '待审批' && (
             <Button type="link" size="small" icon={<CheckCircleOutlined />} onClick={() => openApprove(r)}>审批</Button>
           )}
+          {r.status !== '待审批' && (
+            <Button type="link" size="small" icon={<SearchOutlined />} onClick={() => openView(r)}>查看</Button>
+          )}
         </Space>
       ),
     },
@@ -426,15 +438,16 @@ export default function ApprovalPool() {
         size="middle"
       />
 
-      {/* 审批弹窗 */}
+      {/* 审批/查看弹窗 */}
       <Modal
-        title={<span><AuditOutlined style={{ color: '#1677ff', marginRight: 8 }} />审批处理</span>}
+        title={<span><AuditOutlined style={{ color: '#1677ff', marginRight: 8 }} />{readOnly ? '审批详情' : '审批处理'}</span>}
         open={approveOpen}
         onOk={handleApprove}
         onCancel={() => setApproveOpen(false)}
         okText="确认审批"
         cancelText="取消"
         width={1560}
+        footer={readOnly ? <Button onClick={() => setApproveOpen(false)}>关闭</Button> : undefined}
       >
         {current && (
           <div style={{ display: 'flex', gap: 16, marginTop: 8, alignItems: 'stretch' }}>
@@ -554,23 +567,27 @@ export default function ApprovalPool() {
                 </>
               );
             })()}
-            <div style={{ marginBottom: 12 }}>
-              <span style={{ marginRight: 8 }}>审批结果</span>
-              <Radio.Group value={approveResult} onChange={e => setApproveResult(e.target.value)}>
-                <Radio value="pass" style={{ color: '#52c41a' }}>通过</Radio>
-                <Radio value="reject" style={{ color: '#ff4d4f' }}>驳回</Radio>
-              </Radio.Group>
-            </div>
-            <div>
-              <span style={{ marginRight: 8 }}>审批意见</span>
-              <Input.TextArea
-                rows={3}
-                placeholder={approveResult === 'pass' ? '请输入审批意见（如：同意，按方案执行）' : '请输入驳回原因'}
-                value={approveRemark}
-                onChange={e => setApproveRemark(e.target.value)}
-                style={{ marginTop: 8 }}
-              />
-            </div>
+            {!readOnly && (
+              <>
+                <div style={{ marginBottom: 12 }}>
+                  <span style={{ marginRight: 8 }}>审批结果</span>
+                  <Radio.Group value={approveResult} onChange={e => setApproveResult(e.target.value)}>
+                    <Radio value="pass" style={{ color: '#52c41a' }}>通过</Radio>
+                    <Radio value="reject" style={{ color: '#ff4d4f' }}>驳回</Radio>
+                  </Radio.Group>
+                </div>
+                <div>
+                  <span style={{ marginRight: 8 }}>审批意见</span>
+                  <Input.TextArea
+                    rows={3}
+                    placeholder={approveResult === 'pass' ? '请输入审批意见（如：同意，按方案执行）' : '请输入驳回原因'}
+                    value={approveRemark}
+                    onChange={e => setApproveRemark(e.target.value)}
+                    style={{ marginTop: 8 }}
+                  />
+                </div>
+              </>
+            )}
             </div>
             <CounterSignPanel flow={(current.countersignFlow && current.countersignFlow.length) ? current.countersignFlow : defaultCountersign(current)} />
           </div>

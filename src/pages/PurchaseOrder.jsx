@@ -4,8 +4,8 @@ import { SearchOutlined, PrinterOutlined, UploadOutlined, EyeOutlined, SettingOu
 import { getData, setData, genId } from '../data/mockData';
 import dayjs from 'dayjs';
 
-const ORDER_STATUS = ['待付款', '对公待打印', '线上待传凭证', '已付款待入库', '部分入库', '全部入库', '已作废'];
-const STATUS_COLOR = { '待付款': 'orange', '对公待打印': 'blue', '线上待传凭证': 'cyan', '已付款待入库': 'processing', '部分入库': 'warning', '全部入库': 'success', '已作废': 'default' };
+const ORDER_STATUS = ['待采购', '采购中', '待入库', '部分入库', '全部入库', '已作废'];
+const STATUS_COLOR = { '待采购': 'geekblue', '采购中': 'cyan', '待入库': 'processing', '部分入库': 'warning', '全部入库': 'success', '已作废': 'default' };
 
 export default function PurchaseOrder() {
   const [list, setList] = useState(getData('purchaseOrders') || []);
@@ -80,16 +80,11 @@ export default function PurchaseOrder() {
   const handlePrint = () => {
     const el = printRef.current;
     if (!el) return;
-    // 先更新状态，再打印
-    const now = dayjs().format('YYYY-MM-DD HH:mm:ss');
-    const updated = list.map(o => o.orderNo === printOrder.orderNo ? { ...o, status: '已付款待入库', updateTime: now } : o);
-    save(updated);
-    // 自动生成待入库单
-    autoGenerateInbound(printOrder);
+    // 纯打印功能，不改变订单状态
     const pw = window.open('', '_blank');
     pw.document.write('<html><head><title>' + templateSettings.printTitle + '</title><style>body{font-family:SimSun,serif;padding:40px}h1{text-align:center;margin-bottom:20px}table{width:100%;border-collapse:collapse;margin:16px 0}th,td{border:1px solid #333;padding:8px 12px}th{background:#f5f5f5}</style></head><body>' + el.innerHTML + '</body></html>');
     pw.document.close(); pw.print();
-    message.success('已打印，已生成待入库单'); setPrintOpen(false);
+    message.success('已打印'); setPrintOpen(false);
   };
 
   const openUploadModal = (order) => {
@@ -100,7 +95,7 @@ export default function PurchaseOrder() {
 
   const handleUploadSubmit = () => {
     if (!uploadForm.platform || !uploadForm.orderNo) { message.warning('请填写电商平台和订单号'); return; }
-    const updatedOrder = { ...uploadOrder, paymentMethod: 'ecommerce', paymentInfo: { ...uploadForm, uploadTime: dayjs().format('YYYY-MM-DD HH:mm:ss') }, status: '已付款待入库', updateTime: dayjs().format('YYYY-MM-DD HH:mm:ss') };
+    const updatedOrder = { ...uploadOrder, paymentMethod: 'ecommerce', paymentInfo: { ...uploadForm, uploadTime: dayjs().format('YYYY-MM-DD HH:mm:ss') }, status: '待入库', updateTime: dayjs().format('YYYY-MM-DD HH:mm:ss') };
     save(list.map(o => o.orderNo !== uploadOrder.orderNo ? o : updatedOrder));
     autoGenerateInbound(updatedOrder);
     message.success('凭证已上传，已生成待入库单'); setUploadOpen(false);
@@ -174,11 +169,9 @@ export default function PurchaseOrder() {
       const o = record.order;
       return (
         <Space>
-          {(o.status === '待付款') && <><Button type="link" size="small" icon={<PrinterOutlined />} onClick={() => openPrintModal(o)}>打印付款单</Button><Button type="link" size="small" icon={<UploadOutlined />} onClick={() => openUploadModal(o)}>上传凭证</Button></>}
-          {o.status === '对公待打印' && <Button type="link" size="small" icon={<PrinterOutlined />} onClick={() => openPrintModal(o)}>打印付款单</Button>}
-          {o.status === '线上待传凭证' && <Button type="link" size="small" icon={<UploadOutlined />} onClick={() => openUploadModal(o)}>上传凭证</Button>}
-          {['已付款待入库', '部分入库', '全部入库'].includes(o.status) && <Button type="link" size="small" icon={<EyeOutlined />} onClick={() => openViewModal(o)}>查看详情</Button>}
-          {o.status === '待付款' && <Button type="link" size="small" danger onClick={() => { save(list.map(x => x.orderNo === o.orderNo ? { ...x, status: '已作废', updateTime: dayjs().format('YYYY-MM-DD HH:mm:ss') } : x)); message.success('已作废'); }}>作废</Button>}
+          {['待采购', '采购中'].includes(o.status) && <><Button type="link" size="small" icon={<PrinterOutlined />} onClick={() => openPrintModal(o)}>打印付款单</Button><Button type="link" size="small" icon={<UploadOutlined />} onClick={() => openUploadModal(o)}>上传凭证</Button></>}
+          {['待入库', '部分入库', '全部入库'].includes(o.status) && <Button type="link" size="small" icon={<EyeOutlined />} onClick={() => openViewModal(o)}>查看详情</Button>}
+          {['待采购', '采购中'].includes(o.status) && <Button type="link" size="small" danger onClick={() => { save(list.map(x => x.orderNo === o.orderNo ? { ...x, status: '已作废', updateTime: dayjs().format('YYYY-MM-DD HH:mm:ss') } : x)); message.success('已作废'); }}>作废</Button>}
         </Space>
       );
     }},

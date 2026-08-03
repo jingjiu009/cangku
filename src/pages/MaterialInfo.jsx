@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
-import { Table, Button, Modal, Form, Select, Input, InputNumber, Card, message, Space, Tag, Upload, Divider, Row, Col, DatePicker } from 'antd';
-import { PlusOutlined, SearchOutlined, UploadOutlined, DeleteOutlined, ShopOutlined, UserAddOutlined } from '@ant-design/icons';
+import { Table, Button, Modal, Form, Select, Input, InputNumber, Card, message, Space, Tag, Upload, Divider, Row, Col, DatePicker, Tree } from 'antd';
+import { PlusOutlined, SearchOutlined, UploadOutlined, DeleteOutlined, ShopOutlined, UserAddOutlined, FolderOutlined } from '@ant-design/icons';
 import { getData, setData, genId } from '../data/mockData';
+import MaterialCategory from './MaterialCategory';
 import dayjs from 'dayjs';
 
 const MATERIAL_ATTRIBUTES = ['成品', '半成品', '零配件', '材料', '其它'];
@@ -10,13 +11,16 @@ const STATUSES = ['启用', '停用'];
 
 export default function MaterialInfo() {
   const [materials, setMaterials] = useState(getData('materialInfos') || []);
-  const categories = getData('materialCategories') || [];
+  const [categories, setCategories] = useState(getData('materialCategories') || []);
 
   // 搜索条件
-  const [catFilter, setCatFilter] = useState('');
+  const [selectedCatId, setSelectedCatId] = useState('all'); // 左侧分类筛选：all=全部
   const [nameFilter, setNameFilter] = useState('');
   const [mfrFilter, setMfrFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
+
+  // 分类管理弹窗
+  const [catManageOpen, setCatManageOpen] = useState(false);
 
   // 弹窗
   const [modalOpen, setModalOpen] = useState(false);
@@ -100,12 +104,39 @@ export default function MaterialInfo() {
 
   // 过滤
   const filteredList = materials.filter(m => {
-    const matchCat = !catFilter || m.categoryName === catFilter;
+    // 左侧分类筛选：一级分类包含其所有二级分类物料，二级分类只匹配自身
+    let matchCat = true;
+    if (selectedCatId && selectedCatId !== 'all') {
+      const cat = categories.find(c => c.id === selectedCatId);
+      if (cat) {
+        if (!cat.parentId || cat.parentId === cat.id) {
+          const childNames = categories.filter(c => c.parentId === cat.id && c.id !== cat.id).map(c => c.name);
+          matchCat = childNames.includes(m.categoryName);
+        } else {
+          matchCat = m.categoryName === cat.name;
+        }
+      }
+    }
     const matchName = !nameFilter || m.name.includes(nameFilter);
     const matchMfr = !mfrFilter || (m.manufacturerShort || '').includes(mfrFilter);
     const matchStatus = !statusFilter || m.status === statusFilter;
     return matchCat && matchName && matchMfr && matchStatus;
   });
+
+  // 左侧分类树数据（全部物料 + 一级/二级分类）
+  const catTreeData = categories
+    .filter(c => !c.parentId || c.parentId === c.id)
+    .map(r => ({
+      key: r.id,
+      title: r.name,
+      children: categories.filter(c => c.parentId === r.id && c.id !== r.id).map(ch => ({ key: ch.id, title: ch.name })),
+    }));
+
+  // 分类管理弹窗关闭后刷新数据
+  const refreshData = () => {
+    setMaterials(getData('materialInfos') || []);
+    setCategories(getData('materialCategories') || []);
+  };
 
   // 获取分类层级路径
   const getCategoryPath = (categoryId, cats = categories) => {
@@ -273,25 +304,48 @@ export default function MaterialInfo() {
 
   return (
     <Card>
-      {/* 搜索区域 */}
-      <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Space wrap>
-          <Select placeholder="物料类别" value={catFilter} onChange={setCatFilter} style={{ width: 140 }} allowClear>
-            {allCategories.map(c => <Select.Option key={c.id} value={c.name}>{c.fullPath}</Select.Option>)}
-          </Select>
-          <Input placeholder="物料名称" value={nameFilter} onChange={e => setNameFilter(e.target.value)} style={{ width: 150 }} allowClear />
-          <Input placeholder="生产厂家简称" value={mfrFilter} onChange={e => setMfrFilter(e.target.value)} style={{ width: 150 }} allowClear />
-          <Select placeholder="状态" value={statusFilter} onChange={setStatusFilter} style={{ width: 100 }} allowClear>
-            {STATUSES.map(s => <Select.Option key={s} value={s}>{s}</Select.Option>)}
-          </Select>
-          <Button type="primary" onClick={() => {}}>查询</Button>
-          <Button onClick={() => { setCatFilter(''); setNameFilter(''); setMfrFilter(''); setStatusFilter(''); }}>重置</Button>
-        </Space>
-        <Button type="primary" icon={<PlusOutlined />} onClick={openAddModal}>新增</Button>
-      </div>
+      <div style={{ display: 'flex', gap: 16 }}>
+        {/* ===== 左侧：物料分类树 ===== */}
+        <div style={{ width: 220, flexShrink: 0, borderRight: '1px solid #f0f0f0', paddingRight: 16 }}>
+          <style>{`
+            .category-tree .ant-tree-node-content-wrapper {
+              margin-left: -24px;
+              padding-left: 28px;
+            }
+          `}</style>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}>
+            <Button size="small" type="link" icon={<FolderOutlined />} onClick={() => setCatManageOpen(true)}>管理分类</Button>
+          </div>
+          <Tree
+            className="category-tree"
+            treeData={[{ key: 'all', title: '全部物料' }, ...catTreeData]}
+            selectedKeys={[selectedCatId]}
+            defaultExpandAll
+            blockNode
+            onSelect={(keys) => setSelectedCatId(keys[0] || 'all')}
+          />
+          <div style={{ marginTop: 12, fontSize: 12, color: '#999' }}>点击分类筛选物料</div>
+        </div>
 
-      {/* 列表 */}
-      <Table columns={columns} dataSource={filteredList} rowKey="id" pagination={{ pageSize: 10 }} scroll={{ x: 1400 }} />
+        {/* ===== 右侧：物料列表 ===== */}
+        <div style={{ flex: 1, minWidth: 0 }}>
+          {/* 搜索区域 */}
+          <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Space wrap>
+              <Input placeholder="物料名称" value={nameFilter} onChange={e => setNameFilter(e.target.value)} style={{ width: 150 }} allowClear />
+              <Input placeholder="生产厂家简称" value={mfrFilter} onChange={e => setMfrFilter(e.target.value)} style={{ width: 150 }} allowClear />
+              <Select placeholder="状态" value={statusFilter} onChange={setStatusFilter} style={{ width: 100 }} allowClear>
+                {STATUSES.map(s => <Select.Option key={s} value={s}>{s}</Select.Option>)}
+              </Select>
+              <Button onClick={() => { setNameFilter(''); setMfrFilter(''); setStatusFilter(''); }}>重置</Button>
+            </Space>
+            <Button type="primary" icon={<PlusOutlined />} onClick={openAddModal}>新增</Button>
+          </div>
+
+          {/* 列表 */}
+          <Table columns={columns} dataSource={filteredList} rowKey="id" pagination={{ pageSize: 10 }} scroll={{ x: 1400 }} />
+        </div>
+      </div>
 
       {/* 新增/编辑弹窗 */}
       <Modal
@@ -622,6 +676,18 @@ export default function MaterialInfo() {
           )}
           </>
         )}
+      </Modal>
+
+      {/* 分类管理弹窗（内嵌物料分类管理） */}
+      <Modal
+        title="物料分类管理"
+        open={catManageOpen}
+        onCancel={() => { setCatManageOpen(false); refreshData(); }}
+        footer={null}
+        width={900}
+        styles={{ body: { maxHeight: '70vh', overflowY: 'auto' } }}
+      >
+        <MaterialCategory />
       </Modal>
     </Card>
   );

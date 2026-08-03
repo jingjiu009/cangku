@@ -3,7 +3,7 @@ import {
   TeamOutlined, DatabaseOutlined, FileSearchOutlined,
   FileTextOutlined, ImportOutlined, ExportOutlined, BarcodeOutlined,
   UnorderedListOutlined, CalendarOutlined, SafetyCertificateOutlined,
-  SearchOutlined, BarChartOutlined, AppstoreOutlined, HomeOutlined,
+  SearchOutlined, BarChartOutlined, HomeOutlined,
   PartitionOutlined, StockOutlined, DollarOutlined, SendOutlined, CarOutlined,
   EditOutlined, CheckOutlined, FileProtectOutlined, SolutionOutlined,
   AppstoreAddOutlined, AuditOutlined,
@@ -16,8 +16,7 @@ const menuItems = [
   {
     key: 'material-mgmt', label: '物料基础信息管理', type: 'group',
     children: [
-      { key: '/material-category', icon: <AppstoreOutlined />, label: '物料分类' },
-      { key: '/material-info', icon: <DatabaseOutlined />, label: '物料信息' },
+      { key: '/material-info', icon: <DatabaseOutlined />, label: '物料管理' },
       { key: '/warehouse', icon: <HomeOutlined />, label: '仓库管理' },
       { key: '/supplier', icon: <TeamOutlined />, label: '供应商信息' },
     ],
@@ -26,9 +25,8 @@ const menuItems = [
     key: 'purchase', label: '采购管理', type: 'group',
     children: [
       { key: '/purchase-request', icon: <FileTextOutlined />, label: '采购申请' },
-      { key: '/purchase-demand', icon: <UnorderedListOutlined />, label: '采购需求单' },
-      { key: '/purchase-order', icon: <FileProtectOutlined />, label: '采购订单' },
-      { key: '/purchase-inbound', icon: <ImportOutlined />, label: '采购入库' },
+      { key: '/purchase-demand', icon: <UnorderedListOutlined />, label: '采购询价' },
+      { key: '/purchase-inbound-detail', icon: <ImportOutlined />, label: '入库明细' },
       { key: '/purchase-return', icon: <ExportOutlined />, label: '采购退货' },
     ],
   },
@@ -44,7 +42,8 @@ const menuItems = [
   {
     key: 'outbound', label: '装配管理', type: 'group',
     children: [
-      { key: '/assembly-outbound', icon: <ExportOutlined />, label: '成品组装' },
+      { key: '/requisition-apply', icon: <ExportOutlined />, label: '领用申请' },
+      { key: '/assembly-outbound', icon: <ExportOutlined />, label: '装配库' },
     ],
   },
   {

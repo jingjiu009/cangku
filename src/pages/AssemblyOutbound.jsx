@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react';
-import { Table, Button, Modal, Form, Select, InputNumber, Input, Card, message, Space, Tag, Tabs, Tree, DatePicker, AutoComplete } from 'antd';
-import { PlusOutlined, SearchOutlined, ScanOutlined, CheckCircleOutlined, BarcodeOutlined, FolderOutlined } from '@ant-design/icons';
+import { Table, Button, Modal, Form, Select, InputNumber, Input, Card, message, Space, Tag, Tabs, DatePicker, AutoComplete } from 'antd';
+import { PlusOutlined, SearchOutlined, ScanOutlined, CheckCircleOutlined, BarcodeOutlined } from '@ant-design/icons';
 import { getData, setData, genId } from '../data/mockData';
 import dayjs from 'dayjs';
 
@@ -52,42 +52,25 @@ export default function AssemblyOutbound() {
     { title: '当前库存数量', dataIndex: 'stockQty', width: 120, align: 'center', render: v => <span style={{ fontWeight: 'bold', color: v > 0 ? '#1677ff' : '#ff4d4f' }}>{v}</span> },
   ];
 
-  // ===== Tab2: 物料出入库 =====
+  // ===== Tab2: 成品入库记录（物料申领已独立至「领用申请」页面） =====
   const [ioNoFilter, setIoNoFilter] = useState('');
-  const [ioDirFilter, setIoDirFilter] = useState('all');
   const [ioStatusFilter, setIoStatusFilter] = useState('all');
 
-  const ioRecords_list = list.filter(r => r.status !== '已组装' && (r.direction === '出库' || (r.direction === '入库' && r.type === '成品入库')));
+  const ioRecords_list = list.filter(r => r.status !== '已组装' && r.direction === '入库' && r.type === '成品入库');
   const filteredIO = ioRecords_list.filter(r => {
     const matchNo = !ioNoFilter || r.orderNo.includes(ioNoFilter);
-    const matchDir = ioDirFilter === 'all' || r.direction === ioDirFilter;
     const matchStatus = ioStatusFilter === 'all' || r.status === ioStatusFilter;
-    return matchNo && matchDir && matchStatus;
+    return matchNo && matchStatus;
   });
 
   const ioColumns = [
     { title: '序号', width: 60, render: (_, __, i) => i + 1 },
     { title: '发起时间', dataIndex: 'createTime', width: 170 },
-    { title: '方向', dataIndex: 'direction', width: 80, render: v => <Tag color={v === '出库' ? 'blue' : 'green'}>{v === '出库' ? '物料申领' : '成品入库'}</Tag> },
     { title: '单号', dataIndex: 'orderNo', width: 170 },
     { title: '类型', dataIndex: 'type', width: 100 },
     {
-      title: '产品/物料', width: 240,
-      render: (_, r) => {
-        if (r.productName) return <Tag style={{ borderRadius: 4 }}>{r.productName}</Tag>;
-        const items = r.items || [];
-        if (items.length === 0) return '-';
-        const shown = items.slice(0, 3);
-        const rest = items.length - 3;
-        return (
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
-            {shown.map((it, i) => (
-              <Tag key={i} style={{ margin: 0, borderRadius: 4, fontSize: 12 }}>{it.materialName}</Tag>
-            ))}
-            {rest > 0 && <span style={{ color: '#8c8c8c', fontSize: 12, lineHeight: '22px' }}>...共{items.length}种</span>}
-          </div>
-        );
-      },
+      title: '产品', width: 240,
+      render: (_, r) => r.productName ? <Tag style={{ borderRadius: 4 }}>{r.productName}</Tag> : '-',
     },
     { title: '成品条码', dataIndex: 'productBarcode', width: 180, render: v => v ? <span style={{ fontFamily: 'monospace' }}>{v}</span> : '-' },
     { title: '数量', dataIndex: 'materialQty', width: 80 },
@@ -169,89 +152,6 @@ export default function AssemblyOutbound() {
     });
     setData('ioProcessQueue', ioQueue);
     message.success('已推送至出入库办理，等待仓管员扫码入库');
-  };
-
-  // ===== 物料申领弹窗 =====
-  const [outboundModalOpen, setOutboundModalOpen] = useState(false);
-  const [outboundForm] = Form.useForm();
-  const [outboundItems, setOutboundItems] = useState([]);
-  const [selectMaterialOpen, setSelectMaterialOpen] = useState(false);
-  const [materialSearch, setMaterialSearch] = useState('');
-  const [selectCatFilter, setSelectCatFilter] = useState(null);
-  const [selectedMaterialKeys, setSelectedMaterialKeys] = useState([]);
-
-  // 构建物料分类树
-  const categoryList = getData('materialCategories') || [];
-  const buildCategoryTree = (list) => {
-    const roots = list.filter(c => !c.parentId);
-    return roots.map(root => ({
-      key: root.id,
-      title: root.name,
-      icon: <FolderOutlined />,
-      children: list.filter(c => c.parentId === root.id).map(ch => ({
-        key: ch.id,
-        title: ch.name,
-        icon: <FolderOutlined />,
-        children: [],
-      })),
-    }));
-  };
-  const categoryTree = buildCategoryTree(categoryList);
-
-  // 过滤选择物料列表
-  const filteredSelectMaterials = materialInfos.filter(m => {
-    const matchSearch = !materialSearch || m.name.includes(materialSearch) || m.code?.includes(materialSearch);
-    const matchCat = !selectCatFilter || m.categoryName === categoryList.find(c => c.id === selectCatFilter)?.name;
-    return matchSearch && matchCat;
-  });
-
-  const openOutboundModal = () => {
-    setOutboundItems([]); outboundForm.resetFields();
-    outboundForm.setFieldsValue({ outboundType: '组装产品' }); setOutboundModalOpen(true);
-  };
-  const openSelectMaterial = () => {
-    setMaterialSearch(''); setSelectCatFilter(null); setSelectedMaterialKeys(outboundItems.map(i => i.id)); setSelectMaterialOpen(true);
-  };
-  const confirmSelectMaterial = () => {
-    if (selectedMaterialKeys.length === 0) {
-      message.warning('请选择至少一个物料');
-      return;
-    }
-    const selected = materialInfos.filter(m => selectedMaterialKeys.includes(m.id));
-    const existIds = new Set(outboundItems.map(i => i.id));
-    const newItems = selected
-      .filter(m => !existIds.has(m.id))
-      .map(m => ({ id: m.id, materialName: m.name, materialCode: m.code, attribute: m.attribute, unit: m.unit || '个', model: m.model || '-', manufacturer: m.manufacturerShort || m.manufacturer || '-', qty: 1 }));
-    if (newItems.length === 0) {
-      message.warning('所选物料已全部添加');
-      return;
-    }
-    setOutboundItems([...outboundItems.filter(i => existIds.has(i.id)), ...newItems]);
-    setSelectMaterialOpen(false);
-    message.success(`已添加 ${newItems.length} 个物料`);
-  };
-  const removeOutboundItem = (id) => setOutboundItems(outboundItems.filter(i => i.id !== id));
-  const updateOutboundQty = (id, qty) => setOutboundItems(outboundItems.map(i => i.id === id ? { ...i, qty: qty || 0 } : i));
-  const handleOutboundSave = (submit) => {
-    outboundForm.validateFields().then(v => {
-      if (outboundItems.length === 0) { message.warning('请先添加领用物料'); return; }
-      const totalQty = outboundItems.reduce((sum, i) => sum + (i.qty || 0), 0);
-      const now = dayjs().format('YYYY-MM-DD HH:mm:ss');
-      const orderNo = genOrderNo();
-      save([...list, { orderNo, direction: '出库', type: v.outboundType || '组装产品', materialQty: totalQty, applicant: '装配人员', status: submit ? '待处理' : '草稿', createTime: now, items: outboundItems }]);
-      // 提交时同步写入 ioProcessQueue（出入库办理页面依赖此数据）
-      if (submit) {
-        const ioQueue = getData('ioProcessQueue') || [];
-        ioQueue.push({
-          id: genId('IQ'), orderNo, direction: '出库', type: v.outboundType || '组装产品',
-          source: '装配申领', quantity: totalQty,
-          applicant: '装配人员', applyTime: now, status: '待处理',
-          items: outboundItems.map(i => ({ ...i, requestQty: i.qty, outboundQty: 0 })),
-        });
-        setData('ioProcessQueue', ioQueue);
-      }
-      message.success(submit ? '已提交' : '草稿已保存'); setOutboundModalOpen(false);
-    });
   };
 
   // ===== 成品装配弹窗 =====
@@ -374,11 +274,10 @@ export default function AssemblyOutbound() {
     <Card>
       <Tabs activeKey={activeTab} onChange={setActiveTab} items={[
         { key: 'material', label: '物料库存' },
-        { key: 'io', label: '出入库申请记录' },
+        { key: 'io', label: '成品入库记录' },
         { key: 'product', label: '成品库存' },
       ]} />
       <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
-        <Button type="primary" icon={<PlusOutlined />} onClick={openOutboundModal}>物料申领</Button>
         <Button type="primary" style={{ background: '#722ed1', borderColor: '#722ed1' }} icon={<PlusOutlined />} onClick={openAssembleModal}>成品装配</Button>
       </div>
 
@@ -404,17 +303,12 @@ export default function AssemblyOutbound() {
           <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
             <Space wrap>
               <Input placeholder="单号" value={ioNoFilter} onChange={e => setIoNoFilter(e.target.value)} style={{ width: 180 }} allowClear />
-              <Select value={ioDirFilter} onChange={setIoDirFilter} style={{ width: 120 }}>
-                <Select.Option value="all">全部方向</Select.Option>
-                <Select.Option value="出库">物料申领</Select.Option>
-                <Select.Option value="入库">成品入库</Select.Option>
-              </Select>
               <Select value={ioStatusFilter} onChange={setIoStatusFilter} style={{ width: 120 }}>
                 <Select.Option value="all">全部状态</Select.Option>
                 {FLOW_STATUSES.map(s => <Select.Option key={s} value={s}>{s}</Select.Option>)}
               </Select>
               <Button type="primary" icon={<SearchOutlined />}>查询</Button>
-              <Button onClick={() => { setIoNoFilter(''); setIoDirFilter('all'); setIoStatusFilter('all'); }}>重置</Button>
+              <Button onClick={() => { setIoNoFilter(''); setIoStatusFilter('all'); }}>重置</Button>
             </Space>
           </div>
           <Table columns={ioColumns} dataSource={filteredIO} rowKey="orderNo" pagination={{ pageSize: 10 }} scroll={{ x: 1200 }} />
@@ -438,70 +332,6 @@ export default function AssemblyOutbound() {
           <Table columns={fpColumns} dataSource={filteredFP} rowKey="orderNo" pagination={{ pageSize: 10 }} scroll={{ x: 1000 }} />
         </>
       )}
-
-      {/* 物料申领弹窗 */}
-      <Modal title="物料出库申请" open={outboundModalOpen} onCancel={() => setOutboundModalOpen(false)} width={1100} footer={null} styles={{ body: { maxHeight: '70vh', overflowY: 'auto' } }}>
-        <Form form={outboundForm} layout="inline" requiredMark={false} style={{ marginBottom: 16 }}>
-          <Form.Item name="outboundType" label={<span><span style={{ color: 'red' }}>*</span>出库类型</span>} rules={[{ required: true }]}>
-            <Select style={{ width: 160 }}><Select.Option value="组装产品">组装产品</Select.Option></Select>
-          </Form.Item>
-        </Form>
-        <div style={{ marginBottom: 16 }}>
-          <div style={{ marginBottom: 12, fontWeight: 600 }}><span style={{ color: 'red' }}>*</span>申领物料：</div>
-          <Button type="primary" size="small" icon={<PlusOutlined />} onClick={openSelectMaterial} style={{ marginBottom: 12 }}>配件领用</Button>
-          {outboundItems.length > 0 ? (
-            <Table size="small" pagination={false} dataSource={outboundItems} rowKey="id" scroll={{ x: 900 }}
-              columns={[
-                { title: '序号', width: 60, render: (_, __, i) => i + 1 },
-                { title: '物料名称', dataIndex: 'materialName', width: 120 },
-                { title: '物料编码', dataIndex: 'materialCode', width: 100 },
-                { title: '物料属性', dataIndex: 'attribute', width: 90 },
-                { title: '单位', dataIndex: 'unit', width: 60 },
-                { title: '规格型号', dataIndex: 'model', width: 140 },
-                { title: '生产厂家', dataIndex: 'manufacturer', width: 110 },
-                { title: '申领数量', width: 110, render: (_, r) => <InputNumber min={1} value={r.qty} size="small" style={{ width: 80 }} onChange={v => updateOutboundQty(r.id, v)} /> },
-                { title: '操作', width: 60, render: (_, r) => <Button type="link" size="small" danger onClick={() => removeOutboundItem(r.id)}>移除</Button> },
-              ]} />
-          ) : <div style={{ textAlign: 'center', padding: 24, color: '#bbb', border: '1px dashed #d9d9d9', borderRadius: 6 }}>请点击上方按钮添加领用物料</div>}
-        </div>
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, marginTop: 16, paddingTop: 16, borderTop: '1px solid #f0f0f0' }}>
-          <Button onClick={() => setOutboundModalOpen(false)}>取消</Button>
-          <Button type="primary" onClick={() => handleOutboundSave(true)}>完成</Button>
-        </div>
-      </Modal>
-
-      {/* 选择物料弹窗 */}
-      <Modal title="选择物料" open={selectMaterialOpen} onOk={confirmSelectMaterial} onCancel={() => setSelectMaterialOpen(false)} width={1000}>
-        <div style={{ display: 'flex', gap: 16 }}>
-          <div style={{ width: 180, borderRight: '1px solid #f0f0f0', paddingRight: 16 }}>
-            <div style={{ fontWeight: 'bold', marginBottom: 8 }}>物料分类</div>
-            <Tree
-              treeData={categoryTree}
-              selectedKeys={selectCatFilter ? [selectCatFilter] : []}
-              onSelect={(keys) => setSelectCatFilter(keys[0] || null)}
-              defaultExpandAll
-            />
-          </div>
-          <div style={{ flex: 1 }}>
-            <Input placeholder="搜索物料名称/编码" value={materialSearch} onChange={e => setMaterialSearch(e.target.value)} style={{ width: 220, marginBottom: 12 }} allowClear />
-            <Table
-              size="small"
-              rowSelection={{ type: 'checkbox', selectedRowKeys: selectedMaterialKeys, onChange: setSelectedMaterialKeys }}
-              columns={[
-                { title: '物料编码', dataIndex: 'code', width: 80 },
-                { title: '物料名称', dataIndex: 'name', width: 130 },
-                { title: '规格型号', dataIndex: 'model', width: 140 },
-                { title: '生产厂家', dataIndex: 'manufacturerShort', width: 100 },
-                { title: '单位', dataIndex: 'unit', width: 60 },
-              ]}
-              dataSource={filteredSelectMaterials}
-              rowKey="id"
-              pagination={{ pageSize: 8 }}
-              scroll={{ x: 600 }}
-            />
-          </div>
-        </div>
-      </Modal>
 
       {/* 成品装配弹窗 */}
       <Modal title={<span style={{ fontSize: 16, fontWeight: 600 }}>成品装配</span>} open={assembleOpen} onCancel={() => setAssembleOpen(false)} width={1200} footer={null} styles={{ body: { maxHeight: '70vh', overflowY: 'auto' } }}>

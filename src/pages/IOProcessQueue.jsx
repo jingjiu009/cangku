@@ -111,7 +111,7 @@ export default function IOProcessQueue() {
     });
     save(newList);
 
-    // 同步更新装配管理-出入库申请的状态
+    // 同步更新装配库-出入库申请的状态
     const assemblyList = getData('assemblyOutbounds') || [];
     if (assemblyList.length > 0) {
       setData('assemblyOutbounds', assemblyList.map(a => {
@@ -152,8 +152,6 @@ export default function IOProcessQueue() {
   const [inScanInput, setInScanInput] = useState('');
   const [inScanLogs, setInScanLogs] = useState([]);
   const [inScannedQty, setInScannedQty] = useState(0);
-  const [generatedProductBarcode, setGeneratedProductBarcode] = useState('');
-  const [barcodePrinted, setBarcodePrinted] = useState(false);
   const inScanInputRef = useRef(null);
 
   const handleInProcess = (record) => {
@@ -163,62 +161,32 @@ export default function IOProcessQueue() {
     setInScanInput('');
     setInScanLogs([]);
     setInScannedQty(0);
-    // 自动生成成品条码
-    const barcode = 'CP' + dayjs().format('YYYYMMDDHHmmss') + Math.floor(Math.random() * 1000).toString().padStart(3, '0');
-    setGeneratedProductBarcode(barcode);
-    setBarcodePrinted(false);
     setInModalOpen(true);
   };
 
-  // 打印成品条码
-  const handlePrintBarcode = () => {
-    if (!generatedProductBarcode) { message.warning('暂无可打印条码'); return; }
-    const productName = inRecord.extra?.productName || inRecord.type || '成品';
-    const pw = window.open('', '_blank');
-    let html = '<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;font-family:sans-serif">';
-    html += '<div style="border:2px solid #333;padding:20px 30px;text-align:center;min-width:260px">';
-    html += '<div style="font-size:15px;font-weight:600;margin-bottom:8px">' + productName + '</div>';
-    html += '<div style="font-size:11px;color:#666;margin-bottom:10px">' + inRecord.orderNo + '</div>';
-    html += '<div style="font-size:22px;font-family:monospace;letter-spacing:3px;font-weight:600">' + generatedProductBarcode + '</div>';
-    html += '<div style="margin-top:10px;font-size:10px;color:#999">组装人：' + (inRecord.extra?.assembler || '-') + ' | 数量：' + (inRecord.quantity || 1) + '</div>';
-    html += '</div></div>';
-    pw.document.write('<html><head><title>成品条码打印</title><style>@media print{body{margin:0}}</style></head><body>' + html + '</body></html>');
-    pw.document.close();
-    pw.document.body.style.margin = '0';
-    setTimeout(() => { pw.print(); }, 300);
-    setBarcodePrinted(true);
-    message.success('条码已生成，请打印后贴到成品上');
-  };
-
-  // 入库扫码确认
+  // 入库扫码确认（扫码即确认入库，条码内容不做校验）
   const handleInScan = (e) => {
     if (e.key !== 'Enter' || !inScanInput.trim()) return;
     const barcode = inScanInput.trim();
     const expectedQty = inRecord.quantity || inRecord.extra?.assemblyQty || 1;
-
-    if (barcode === generatedProductBarcode) {
-      const newScanned = inScannedQty + 1;
-      if (newScanned > expectedQty) {
-        setInScanLogs(prev => [...prev, { id: Date.now(), barcode, status: 'warning', msg: `超扫：已扫${newScanned}，应入${expectedQty}` }]);
-        message.warning(`已超扫（已扫${newScanned}，应入${expectedQty}）`);
-      } else {
-        setProductCode(barcode);
-        setInScanLogs(prev => [...prev, { id: Date.now(), barcode, status: 'success', msg: `扫码入库成功（${newScanned}/${expectedQty}）` }]);
-        message.success(`扫码成功（${newScanned}/${expectedQty}）`);
-      }
-      setInScannedQty(newScanned);
+    const newScanned = inScannedQty + 1;
+    if (newScanned > expectedQty) {
+      setInScanLogs(prev => [...prev, { id: Date.now(), barcode, status: 'warning', msg: `超扫：已扫${newScanned}，应入${expectedQty}` }]);
+      message.warning(`已超扫（已扫${newScanned}，应入${expectedQty}）`);
     } else {
-      setInScanLogs(prev => [...prev, { id: Date.now(), barcode, status: 'error', msg: '条码不匹配，请扫描刚打印的成品条码' }]);
-      message.error('条码不匹配，请扫描刚打印的成品条码');
+      setProductCode(barcode);
+      setInScanLogs(prev => [...prev, { id: Date.now(), barcode, status: 'success', msg: `扫码入库成功（${newScanned}/${expectedQty}）` }]);
+      message.success(`扫码成功（${newScanned}/${expectedQty}）`);
     }
+    setInScannedQty(newScanned);
     setInScanInput('');
     if (inScanInputRef.current) inScanInputRef.current.focus();
   };
 
   const handleInSubmit = () => {
     const isOtherIO = inRecord.source === '其它出入库';
-    const finalCode = productCode || generatedProductBarcode;
-    if (!isOtherIO && !finalCode) { message.warning('请先打印条码并扫码确认'); return; }
+    const finalCode = productCode;
+    if (!isOtherIO && !finalCode) { message.warning('请先扫码确认入库'); return; }
     const wh = inboundWarehouse || inRecord.warehouseName;
     if (!wh) { message.warning('请选择入库仓库'); return; }
 
@@ -236,7 +204,7 @@ export default function IOProcessQueue() {
     });
     save(newList);
 
-    // 同步更新装配管理-出入库申请的状态
+    // 同步更新装配库-出入库申请的状态
     const assemblyList2 = getData('assemblyOutbounds') || [];
     if (assemblyList2.length > 0) {
       setData('assemblyOutbounds', assemblyList2.map(a => {
@@ -737,7 +705,7 @@ export default function IOProcessQueue() {
                       { title: '生产厂家', dataIndex: 'manufacturer', width: 90 },
                       { title: '装配数量', dataIndex: 'assemblyQty', width: 80, align: 'center' },
                       { title: '供应商', dataIndex: 'supplier', width: 120 },
-                      { title: '批次条码编号', dataIndex: 'batchCode', width: 120 },
+                      { title: '配件条码', dataIndex: 'barcodes', width: 140, render: (v) => (v || []).length ? (v || []).map((b, i) => <Tag key={i} color="blue" style={{ marginBottom: 2 }}>{b}</Tag>) : '-' },
                     ]}
                     dataSource={inRecord.items || []}
                     rowKey={(r) => r.materialCode}
@@ -778,61 +746,40 @@ export default function IOProcessQueue() {
             <div style={{ marginBottom: 16 }}>
               <div style={{ fontSize: 15, fontWeight: 'bold', borderLeft: '3px solid #1677ff', paddingLeft: 8, marginBottom: 12 }}>入库办理</div>
 
-              {/* 打印条码 + 扫码入库区域（成品入库时显示） */}
+              {/* 扫码入库区域（成品入库时显示） */}
               {inRecord.source !== '其它出入库' && (
                 <div style={{ marginBottom: 16, padding: '16px 20px', background: '#f6ffed', borderRadius: 10, border: '2px solid #b7eb8f' }}>
-                  {/* 步骤1：打印条码 */}
-                  <div style={{ marginBottom: 16 }}>
-                    <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 10, color: '#52c41a' }}>
-                      <span style={{ display: 'inline-block', width: 22, height: 22, lineHeight: '22px', textAlign: 'center', borderRadius: '50%', background: '#52c41a', color: '#fff', fontSize: 12, marginRight: 6 }}>1</span>
-                      打印成品条码
-                    </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-                      <div style={{ padding: '8px 16px', background: '#fff', border: '1px dashed #52c41a', borderRadius: 6, fontFamily: 'monospace', fontSize: 16, fontWeight: 600, letterSpacing: 2, color: '#333' }}>
-                        {generatedProductBarcode}
-                      </div>
-                      <Button type="primary" icon={<UploadOutlined />} onClick={handlePrintBarcode} style={{ background: '#52c41a', borderColor: '#52c41a' }}>
-                        {barcodePrinted ? '重新打印' : '打印条码'}
-                      </Button>
-                      {barcodePrinted && <Tag color="success" style={{ fontSize: 13, padding: '2px 10px' }}>✅ 已打印</Tag>}
+                  <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 10, color: '#1677ff' }}>
+                    <span style={{ display: 'inline-block', width: 22, height: 22, lineHeight: '22px', textAlign: 'center', borderRadius: '50%', background: '#1677ff', color: '#fff', fontSize: 12, marginRight: 6 }}>1</span>
+                    扫码确认入库
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 12 }}>
+                    <Input
+                      ref={inScanInputRef}
+                      value={inScanInput}
+                      onChange={e => setInScanInput(e.target.value)}
+                      onKeyDown={handleInScan}
+                      placeholder="扫码枪扫描条码后按回车，确认入库..."
+                      style={{ flex: 1, fontSize: 16, height: 44 }}
+                      prefix={<ScanOutlined style={{ fontSize: 20 }} />}
+                      autoFocus
+                      allowClear
+                    />
+                    <div style={{ fontSize: 12, color: '#999', whiteSpace: 'nowrap' }}>
+                      已扫 {inScannedQty} / 应入 {inRecord.quantity || inRecord.extra?.assemblyQty || 1}
                     </div>
                   </div>
-
-                  {/* 步骤2：扫码入库 */}
-                  <div>
-                    <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 10, color: '#1677ff' }}>
-                      <span style={{ display: 'inline-block', width: 22, height: 22, lineHeight: '22px', textAlign: 'center', borderRadius: '50%', background: '#1677ff', color: '#fff', fontSize: 12, marginRight: 6 }}>2</span>
-                      扫码确认入库
+                  {/* 扫码日志 */}
+                  {inScanLogs.length > 0 && (
+                    <div style={{ maxHeight: 100, overflowY: 'auto', fontSize: 12 }}>
+                      {inScanLogs.slice(-5).reverse().map(log => (
+                        <div key={log.id} style={{ padding: '2px 0', color: log.status === 'success' ? '#52c41a' : log.status === 'warning' ? '#faad14' : '#ff4d4f' }}>
+                          {log.status === 'success' ? '✅' : log.status === 'warning' ? '⚠️' : '❌'} {log.msg}
+                          <span style={{ color: '#999', marginLeft: 8 }}>{log.barcode}</span>
+                        </div>
+                      ))}
                     </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 12 }}>
-                      <Input
-                        ref={inScanInputRef}
-                        value={inScanInput}
-                        onChange={e => setInScanInput(e.target.value)}
-                        onKeyDown={handleInScan}
-                        placeholder="将条码贴好后，扫码枪扫描确认入库..."
-                        style={{ flex: 1, fontSize: 16, height: 44 }}
-                        prefix={<ScanOutlined style={{ fontSize: 20 }} />}
-                        autoFocus
-                        allowClear
-                        disabled={!barcodePrinted}
-                      />
-                      <div style={{ fontSize: 12, color: '#999', whiteSpace: 'nowrap' }}>
-                        已扫 {inScannedQty} / 应入 {inRecord.quantity || inRecord.extra?.assemblyQty || 1}
-                      </div>
-                    </div>
-                    {/* 扫码日志 */}
-                    {inScanLogs.length > 0 && (
-                      <div style={{ maxHeight: 100, overflowY: 'auto', fontSize: 12 }}>
-                        {inScanLogs.slice(-5).reverse().map(log => (
-                          <div key={log.id} style={{ padding: '2px 0', color: log.status === 'success' ? '#52c41a' : log.status === 'warning' ? '#faad14' : '#ff4d4f' }}>
-                            {log.status === 'success' ? '✅' : log.status === 'warning' ? '⚠️' : '❌'} {log.msg}
-                            <span style={{ color: '#999', marginLeft: 8 }}>{log.barcode}</span>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
+                  )}
                 </div>
               )}
 
@@ -840,7 +787,7 @@ export default function IOProcessQueue() {
                 {inRecord.source !== '其它出入库' && (
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     <span style={{ color: 'red' }}>*</span>产品赋码：
-                    <Input value={productCode || generatedProductBarcode} disabled style={{ width: 220, background: productCode ? '#f6ffed' : '#fafafa' }} suffix={productCode ? <CheckCircleOutlined style={{ color: '#52c41a' }} /> : null} />
+                    <Input value={productCode} disabled placeholder="扫码后自动填充" style={{ width: 220, background: productCode ? '#f6ffed' : '#fafafa' }} suffix={productCode ? <CheckCircleOutlined style={{ color: '#52c41a' }} /> : null} />
                   </div>
                 )}
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -860,46 +807,154 @@ export default function IOProcessQueue() {
         )}
       </Modal>
 
-      {/* ========== 查看弹窗 ========== */}
+      {/* ========== 查看弹窗（与办理弹窗一致，只读） ========== */}
       <Modal
         title={viewRecord?.direction === '出库' ? '出库办理详情' : '入库办理详情'}
         open={viewModalOpen}
         onCancel={() => setViewModalOpen(false)}
         footer={<Button onClick={() => setViewModalOpen(false)}>关闭</Button>}
-        width={900}
+        width={1200}
       >
         {viewRecord && (
           <div>
-            <p><strong>单号：</strong>{viewRecord.orderNo}</p>
-            <p><strong>类型：</strong>{viewRecord.type}</p>
-            <p><strong>方向：</strong><Tag color={viewRecord.direction === '入库' ? 'blue' : 'orange'}>{viewRecord.direction}</Tag></p>
-            <p><strong>申请人：</strong>{viewRecord.applicant}</p>
-            <p><strong>发起时间：</strong>{viewRecord.applyTime}</p>
-            <p><strong>办理人：</strong>{viewRecord.processor || '-'}</p>
-            <p><strong>办理时间：</strong>{viewRecord.processTime || '-'}</p>
-            <p><strong>状态：</strong><Tag color={viewRecord.status === '待处理' ? 'red' : 'green'}>{viewRecord.status}</Tag></p>
-            <Table
-              columns={viewRecord.direction === '出库' ? [
-                { title: '物料名称', dataIndex: 'materialName' },
-                { title: '物料编码', dataIndex: 'materialCode' },
-                { title: '规格型号', dataIndex: 'model' },
-                { title: '申领数量', dataIndex: 'requestQty', align: 'center' },
-                { title: '出库数量', dataIndex: 'outboundQty', align: 'center' },
-                { title: '出库仓库', dataIndex: 'warehouseName' },
-                { title: '供应商', dataIndex: 'supplier' },
-              ] : [
-                { title: '物料名称', dataIndex: 'materialName' },
-                { title: '物料编码', dataIndex: 'materialCode' },
-                { title: '规格型号', dataIndex: 'model' },
-                { title: '装配数量', dataIndex: 'assemblyQty', align: 'center' },
-                { title: '供应商', dataIndex: 'supplier' },
-                { title: '批次条码编号', dataIndex: 'batchCode' },
-              ]}
-              dataSource={viewRecord.items || []}
-              rowKey="materialCode"
-              pagination={false}
-              size="small"
-            />
+            {/* 出库详情 */}
+            {viewRecord.direction === '出库' && (
+              <div>
+                <div style={{ fontSize: 15, fontWeight: 'bold', borderLeft: '3px solid #fa8c16', paddingLeft: 8, marginBottom: 12 }}>出库信息</div>
+                <div style={{ display: 'flex', gap: 40, marginBottom: 12 }}>
+                  <div>出库类型：{viewRecord.type}</div>
+                  <div>发起时间：{viewRecord.applyTime}</div>
+                  <div>发起人：{viewRecord.applicant}</div>
+                </div>
+                <div style={{ marginBottom: 8 }}>{viewRecord.source === '其它出入库' ? '详细物料：' : '申领物料：'}</div>
+                <div style={{ border: '1px solid #d9d9d9', borderRadius: 6, padding: 12, marginBottom: 16 }}>
+                  {viewRecord.source !== '其它出入库' && (
+                    <div style={{ marginBottom: 8, fontWeight: 'bold' }}>
+                      组装成品：{viewRecord.extra?.productName || '-'} &nbsp;&nbsp; 组装数量：{viewRecord.extra?.productQty || '-'}
+                    </div>
+                  )}
+                  <Table
+                    columns={viewRecord.source === '其它出入库' ? [
+                      { title: '序号', key: 'idx', width: 50, render: (_, __, i) => i + 1 },
+                      { title: '物料名称', dataIndex: 'materialName', width: 110 },
+                      { title: '物料编码', dataIndex: 'materialCode', width: 90 },
+                      { title: '物料属性', dataIndex: 'attribute', width: 80 },
+                      { title: '单位', dataIndex: 'unit', width: 60 },
+                      { title: '规格型号', dataIndex: 'model', width: 130 },
+                      { title: '生产厂家', dataIndex: 'manufacturer', width: 100 },
+                      { title: '办理数量', dataIndex: 'processQty', width: 80, align: 'center' },
+                    ] : [
+                      { title: '序号', key: 'idx', width: 50, render: (_, __, i) => i + 1 },
+                      { title: '物料名称', dataIndex: 'materialName', width: 120, render: v => <span style={{ fontWeight: 500 }}>{v}</span> },
+                      { title: '物料编码', dataIndex: 'materialCode', width: 90 },
+                      { title: '物料属性', dataIndex: 'attribute', width: 80 },
+                      { title: '规格型号', dataIndex: 'model', width: 120 },
+                      { title: '申领数量', dataIndex: 'requestQty', width: 80, align: 'center' },
+                      {
+                        title: '本次出库数量', key: 'scannedQty', width: 100, align: 'center',
+                        render: (_, r) => {
+                          const scanned = r.scannedQty || r.outboundQty || 0;
+                          const req = r.requestQty || 0;
+                          return <span style={{ fontWeight: 600, color: scanned >= req ? '#52c41a' : scanned > 0 ? '#1677ff' : '#999' }}>{scanned}</span>;
+                        },
+                      },
+                      { title: '出库仓库', dataIndex: 'warehouseName', width: 120, render: v => v || '-' },
+                    ]}
+                    dataSource={viewRecord.items || []}
+                    rowKey={(r) => r.materialCode}
+                    pagination={false}
+                    size="small"
+                  />
+                </div>
+                <div style={{ fontSize: 15, fontWeight: 'bold', borderLeft: '3px solid #fa8c16', paddingLeft: 8, marginBottom: 12 }}>出库办理</div>
+                <div style={{ display: 'flex', gap: 40, alignItems: 'center' }}>
+                  <div>
+                    <span style={{ color: 'red' }}>*</span>出库确认：
+                    <Tag color="success" icon={<CheckCircleOutlined />}>已确认出库</Tag>
+                  </div>
+                  <div>出库时间：{viewRecord.extra?.outboundTime || viewRecord.processTime || '-'}</div>
+                  <div>办理人：{viewRecord.processor || '-'}</div>
+                </div>
+              </div>
+            )}
+
+            {/* 入库详情 */}
+            {viewRecord.direction === '入库' && (
+              <div>
+                <div style={{ fontSize: 15, fontWeight: 'bold', borderLeft: '3px solid #1677ff', paddingLeft: 8, marginBottom: 12 }}>入库信息</div>
+                <div style={{ display: 'flex', gap: 40, marginBottom: 12 }}>
+                  <div>入库类型：{viewRecord.type}</div>
+                  <div>发起时间：{viewRecord.applyTime}</div>
+                  <div>发起人：{viewRecord.applicant}</div>
+                </div>
+                {viewRecord.source !== '其它出入库' ? (
+                  <div style={{ border: '1px solid #d9d9d9', borderRadius: 6, padding: 12, marginBottom: 16 }}>
+                    <div style={{ marginBottom: 8 }}>入库物料：</div>
+                    <div style={{ display: 'flex', gap: 40, marginBottom: 8, fontWeight: 'bold' }}>
+                      <span>产品名称：{viewRecord.extra?.productName || '-'}</span>
+                      <span>物料属性：{viewRecord.extra?.productAttribute || '-'}</span>
+                      <span>数量：{viewRecord.extra?.productQty || viewRecord.quantity}</span>
+                    </div>
+                    <div style={{ marginBottom: 4, fontWeight: 'bold' }}>组成明细：</div>
+                    <Table
+                      columns={[
+                        { title: '序号', key: 'idx', width: 50, render: (_, __, i) => i + 1 },
+                        { title: '物料名称', dataIndex: 'materialName', width: 110 },
+                        { title: '物料编码', dataIndex: 'materialCode', width: 80 },
+                        { title: '物料属性', dataIndex: 'attribute', width: 70 },
+                        { title: '单位', dataIndex: 'unit', width: 60 },
+                        { title: '规格型号', dataIndex: 'model', width: 130 },
+                        { title: '生产厂家', dataIndex: 'manufacturer', width: 90 },
+                        { title: '装配数量', dataIndex: 'assemblyQty', width: 80, align: 'center' },
+                        { title: '供应商', dataIndex: 'supplier', width: 120 },
+                        { title: '配件条码', dataIndex: 'barcodes', width: 140, render: (v) => (v || []).length ? (v || []).map((b, i) => <Tag key={i} color="blue" style={{ marginBottom: 2 }}>{b}</Tag>) : '-' },
+                      ]}
+                      dataSource={viewRecord.items || []}
+                      rowKey={(r) => r.materialCode}
+                      pagination={false}
+                      size="small"
+                    />
+                    <div style={{ display: 'flex', gap: 40, marginTop: 8 }}>
+                      <span>装配人员：{viewRecord.extra?.assembler || '-'}</span>
+                      <span>装配时间：{viewRecord.extra?.assembleTime || '-'}</span>
+                      <span>检验人员：{viewRecord.extra?.inspector || '-'}</span>
+                      <span>检验时间：{viewRecord.extra?.inspectTime || '-'}</span>
+                    </div>
+                  </div>
+                ) : (
+                  <div style={{ border: '1px solid #d9d9d9', borderRadius: 6, padding: 12, marginBottom: 16 }}>
+                    <div style={{ marginBottom: 8 }}>入库物料：</div>
+                    <Table
+                      columns={[
+                        { title: '序号', key: 'idx', width: 50, render: (_, __, i) => i + 1 },
+                        { title: '物料名称', dataIndex: 'materialName', width: 110 },
+                        { title: '物料编码', dataIndex: 'materialCode', width: 90 },
+                        { title: '物料属性', dataIndex: 'attribute', width: 80 },
+                        { title: '单位', dataIndex: 'unit', width: 60 },
+                        { title: '规格型号', dataIndex: 'model', width: 130 },
+                        { title: '生产厂家', dataIndex: 'manufacturer', width: 100 },
+                        { title: '办理数量', dataIndex: 'processQty', width: 80, align: 'center' },
+                      ]}
+                      dataSource={viewRecord.items || []}
+                      rowKey={(r) => r.materialCode}
+                      pagination={false}
+                      size="small"
+                    />
+                  </div>
+                )}
+                <div style={{ fontSize: 15, fontWeight: 'bold', borderLeft: '3px solid #1677ff', paddingLeft: 8, marginBottom: 12 }}>入库办理</div>
+                <div style={{ display: 'flex', gap: 40, alignItems: 'center' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <span style={{ color: 'red' }}>*</span>产品赋码：
+                    <span style={{ padding: '4px 16px', background: '#f6ffed', border: '1px dashed #52c41a', borderRadius: 6, fontFamily: 'monospace', fontSize: 14, fontWeight: 600, letterSpacing: 2 }}>
+                      {viewRecord.extra?.productCode || '-'}
+                    </span>
+                  </div>
+                  <div>入库仓库：{viewRecord.extra?.inboundWarehouse || viewRecord.warehouseName || '-'}</div>
+                  <div>办理人：{viewRecord.processor || '-'}</div>
+                </div>
+              </div>
+            )}
           </div>
         )}
       </Modal>

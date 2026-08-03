@@ -9,16 +9,17 @@ import SupplyArchive from './pages/SupplyArchive';
 import PurchaseOrder from './pages/PurchaseOrder';
 import PurchaseRequest from './pages/PurchaseRequest';
 import PurchaseDemand from './pages/PurchaseDemand';
+import PurchaseInboundDetail from './pages/PurchaseInboundDetail';
 import PurchaseInbound from './pages/PurchaseInbound';
 import InboundOutbound from './pages/InboundOutbound';
 import InventoryLedger from './pages/InventoryLedger';
 import MonthlyCheck from './pages/MonthlyCheck';
 import Traceability from './pages/Traceability';
 import Reports from './pages/Reports';
-import MaterialCategory from './pages/MaterialCategory';
 import MaterialInfo from './pages/MaterialInfo';
 import Warehouse from './pages/Warehouse';
 import AssemblyOutbound from './pages/AssemblyOutbound';
+import RequisitionApply from './pages/RequisitionApply';
 import InventoryManage from './pages/InventoryManage';
 import SalesDelivery from './pages/SalesDelivery';
 import EquipmentMailing from './pages/EquipmentMailing';
@@ -49,6 +50,7 @@ function App() {
             <Route path="supply-archive" element={<SupplyArchive />} />
             <Route path="purchase-request" element={<PurchaseRequest />} />
             <Route path="purchase-demand" element={<PurchaseDemand />} />
+                        <Route path="purchase-inbound-detail" element={<PurchaseInboundDetail />} />
             <Route path="purchase-order" element={<PurchaseOrder />} />
             <Route path="purchase-inbound" element={<PurchaseInbound />} />
             <Route path="inbound-outbound" element={<InboundOutbound />} />
@@ -56,10 +58,10 @@ function App() {
             <Route path="monthly-check" element={<MonthlyCheck />} />
             <Route path="traceability" element={<Traceability />} />
             <Route path="reports" element={<Reports />} />
-            <Route path="material-category" element={<MaterialCategory />} />
             <Route path="material-info" element={<MaterialInfo />} />
             <Route path="warehouse" element={<Warehouse />} />
             <Route path="assembly-outbound" element={<AssemblyOutbound />} />
+            <Route path="requisition-apply" element={<RequisitionApply />} />
             <Route path="inventory-manage" element={<InventoryManage />} />
             <Route path="sales-delivery" element={<SalesDelivery />} />
             <Route path="equipment-mailing" element={<EquipmentMailing />} />

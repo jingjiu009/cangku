@@ -186,7 +186,6 @@ export default function QuotationTemplate() {
   const buildItemColumns = (isKitSection) => [
     { title: '序号', width: 50, render: (_, __, i) => i + 1 },
     { title: '物料名称', dataIndex: 'materialName', width: 140, render: v => <span style={{ fontWeight: 600, fontSize: 13 }}>{v}</span> },
-    { title: '物料编码', dataIndex: 'materialCode', width: 100, render: v => v ? <code style={{ fontSize: 12 }}>{v}</code> : '-' },
     { title: '型号规格', dataIndex: 'model', width: 120, render: v => v || '-' },
     { title: '厂家', dataIndex: 'manufacturer', width: 90, render: v => v || '-' },
     {
@@ -210,11 +209,11 @@ export default function QuotationTemplate() {
       ),
     },
     {
-      title: '数量', width: 80,
+      title: '数量', width: 120, align: 'center',
       render: (_, record) => (
         <InputNumber size="small" min={0} value={record.quantity}
           onChange={v => { const idx = getItemIdx(record.id); if (idx >= 0) handleUpdateItem(idx, 'quantity', v); }}
-          style={{ width: '100%' }} />
+          style={{ width: 105 }} />
       ),
     },
     {
@@ -276,7 +275,7 @@ export default function QuotationTemplate() {
         open={modalOpen}
         onOk={handleOk}
         onCancel={() => setModalOpen(false)}
-        width={1100}
+        width={1250}
         okText="保存"
         cancelText="取消"
         styles={{

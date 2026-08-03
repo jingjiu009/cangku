@@ -247,5 +247,195 @@
     ],
     "processTime": "2026-07-31 18:32:39",
     "processor": "当前操作员"
+  },
+  {
+    "id": "IQmscjhhxsqzng5",
+    "orderNo": "202608030917185036",
+    "direction": "入库",
+    "type": "成品入库",
+    "source": "装配实施",
+    "quantity": 1,
+    "applicant": "装配人员",
+    "applyTime": "2026-08-03 09:17:18",
+    "status": "待处理",
+    "productName": "未命名产品",
+    "productBarcode": "CP20260731181558199",
+    "warehouseName": "",
+    "extra": {
+      "productName": "未命名产品",
+      "assembler": "",
+      "assemblyTime": "2026-07-31 18:16:41",
+      "inspector": "",
+      "inspectTime": "2026-07-31 18:16:41",
+      "components": [
+        {
+          "id": "ACms8sfascykfjs",
+          "materialName": "终端机箱",
+          "materialCode": "0001",
+          "attribute": "零配件",
+          "unit": "个",
+          "model": "1T算力",
+          "manufacturer": "航易科技",
+          "qty": 1,
+          "barcode": "0001000001",
+          "barcodes": [
+            "0001000001"
+          ]
+        },
+        {
+          "id": "ACms8sfgto3l17j",
+          "materialName": "AI盒子",
+          "materialCode": "0002",
+          "attribute": "零配件",
+          "unit": "个",
+          "model": "1T算力",
+          "manufacturer": "航易科技",
+          "qty": 1,
+          "barcode": "0002000001",
+          "barcodes": [
+            "0002000001"
+          ]
+        }
+      ]
+    },
+    "items": [
+      {
+        "id": "ACms8sfascykfjs",
+        "materialName": "终端机箱",
+        "materialCode": "0001",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "1T算力",
+        "manufacturer": "航易科技",
+        "qty": 1,
+        "barcode": "0001000001",
+        "barcodes": [
+          "0001000001"
+        ]
+      },
+      {
+        "id": "ACms8sfgto3l17j",
+        "materialName": "AI盒子",
+        "materialCode": "0002",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "1T算力",
+        "manufacturer": "航易科技",
+        "qty": 1,
+        "barcode": "0002000001",
+        "barcodes": [
+          "0002000001"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "IQmscwsbqa8riwh",
+    "orderNo": "202608031529383526",
+    "direction": "出库",
+    "type": "组装产品",
+    "source": "装配申领",
+    "quantity": 8,
+    "applicant": "装配人员",
+    "applyTime": "2026-08-03 15:29:38",
+    "status": "待处理",
+    "items": [
+      {
+        "id": "MI0001",
+        "materialName": "终端机箱",
+        "materialCode": "0001",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "1T算力",
+        "manufacturer": "航易科技",
+        "qty": 1,
+        "requestQty": 1,
+        "outboundQty": 0
+      },
+      {
+        "id": "MI0002",
+        "materialName": "AI盒子",
+        "materialCode": "0002",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "1T算力",
+        "manufacturer": "航易科技",
+        "qty": 1,
+        "requestQty": 1,
+        "outboundQty": 0
+      },
+      {
+        "id": "MI0003",
+        "materialName": "DC电源",
+        "materialCode": "0003",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "24V",
+        "manufacturer": "航易科技",
+        "qty": 1,
+        "requestQty": 1,
+        "outboundQty": 0
+      },
+      {
+        "id": "MI0004",
+        "materialName": "AC电源",
+        "materialCode": "0004",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "24V",
+        "manufacturer": "航易科技",
+        "qty": 1,
+        "requestQty": 1,
+        "outboundQty": 0
+      },
+      {
+        "id": "MI0005",
+        "materialName": "TF卡",
+        "materialCode": "0005",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "128G",
+        "manufacturer": "闪迪",
+        "qty": 1,
+        "requestQty": 1,
+        "outboundQty": 0
+      },
+      {
+        "id": "MI0006",
+        "materialName": "TF卡",
+        "materialCode": "0006",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "512G",
+        "manufacturer": "闪迪",
+        "qty": 1,
+        "requestQty": 1,
+        "outboundQty": 0
+      },
+      {
+        "id": "MI0007",
+        "materialName": "TF卡",
+        "materialCode": "0007",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "1T",
+        "manufacturer": "闪迪",
+        "qty": 1,
+        "requestQty": 1,
+        "outboundQty": 0
+      },
+      {
+        "id": "MI0008",
+        "materialName": "定位天线",
+        "materialCode": "0008",
+        "attribute": "零配件",
+        "unit": "根",
+        "model": "GSG6-15M-SMA",
+        "manufacturer": "航易科技",
+        "qty": 1,
+        "requestQty": 1,
+        "outboundQty": 0
+      }
+    ]
   }
 ]
