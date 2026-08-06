@@ -1,1 +1,229 @@
-[]
+[
+  {
+    "orderNo": "CG0001",
+    "demandNo": "CGXQ0001",
+    "requestId": "CGSQ0001",
+    "supplierId": "GYS011",
+    "supplierName": "海康威视",
+    "purchaser": "当前采购员",
+    "items": [
+      {
+        "materialId": "MI0001",
+        "materialCode": "0001",
+        "materialName": "终端机箱",
+        "model": "1T算力",
+        "manufacturer": "航易科技",
+        "unit": "个",
+        "demandQty": 5,
+        "purchaseQty": 5,
+        "unitPrice": 1000,
+        "subtotal": 5000
+      },
+      {
+        "materialId": "MI0004",
+        "materialCode": "0004",
+        "materialName": "AC电源",
+        "model": "24V",
+        "manufacturer": "航易科技",
+        "unit": "个",
+        "demandQty": 5,
+        "purchaseQty": 5,
+        "unitPrice": 1000,
+        "subtotal": 5000
+      },
+      {
+        "materialId": "MI0005",
+        "materialCode": "0005",
+        "materialName": "TF卡",
+        "model": "128G",
+        "manufacturer": "闪迪",
+        "unit": "个",
+        "demandQty": 5,
+        "purchaseQty": 5,
+        "unitPrice": 1000,
+        "subtotal": 5000
+      },
+      {
+        "materialId": "MI0007",
+        "materialCode": "0007",
+        "materialName": "TF卡",
+        "model": "1T",
+        "manufacturer": "闪迪",
+        "unit": "个",
+        "demandQty": 5,
+        "purchaseQty": 5,
+        "unitPrice": 1000,
+        "subtotal": 5000
+      },
+      {
+        "materialId": "MI0008",
+        "materialCode": "0008",
+        "materialName": "定位天线",
+        "model": "GSG6-15M-SMA",
+        "manufacturer": "航易科技",
+        "unit": "根",
+        "demandQty": 5,
+        "purchaseQty": 5,
+        "unitPrice": 1000,
+        "subtotal": 5000
+      }
+    ],
+    "totalAmount": 25000,
+    "status": "采购中",
+    "paymentMethod": "",
+    "paymentInfo": null,
+    "approveInfo": {
+      "approver": "刘总 / 杨总",
+      "approveTime": "2026-08-04 16:09:08",
+      "approveResult": "审批通过",
+      "approveRemark": "同意"
+    },
+    "createTime": "2026-08-04 16:09:08",
+    "updateTime": ""
+  },
+  {
+    "orderNo": "CG0002",
+    "demandNo": "CGXQ0001",
+    "requestId": "CGSQ0001",
+    "supplierId": "GYS010",
+    "supplierName": "航易科技",
+    "purchaser": "当前采购员",
+    "items": [
+      {
+        "materialId": "MI0002",
+        "materialCode": "0002",
+        "materialName": "AI盒子",
+        "model": "1T算力",
+        "manufacturer": "航易科技",
+        "unit": "个",
+        "demandQty": 5,
+        "purchaseQty": 5,
+        "unitPrice": 800,
+        "subtotal": 4000
+      },
+      {
+        "materialId": "MI0003",
+        "materialCode": "0003",
+        "materialName": "DC电源",
+        "model": "24V",
+        "manufacturer": "航易科技",
+        "unit": "个",
+        "demandQty": 5,
+        "purchaseQty": 5,
+        "unitPrice": 800,
+        "subtotal": 4000
+      },
+      {
+        "materialId": "MI0006",
+        "materialCode": "0006",
+        "materialName": "TF卡",
+        "model": "512G",
+        "manufacturer": "闪迪",
+        "unit": "个",
+        "demandQty": 5,
+        "purchaseQty": 5,
+        "unitPrice": 800,
+        "subtotal": 4000
+      }
+    ],
+    "totalAmount": 12000,
+    "status": "采购中",
+    "paymentMethod": "",
+    "paymentInfo": null,
+    "approveInfo": {
+      "approver": "刘总 / 杨总",
+      "approveTime": "2026-08-04 16:09:08",
+      "approveResult": "审批通过",
+      "approveRemark": "同意"
+    },
+    "createTime": "2026-08-04 16:09:08",
+    "updateTime": ""
+  },
+  {
+    "orderNo": "CG0003",
+    "demandNo": "",
+    "requestId": "",
+    "supplierId": "GYS001",
+    "supplierName": "广州数码科技有限公司",
+    "purchaser": "当前采购员",
+    "items": [
+      {
+        "materialId": "MI0008",
+        "materialCode": "0008",
+        "materialName": "定位天线",
+        "model": "GSG6-15M-SMA",
+        "unit": "根",
+        "manufacturer": "广州数码科技有限公司",
+        "demandQty": 5,
+        "purchaseQty": 5,
+        "unitPrice": 45,
+        "subtotal": 225
+      }
+    ],
+    "totalAmount": 225,
+    "status": "已入库",
+    "paymentMethod": "",
+    "paymentInfo": {},
+    "approveInfo": {},
+    "createTime": "2026-07-10 09:00:00",
+    "updateTime": "2026-07-10 09:00:00"
+  },
+  {
+    "orderNo": "CG0004",
+    "demandNo": "",
+    "requestId": "",
+    "supplierId": "GYS004",
+    "supplierName": "深圳同进科技有限公司",
+    "purchaser": "当前采购员",
+    "items": [
+      {
+        "materialId": "MI0008",
+        "materialCode": "0008",
+        "materialName": "定位天线",
+        "model": "GSG6-15M-SMA",
+        "unit": "根",
+        "manufacturer": "深圳同进科技有限公司",
+        "demandQty": 4,
+        "purchaseQty": 4,
+        "unitPrice": 48,
+        "subtotal": 192
+      }
+    ],
+    "totalAmount": 192,
+    "status": "已入库",
+    "paymentMethod": "",
+    "paymentInfo": {},
+    "approveInfo": {},
+    "createTime": "2026-07-20 10:00:00",
+    "updateTime": "2026-07-20 10:00:00"
+  },
+  {
+    "orderNo": "CG0005",
+    "demandNo": "",
+    "requestId": "",
+    "supplierId": "GYS003",
+    "supplierName": "东莞雄帝科技有限公司",
+    "purchaser": "当前采购员",
+    "items": [
+      {
+        "materialId": "MI0008",
+        "materialCode": "0008",
+        "materialName": "定位天线",
+        "model": "GSG6-15M-SMA",
+        "unit": "根",
+        "manufacturer": "东莞雄帝科技有限公司",
+        "demandQty": 6,
+        "purchaseQty": 6,
+        "unitPrice": 50,
+        "subtotal": 300
+      }
+    ],
+    "totalAmount": 300,
+    "status": "已入库",
+    "paymentMethod": "",
+    "paymentInfo": {},
+    "approveInfo": {},
+    "createTime": "2026-07-28 14:00:00",
+    "updateTime": "2026-07-28 14:00:00"
+  }
+]

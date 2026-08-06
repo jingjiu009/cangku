@@ -31,8 +31,10 @@ const TABLE_MAP = {
   salesQuotations: 'salesQuotations',
   productCompositions: 'productCompositions',
   productCategories: 'productCategories',
+  productModels: 'productModels',
   approvalPool: 'approvalPool',
   commissionRecords: 'commissionRecords',
+  assemblyStock: 'assemblyStock',
 };
 
 // 从后端获取所有数据，存入 localStorage 缓存

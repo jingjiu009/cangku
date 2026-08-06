@@ -1,12 +1,14 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Table, Card, Input, Button, Select, DatePicker, Tag, message } from 'antd';
-import { SearchOutlined, DownloadOutlined } from '@ant-design/icons';
+import { SearchOutlined, DownloadOutlined, ArrowLeftOutlined } from '@ant-design/icons';
 import { getData } from '../data/mockData';
 import dayjs from 'dayjs';
 
 const { RangePicker } = DatePicker;
 
 export default function InboundOutbound() {
+  const navigate = useNavigate();
   const ioRecords = getData('ioRecords') || [];
   const materialInfos = getData('materialInfos') || [];
   const warehouses = getData('warehouses') || [];
@@ -25,7 +27,9 @@ export default function InboundOutbound() {
   }));
 
   // 按物料+仓库分组，按时间排序，计算期初/本期/期末
-  const groupKey = (r) => `${r.materialCode || r.materialName}_${r.warehouseName}`;
+  // 物料归属统一解析：优先按编码匹配，缺编码时按名称匹配，避免同一物料因记录字段差异分裂成多个组
+  const matOf = (r) => materialInfos.find(m => m.code === r.materialCode || m.name === r.materialName);
+  const groupKey = (r) => `${matOf(r)?.code || r.materialCode || r.materialName}_${r.warehouseName}`;
   const groups = {};
   allRecords.forEach(r => {
     const key = groupKey(r);
@@ -41,7 +45,7 @@ export default function InboundOutbound() {
       const beginStock = runningStock;
       const change = r.direction === '入库' ? (r.quantity || 0) : -(r.quantity || 0);
       const endStock = beginStock + change;
-      const mat = materialInfos.find(m => m.code === r.materialCode || m.name === r.materialName);
+      const mat = matOf(r);
       calculatedRecords.push({
         ...r,
         beginStock,
@@ -96,6 +100,7 @@ export default function InboundOutbound() {
       {/* 搜索区 */}
       <Card style={{ marginBottom: 16 }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center' }}>
+          <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/material-info')}>返回库存</Button>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <span style={{ minWidth: 50 }}>单号</span>
             <Input placeholder="请输入单号" value={orderNoFilter} onChange={e => setOrderNoFilter(e.target.value)} style={{ width: 180 }} />

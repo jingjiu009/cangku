@@ -1,12 +1,14 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Table, Card, Input, Button, Modal, Select, DatePicker, message, Tag, Space, Row, Col, Form } from 'antd';
-import { SearchOutlined, PlusOutlined } from '@ant-design/icons';
+import { SearchOutlined, PlusOutlined, ArrowLeftOutlined } from '@ant-design/icons';
 import { getData, setData, genId } from '../data/mockData';
 import dayjs from 'dayjs';
 
 const RETURN_REASONS = ['物料损坏', '质量问题', '规格不符', '多余退货', '其他'];
 
 export default function PurchaseReturn() {
+  const navigate = useNavigate();
   const [list, setList] = useState(getData('purchaseReturns') || []);
   const purchaseInbounds = getData('purchaseInbounds') || [];
   const warehouses = getData('warehouses') || [];
@@ -192,6 +194,7 @@ export default function PurchaseReturn() {
       {/* 搜索区 */}
       <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <Space wrap>
+          <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/material-info')}>返回库存</Button>
           <Input placeholder="采购单号" value={orderNoFilter} onChange={e => setOrderNoFilter(e.target.value)} style={{ width: 150 }} allowClear />
           <Input placeholder="供应商名称" value={supplierFilter} onChange={e => setSupplierFilter(e.target.value)} style={{ width: 150 }} allowClear />
           <Select placeholder="状态" value={statusFilter || undefined} onChange={setStatusFilter} style={{ width: 120 }} allowClear>

@@ -38,7 +38,7 @@
     "product": "智能监控-专业版(海船)",
     "applicant": "吴红柳",
     "shipTime": "2026-06-22 10:48:30",
-    "status": "待处理",
+    "status": "已处理",
     "salesCompany": "广州市航易信息科技有限公司贵港分公司",
     "summary": "船舶名称：新造船2 船舶类型：货船\n产品类型：智能监控-专业版(海船)\n设备配置：综合AI监控主机标配\n船舶联系人：李总 船舶联系方式：李总",
     "installMethod": "客户自装",
@@ -47,7 +47,28 @@
     "gmOpinion": "",
     "directorOpinion": "",
     "mailAddress": "",
-    "requisitionItems": []
+    "requisitionItems": [
+      {
+        "id": "RImsfiwax791le1",
+        "productBarcode": "CP20260712093000101",
+        "productName": "货舱监控主控箱",
+        "materialCode": "",
+        "model": "",
+        "manufacturer": "",
+        "scanTime": "2026-08-05 11:24:08",
+        "qty": 1
+      },
+      {
+        "id": "RImsfiwv2yhuy5e",
+        "productBarcode": "CP20260715103000102",
+        "productName": "智能终端一体机",
+        "materialCode": "",
+        "model": "",
+        "manufacturer": "",
+        "scanTime": "2026-08-05 11:24:34",
+        "qty": 1
+      }
+    ]
   },
   {
     "id": "SD003",
@@ -66,7 +87,12 @@
     "gmOpinion": "",
     "directorOpinion": "",
     "mailAddress": "",
-    "requisitionItems": []
+    "requisitionItems": [],
+    "mailLogistics": {
+      "company": "顺丰速运",
+      "trackingNo": "SF1380792204886",
+      "remark": ""
+    }
   },
   {
     "id": "SD004",

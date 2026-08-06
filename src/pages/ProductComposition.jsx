@@ -69,7 +69,8 @@ export default function ProductComposition() {
     return matchSearch && matchCat;
   });
 
-  const allCategories = ['视频类', '油耗类'];
+  // 产品型号列表（由「备用页面 → 产品型号管理」维护）
+  const allCategories = (getData('productModels') || []).map(m => m.name);
 
   // 套装必选列
   const kitColumns = [

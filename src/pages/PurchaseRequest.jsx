@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
-import { Table, Button, Modal, Form, Select, InputNumber, DatePicker, Input, Card, message, Space, Tag, Divider, Row, Col, Tree } from 'antd';
-import { PlusOutlined, SearchOutlined, FolderOutlined } from '@ant-design/icons';
+import { Table, Button, Modal, Form, Select, InputNumber, DatePicker, Input, Card, message, Space, Tag, Divider, Row, Col } from 'antd';
+import { PlusOutlined, SearchOutlined } from '@ant-design/icons';
 import { getData, setData, genId } from '../data/mockData';
 import dayjs from 'dayjs';
+import MaterialCartModal from '../components/MaterialCartModal';
 
 const STATUS_OPTIONS = ['草稿', '待处理', '已作废', '已入库'];
 const STATUS_COLOR = { '草稿': 'default', '待处理': 'processing', '已作废': 'default', '已入库': 'success' };
@@ -12,14 +13,14 @@ const PURCHASE_STATUS_MAP = {
   '待询价': { label: '待询价', color: 'blue' },
   '总经理审批': { label: '总经理审批中', color: 'orange' },
   '总经办审批': { label: '总经办审批中', color: 'purple' },
-  '待采购': { label: '待采购', color: 'geekblue' },
+  '待采购': { label: '采购中', color: 'cyan' },
   '采购中': { label: '采购中', color: 'cyan' },
   '采购入库': { label: '已入库', color: 'green' },
   '询价中': { label: '待询价', color: 'blue' },
   '待比价': { label: '待询价', color: 'blue' },
   '待审批': { label: '总经理审批中', color: 'orange' },
   '审批驳回': { label: '待询价', color: 'blue' },
-  '已拆单': { label: '待采购', color: 'geekblue' },
+  '已拆单': { label: '采购中', color: 'cyan' },
   '已闭环': { label: '已入库', color: 'green' },
 };
 
@@ -54,9 +55,6 @@ export default function PurchaseRequest() {
 
   // 选择物料弹窗
   const [selectModalOpen, setSelectModalOpen] = useState(false);
-  const [selectedKeys, setSelectedKeys] = useState([]);
-  const [selectSearch, setSelectSearch] = useState('');
-  const [selectCatFilter, setSelectCatFilter] = useState(null);
 
   const save = (d) => { setList(d); setData('purchaseRequests', d); };
 
@@ -79,7 +77,7 @@ export default function PurchaseRequest() {
     setEditing(null);
     setMaterialRows([]);
     form.resetFields();
-    form.setFieldsValue({ requestNo: genRequestNo(), requester: '当前用户' });
+    form.setFieldsValue({ requester: '当前用户' });
     setModalOpen(true);
   };
 
@@ -88,7 +86,6 @@ export default function PurchaseRequest() {
     setEditing(record);
     setMaterialRows(record.materials || []);
     form.setFieldsValue({
-      requestNo: record.requestNo,
       title: record.title,
       requester: record.requester,
       arrivalDate: record.arrivalDate ? dayjs(record.arrivalDate) : null,
@@ -104,43 +101,22 @@ export default function PurchaseRequest() {
     setViewOpen(true);
   };
 
-  // 构建分类树
-  const buildCategoryTree = (list) => {
-    const roots = list.filter(c => !c.parentId);
-    return roots.map(root => ({
-      key: root.id,
-      title: root.name,
-      icon: <FolderOutlined />,
-      children: list.filter(c => c.parentId === root.id).map(ch => ({
-        key: ch.id,
-        title: ch.name,
-        icon: <FolderOutlined />,
-        children: [],
-      })),
-    }));
-  };
-
-  const categoryTree = buildCategoryTree(categories);
-
   // 打开选择物料弹窗
   const openSelectMaterial = () => {
-    setSelectedKeys([]);
-    setSelectSearch('');
-    setSelectCatFilter(null);
     setSelectModalOpen(true);
   };
 
-  // 确认选择物料
-  const handleSelectConfirm = () => {
-    if (selectedKeys.length === 0) {
+  // 确认选择物料（购物车确认）
+  const handleSelectConfirm = (cart) => {
+    if (cart.length === 0) {
       message.warning('请选择至少一个物料');
       return;
     }
     const usedIds = materialRows.filter(r => r.materialId).map(r => r.materialId);
-    const newRows = selectedKeys
-      .filter(key => !usedIds.includes(key))
-      .map(key => {
-        const mat = materialInfos.find(m => m.id === key);
+    const newRows = cart
+      .filter(c => !usedIds.includes(c.materialId))
+      .map(c => {
+        const mat = materialInfos.find(m => m.id === c.materialId);
         const firstSupplier = (mat.suppliers && mat.suppliers.length > 0) ? mat.suppliers[0] : null;
         return mat ? {
           id: genId('MR'),
@@ -150,7 +126,7 @@ export default function PurchaseRequest() {
           model: mat.model || '',
           manufacturer: mat.manufacturerShort || mat.manufacturer || '',
           unit: mat.unit || '',
-          demandQty: 0,
+          demandQty: c.qty || 1,
           fastestArrivalDays: firstSupplier?.deliveryDays || '',
         } : null;
       })
@@ -163,13 +139,6 @@ export default function PurchaseRequest() {
     setSelectModalOpen(false);
     message.success(`已添加 ${newRows.length} 个物料`);
   };
-
-  // 过滤选择物料列表
-  const filteredMaterials = materialInfos.filter(m => {
-    const matchSearch = !selectSearch || m.name.includes(selectSearch) || m.code?.includes(selectSearch);
-    const matchCat = !selectCatFilter || m.categoryName === categories.find(c => c.id === selectCatFilter)?.name;
-    return matchSearch && matchCat;
-  });
 
   // 更新物料行
   const updateMaterialRow = (rowId, field, value) => {
@@ -199,7 +168,7 @@ export default function PurchaseRequest() {
 
       const now = dayjs().format('YYYY-MM-DD HH:mm:ss');
       const record = {
-        requestNo: v.requestNo,
+        requestNo: editing ? editing.requestNo : genRequestNo(),
         title: v.title,
         requester: v.requester,
         arrivalDate: v.arrivalDate ? v.arrivalDate.format('YYYY-MM-DD') : '',
@@ -280,7 +249,7 @@ export default function PurchaseRequest() {
   const handleWithdraw = (record) => {
     const demands = getData('purchaseDemands') || [];
     const related = demands.filter(d => d.requestId === record.requestNo && d.status !== '已作废');
-    const blocked = related.some(d => ['待审批', '审批驳回', '已拆单', '已闭环', '总经理审批', '总经办审批', '待采购', '采购中', '采购入库'].includes(d.status));
+    const blocked = related.some(d => ['待审批', '审批驳回', '已拆单', '已闭环', '总经理审批', '总经办审批', '采购中', '采购入库'].includes(d.status));
     if (blocked) {
       message.warning('该申请已进入审批流程，无法撤回');
       return;
@@ -309,15 +278,17 @@ export default function PurchaseRequest() {
 
   // 表格列
   const columns = [
-    { title: '申请编号', dataIndex: 'requestNo', width: 150 },
     { title: '需求申请标题', dataIndex: 'title', width: 180, ellipsis: true },
     { title: '需求人', dataIndex: 'requester', width: 80 },
     { title: '需求到货日期', dataIndex: 'arrivalDate', width: 120 },
     { title: '物料数量', width: 80, render: (_, r) => (r.materials?.length || 0) + ' 种' },
     { title: '提交时间', dataIndex: 'submitTime', width: 160, render: v => v || '-' },
     {
-      title: '申请状态', dataIndex: 'status', width: 90,
-      render: v => <Tag color={STATUS_COLOR[v] || 'default'}>{v}</Tag>,
+      title: '申请状态', width: 110,
+      render: (_, record) => {
+        const st = getMaterialPurchaseStatus(record);
+        return st ? <Tag color={st.color}>{st.label}</Tag> : '-';
+      },
     },
     {
       title: '操作', width: 200, fixed: 'right',
@@ -369,11 +340,6 @@ export default function PurchaseRequest() {
       >
         <Form form={form} layout="vertical" requiredMark={false}>
           <Row gutter={[20, 0]}>
-            <Col span={8}>
-              <Form.Item name="requestNo" label="申请编号">
-                <Input disabled style={{ background: '#f5f5f5' }} />
-              </Form.Item>
-            </Col>
             <Col span={8}>
               <Form.Item name="title" label="需求申请标题" rules={[{ required: true, message: '请输入标题' }]}>
                 <Input placeholder="例如：生产线物料采购" />
@@ -463,38 +429,14 @@ export default function PurchaseRequest() {
         </div>
       </Modal>
 
-      {/* 选择物料弹窗 */}
-      <Modal title="选择物料" open={selectModalOpen} onOk={handleSelectConfirm} onCancel={() => setSelectModalOpen(false)} width={1000}>
-        <div style={{ display: 'flex', gap: 16 }}>
-          <div style={{ width: 180, borderRight: '1px solid #f0f0f0', paddingRight: 16 }}>
-            <div style={{ fontWeight: 'bold', marginBottom: 8 }}>物料分类</div>
-            <Tree
-              treeData={categoryTree}
-              selectedKeys={selectCatFilter ? [selectCatFilter] : []}
-              onSelect={(keys) => setSelectCatFilter(keys[0] || null)}
-              defaultExpandAll
-            />
-          </div>
-          <div style={{ flex: 1 }}>
-            <Input placeholder="搜索物料名称/编码" value={selectSearch} onChange={e => setSelectSearch(e.target.value)} style={{ width: 220, marginBottom: 12 }} allowClear />
-            <Table
-              size="small"
-              rowSelection={{ type: 'checkbox', selectedRowKeys: selectedKeys, onChange: setSelectedKeys }}
-              columns={[
-                { title: '物料编码', dataIndex: 'code', width: 80 },
-                { title: '物料名称', dataIndex: 'name', width: 130 },
-                { title: '规格型号', dataIndex: 'model', width: 140 },
-                { title: '生产厂家', dataIndex: 'manufacturerShort', width: 100 },
-                { title: '单位', dataIndex: 'unit', width: 60 },
-              ]}
-              dataSource={filteredMaterials}
-              rowKey="id"
-              pagination={{ pageSize: 8 }}
-              scroll={{ x: 600 }}
-            />
-          </div>
-        </div>
-      </Modal>
+      {/* 选择物料弹窗（购物车式） */}
+      <MaterialCartModal
+        open={selectModalOpen}
+        onCancel={() => setSelectModalOpen(false)}
+        existing={materialRows.filter(r => r.materialId).map(r => ({ materialId: r.materialId, qty: r.demandQty || 1 }))}
+        onConfirm={handleSelectConfirm}
+        title="选择物料"
+      />
 
       {/* 查看弹窗 */}
       <Modal title="采购申请详情" open={viewOpen} onCancel={() => setViewOpen(false)} footer={null} width={900}>
@@ -506,7 +448,7 @@ export default function PurchaseRequest() {
               <div><b>需求人：</b>{currentRecord.requester}</div>
               <div><b>需求到货日期：</b>{currentRecord.arrivalDate}</div>
               <div><b>采购用途：</b>{currentRecord.purpose || '-'}</div>
-              <div><b>申请状态：</b><Tag color={STATUS_COLOR[currentRecord.status]}>{currentRecord.status}</Tag></div>
+              <div><b>申请状态：</b><Tag color={getMaterialPurchaseStatus(currentRecord)?.color}>{getMaterialPurchaseStatus(currentRecord)?.label}</Tag></div>
               <div><b>提交时间：</b>{currentRecord.submitTime || '-'}</div>
               <div><b>备注：</b>{currentRecord.remark || '-'}</div>
             </div>

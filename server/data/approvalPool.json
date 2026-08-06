@@ -126,5 +126,47 @@
     "approver": "总经理",
     "approveTime": "2026-08-02 18:38:38",
     "approveRemark": "同意，生成提成与邮寄单"
+  },
+  {
+    "id": "APmsed6wuihudiy",
+    "approvalNo": "CG20260804155639",
+    "bizType": "采购审批",
+    "bizId": "CGXQ0001",
+    "summary": "采购一批物料0804",
+    "applicant": "当前用户",
+    "submitTime": "2026-08-04 15:56:39",
+    "status": "已通过",
+    "approveLevel": "总经办审批",
+    "countersignFlow": [
+      {
+        "name": "流程发起",
+        "status": "发起",
+        "time": "2026-08-04 15:56:39",
+        "user": "发起人：当前用户"
+      },
+      {
+        "name": "询价比价",
+        "status": "完成",
+        "time": "2026-08-04 15:56:39",
+        "user": "采购员：当前采购员"
+      },
+      {
+        "name": "总经理审批",
+        "status": "完成",
+        "time": "2026-08-04 16:01:40",
+        "user": "审批人：刘总",
+        "comment": "意见：同意"
+      },
+      {
+        "name": "总经办审批",
+        "status": "完成",
+        "time": "2026-08-04 16:09:08",
+        "user": "审批人：杨总",
+        "comment": "意见：同意"
+      }
+    ],
+    "approver": "杨总",
+    "approveTime": "2026-08-04 16:09:08",
+    "approveRemark": "同意"
   }
 ]

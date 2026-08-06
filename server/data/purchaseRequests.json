@@ -1,1 +1,105 @@
-[]
+[
+  {
+    "requestNo": "CGSQ0001",
+    "title": "采购一批物料0804",
+    "requester": "当前用户",
+    "arrivalDate": "2026-08-25",
+    "purpose": "生产需求",
+    "remark": "",
+    "materials": [
+      {
+        "id": "MRmsdxrfcu9on53",
+        "materialId": "MI0001",
+        "materialCode": "0001",
+        "materialName": "终端机箱",
+        "model": "1T算力",
+        "manufacturer": "航易科技",
+        "unit": "个",
+        "demandQty": 5,
+        "fastestArrivalDays": "3"
+      },
+      {
+        "id": "MRmsdxrfcuyzwm8",
+        "materialId": "MI0002",
+        "materialCode": "0002",
+        "materialName": "AI盒子",
+        "model": "1T算力",
+        "manufacturer": "航易科技",
+        "unit": "个",
+        "demandQty": 5,
+        "fastestArrivalDays": "3"
+      },
+      {
+        "id": "MRmsdxrfcug37sw",
+        "materialId": "MI0003",
+        "materialCode": "0003",
+        "materialName": "DC电源",
+        "model": "24V",
+        "manufacturer": "航易科技",
+        "unit": "个",
+        "demandQty": 5,
+        "fastestArrivalDays": "3"
+      },
+      {
+        "id": "MRmsdxrfculoxww",
+        "materialId": "MI0004",
+        "materialCode": "0004",
+        "materialName": "AC电源",
+        "model": "24V",
+        "manufacturer": "航易科技",
+        "unit": "个",
+        "demandQty": 5,
+        "fastestArrivalDays": "3"
+      },
+      {
+        "id": "MRmsdxrfcuneee9",
+        "materialId": "MI0005",
+        "materialCode": "0005",
+        "materialName": "TF卡",
+        "model": "128G",
+        "manufacturer": "闪迪",
+        "unit": "个",
+        "demandQty": 5,
+        "fastestArrivalDays": "3"
+      },
+      {
+        "id": "MRmsdxrfcujahjn",
+        "materialId": "MI0006",
+        "materialCode": "0006",
+        "materialName": "TF卡",
+        "model": "512G",
+        "manufacturer": "闪迪",
+        "unit": "个",
+        "demandQty": 5,
+        "fastestArrivalDays": "3"
+      },
+      {
+        "id": "MRmsdxrfcum2tvg",
+        "materialId": "MI0007",
+        "materialCode": "0007",
+        "materialName": "TF卡",
+        "model": "1T",
+        "manufacturer": "闪迪",
+        "unit": "个",
+        "demandQty": 5,
+        "fastestArrivalDays": "3"
+      },
+      {
+        "id": "MRmsdxrfcuirlhz",
+        "materialId": "MI0008",
+        "materialCode": "0008",
+        "materialName": "定位天线",
+        "model": "GSG6-15M-SMA",
+        "manufacturer": "航易科技",
+        "unit": "根",
+        "demandQty": 5,
+        "fastestArrivalDays": "3"
+      }
+    ],
+    "status": "待处理",
+    "submitTime": "2026-08-04 08:45:05",
+    "creator": "当前用户",
+    "createTime": "2026-08-04 08:45:05",
+    "updateTime": "2026-08-04 08:45:05"
+  }
+]

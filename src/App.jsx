@@ -20,7 +20,6 @@ import MaterialInfo from './pages/MaterialInfo';
 import Warehouse from './pages/Warehouse';
 import AssemblyOutbound from './pages/AssemblyOutbound';
 import RequisitionApply from './pages/RequisitionApply';
-import InventoryManage from './pages/InventoryManage';
 import SalesDelivery from './pages/SalesDelivery';
 import EquipmentMailing from './pages/EquipmentMailing';
 import SalesImplementation from './pages/SalesImplementation';
@@ -31,6 +30,7 @@ import QuotationTemplate from './pages/QuotationTemplate';
 import SalesQuotation from './pages/SalesQuotation'; // 销售报价
 import ProductComposition from './pages/ProductComposition'; // 产品组成表
 import ProductClassify from './pages/ProductClassify'; // 产品分类
+import ProductModel from './pages/ProductModel'; // 产品型号管理
 import ApprovalPool from './pages/ApprovalPool'; // 审批池
 import CommissionManage from './pages/CommissionManage'; // 销售提成
 
@@ -62,7 +62,6 @@ function App() {
             <Route path="warehouse" element={<Warehouse />} />
             <Route path="assembly-outbound" element={<AssemblyOutbound />} />
             <Route path="requisition-apply" element={<RequisitionApply />} />
-            <Route path="inventory-manage" element={<InventoryManage />} />
             <Route path="sales-delivery" element={<SalesDelivery />} />
             <Route path="equipment-mailing" element={<EquipmentMailing />} />
             <Route path="sales-implementation" element={<SalesImplementation />} />
@@ -73,6 +72,7 @@ function App() {
             <Route path="sales-quotation" element={<SalesQuotation />} />
             <Route path="product-composition" element={<ProductComposition />} />
             <Route path="product-classify" element={<ProductClassify />} />
+            <Route path="product-model" element={<ProductModel />} />
             <Route path="approval-pool" element={<ApprovalPool />} />
             <Route path="commission-manage" element={<CommissionManage />} />
           </Route>

@@ -9,8 +9,8 @@ export const TABLES = [
   'purchaseReturns', 'ioProcessQueue', 'quotationTemplates',
   'purchaseRequests', 'purchaseDemands', 'paymentTemplates',
   'salesQuotations', 'productCompositions',
-    'productCategories',
-  'approvalPool', 'commissionRecords',
+    'productCategories', 'productModels',
+  'approvalPool', 'commissionRecords', 'manuals',
 ];
 
 export const DEFAULTS = {
@@ -273,9 +273,15 @@ export const DEFAULTS = {
     { id: 'PCAT005', name: '江船基础版', parentId: 'PCAT004', sort: 1, updater: '当前操作员', updateTime: '2026-08-02 10:00:00' },
     { id: 'PCAT006', name: '江船专业版', parentId: 'PCAT004', sort: 2, updater: '当前操作员', updateTime: '2026-08-02 10:00:00' },
   ],
+  productModels: [
+    { id: 'PM001', name: '视频类', updater: '当前操作员', updateTime: '2026-08-02 10:00:00' },
+    { id: 'PM002', name: '油耗类', updater: '当前操作员', updateTime: '2026-08-02 10:00:00' },
+    { id: 'PM003', name: '货仓监控', updater: '当前操作员', updateTime: '2026-08-06 09:00:00' },
+  ],
   approvalPool: [
     { id: 'AP001', approvalNo: 'SP20260731001', bizType: '销售报价审批', bizId: 'SQ004', summary: '长荣海运-两船视频监控+油耗监控', applicant: '吴红柳', submitTime: '2026-07-31 15:24:49', status: '待审批', approver: '', approveTime: '', approveRemark: '' },
     { id: 'AP002', approvalNo: 'SP20260730001', bizType: '销售报价审批', bizId: 'SQ003', summary: '招商局集团-货仓监控系统工程', applicant: '杨波', submitTime: '2026-07-30 10:00:00', status: '已通过', approver: '总经理', approveTime: '2026-07-30 11:30:00', approveRemark: '同意，按方案执行' },
   ],
   commissionRecords: [],
+  manuals: [],
 };

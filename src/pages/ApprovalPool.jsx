@@ -5,7 +5,7 @@ import { getData, setData, genId } from '../data/mockData';
 import dayjs from 'dayjs';
 
 const STATUS_COLORS = { '待审批': 'processing', '已通过': 'success', '已驳回': 'error' };
-const BIZ_TYPES = ['销售报价审批'];
+const BIZ_TYPES = ['销售报价审批', '销售实施审批', '采购审批'];
 
 // ===== 会签流程状态样式 =====
 const CS_STATUS = {
@@ -18,18 +18,18 @@ const CS_STATUS = {
 
 // ===== 会签流程面板（右侧） =====
 const CounterSignPanel = ({ flow }) => (
-  <div style={{ width: 320, flexShrink: 0, border: '1px solid #91caff', borderRadius: 8, background: '#fff', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-    <div style={{ padding: '10px 16px', borderBottom: '1px solid #e6f4ff', fontWeight: 600, fontSize: 14, color: '#1677ff', background: '#f5faff' }}>会签流程</div>
-    <div style={{ padding: '14px 16px 6px', flex: 1 }}>
+  <div style={{ width: 230, flexShrink: 0, border: '1px solid #91caff', borderRadius: 8, background: '#fff', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+    <div style={{ padding: '8px 12px', borderBottom: '1px solid #e6f4ff', fontWeight: 600, fontSize: 13, color: '#1677ff', background: '#f5faff' }}>会签流程</div>
+    <div style={{ padding: '10px 12px 2px', flex: 1 }}>
       {flow.map((s, i) => {
         const st = CS_STATUS[s.status] || CS_STATUS['待处理'];
         return (
           <div key={i} style={{ display: 'flex' }}>
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginRight: 10 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginRight: 8 }}>
               <div style={{ width: 12, height: 12, borderRadius: '50%', background: '#d9d9d9', marginTop: 2 }} />
               {i < flow.length - 1 && <div style={{ width: 2, flex: 1, minHeight: 16, borderLeft: '2px dashed #d9d9d9', margin: '3px 0' }} />}
             </div>
-            <div style={{ paddingBottom: 14, flex: 1, minWidth: 0 }}>
+            <div style={{ paddingBottom: 10, flex: 1, minWidth: 0 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                 <span style={{ fontSize: 13, fontWeight: 600, color: '#333', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{s.name}</span>
                 <Tag color={s.tagColor || st.color} style={{ margin: 0, fontSize: 11, lineHeight: '16px', padding: '0 6px', borderRadius: 4 }}>{s.status}</Tag>
@@ -82,6 +82,8 @@ export default function ApprovalPool() {
   const [approveRemark, setApproveRemark] = useState('');
   const [readOnly, setReadOnly] = useState(false); // true=查看模式（已处理记录）
   const [expandedVessels, setExpandedVessels] = useState([]);
+  // 采购审批：总经理勾选的成交供应商（materialId → supplierId）
+  const [finalSuppliers, setFinalSuppliers] = useState({});
 
   // 关联的销售报价数据
   const quotations = getData('salesQuotations') || [];
@@ -90,6 +92,11 @@ export default function ApprovalPool() {
   // 关联的销售实施数据
   const implementations = getData('salesImplementations') || [];
   const implementationOf = (bizId) => implementations.find(i => i.id === bizId);
+
+  // 关联的采购需求（采购审批）
+  const purchaseDemands = getData('purchaseDemands') || [];
+  const purchaseDemandOf = (bizId) => purchaseDemands.find(d => d.demandNo === bizId);
+  const suppliers = (getData('suppliers') || []).filter(s => s.status === '正常');
 
   // 进货价映射：materialCode → 最新一批采购入库单价（按入库日期倒序，首次出现即为最新）
   const inboundPriceMap = (() => {
@@ -126,6 +133,18 @@ export default function ApprovalPool() {
     setApproveResult('pass');
     setApproveRemark('');
     setReadOnly(false);
+    // 采购审批：带出总经理已勾选的成交供应商
+    if (r.bizType === '采购审批') {
+      const demand = purchaseDemandOf(r.bizId);
+      const fs = {};
+      (demand?.materials || []).forEach(m => {
+        if (m.selectedSupplierId) fs[m.materialId] = m.selectedSupplierId;
+        else if (m.finalSupplierId) fs[m.materialId] = m.finalSupplierId;
+      });
+      setFinalSuppliers(fs);
+    } else {
+      setFinalSuppliers({});
+    }
     setApproveOpen(true);
   };
 
@@ -136,10 +155,115 @@ export default function ApprovalPool() {
     setApproveOpen(true);
   };
 
+  // ===== 采购审批（两级：总经理 → 总经办） =====
+  const handlePurchaseApprove = (now) => {
+    const demand = purchaseDemandOf(current.bizId);
+    if (!demand) { message.error('未找到关联的采购需求单'); return; }
+    const level = current.approveLevel || '总经理审批';
+    const approverName = level === '总经理审批' ? '刘总' : '杨总';
+    const remark = approveRemark.trim();
+    const flow = [...(current.countersignFlow || [])];
+    const setFlowNode = (name, patch) => flow.map(s => s.name === name ? { ...s, ...patch } : s);
+    const msgParts = [];
+    let poolPatch = {};
+
+    if (approveResult === 'reject') {
+      // 驳回 → 需求单退回待询价
+      const demands = getData('purchaseDemands') || [];
+      setData('purchaseDemands', demands.map(d => d.demandNo === demand.demandNo ? {
+        ...d, status: '待询价', updateTime: now,
+        approveRecords: [...(d.approveRecords || []), { level, approver: approverName, result: '驳回', time: now, remark }],
+        approveRemark: remark, approveTime: now,
+      } : d));
+      poolPatch = {
+        status: '已驳回', approver: approverName, approveTime: now, approveRemark: remark,
+        countersignFlow: setFlowNode(level, { status: '驳回', time: now, user: `审批人：${approverName}`, comment: `意见：${remark}` }),
+      };
+      msgParts.push('需求单已退回待询价');
+    } else if (level === '总经理审批') {
+      // 总经理审批通过：校验成交供应商已全部勾选 → 进入总经办审批
+      const notSelected = (demand.materials || []).filter(m => !finalSuppliers[m.materialId]);
+      if (notSelected.length > 0) {
+        message.warning(`请先为${notSelected.map(m => m.materialName).join('、')}勾选成交供应商`);
+        return;
+      }
+      const selectedMats = (demand.materials || []).map(m => ({ ...m, selectedSupplierId: finalSuppliers[m.materialId] || '' }));
+      const demands = getData('purchaseDemands') || [];
+      setData('purchaseDemands', demands.map(d => d.demandNo === demand.demandNo ? {
+        ...d, status: '总经办审批', materials: selectedMats, updateTime: now,
+        approveRecords: [...(d.approveRecords || []), { level, approver: approverName, result: '通过', time: now, remark }],
+      } : d));
+      poolPatch = {
+        approveLevel: '总经办审批', approver: approverName, approveTime: now, approveRemark: remark,
+        countersignFlow: setFlowNode('总经理审批', { status: '完成', time: now, user: `审批人：${approverName}`, comment: `意见：${remark}` })
+          .map(s => s.name === '总经办审批' ? { ...s, status: '进行中', time: now, user: '审批人：杨总' } : s),
+      };
+      msgParts.push('已进入总经办（杨总）审批');
+    } else {
+      // 总经办审批通过 → 按供应商拆单生成采购订单（直接进入采购中）
+      const supplierGroups = {};
+      (demand.materials || []).forEach(m => {
+        const supId = finalSuppliers[m.materialId] || m.selectedSupplierId;
+        if (!supId) { message.warning(`物料「${m.materialName}」未选定供应商`); return; }
+        const sup = suppliers.find(s => s.id === supId);
+        const quote = m.quotes?.find(q => q.supplierId === supId);
+        if (!supplierGroups[supId]) supplierGroups[supId] = { supplierId: supId, supplierName: sup?.name || '', materials: [] };
+        supplierGroups[supId].materials.push({
+          materialId: m.materialId, materialCode: m.materialCode, materialName: m.materialName,
+          model: m.model, manufacturer: m.manufacturer, unit: m.unit,
+          demandQty: m.demandQty, purchaseQty: m.demandQty,
+          unitPrice: quote?.unitPrice || 0,
+          subtotal: (m.demandQty || 0) * (quote?.unitPrice || 0),
+        });
+      });
+      const ordersData = getData('purchaseOrders') || [];
+      const newChildOrders = [];
+      // 订单编号取现有最大序号 + 1，避免重复
+      const maxOrderNum = ordersData.reduce((max, o) => {
+        const n = Number(String(o.orderNo || '').replace(/^CG/, ''));
+        return Number.isFinite(n) && n > max ? n : max;
+      }, 0);
+      Object.values(supplierGroups).forEach((group, idx) => {
+        const orderNo = 'CG' + String(maxOrderNum + idx + 1).padStart(4, '0');
+        const totalAmount = group.materials.reduce((sum, m) => sum + m.subtotal, 0);
+        ordersData.push({
+          orderNo, demandNo: demand.demandNo, requestId: demand.requestId,
+          supplierId: group.supplierId, supplierName: group.supplierName,
+          purchaser: '当前采购员', items: group.materials, totalAmount,
+          status: '采购中', paymentMethod: '', paymentInfo: null,
+          approveInfo: { approver: '刘总 / 杨总', approveTime: now, approveResult: '审批通过', approveRemark: remark },
+          createTime: now, updateTime: '',
+        });
+        newChildOrders.push({ orderNo, supplierName: group.supplierName, materialCount: group.materials.length, totalAmount, orderStatus: '采购中' });
+      });
+      setData('purchaseOrders', ordersData);
+      // 回写需求单：采购中 + 成交供应商 + 子订单
+      const approvedMats = (demand.materials || []).map(m => ({ ...m, finalSupplierId: finalSuppliers[m.materialId] || m.selectedSupplierId || '' }));
+      const demands = getData('purchaseDemands') || [];
+      setData('purchaseDemands', demands.map(d => d.demandNo === demand.demandNo ? {
+        ...d, status: '采购中', materials: approvedMats, childOrders: newChildOrders, updateTime: now,
+        approveRecords: [...(d.approveRecords || []), { level, approver: approverName, result: '通过', time: now, remark }],
+        approveRemark: remark, approveTime: now,
+      } : d));
+      poolPatch = {
+        status: '已通过', approver: approverName, approveTime: now, approveRemark: remark,
+        countersignFlow: setFlowNode('总经办审批', { status: '完成', time: now, user: `审批人：${approverName}`, comment: `意见：${remark}` }),
+      };
+      msgParts.push(`已生成 ${newChildOrders.length} 张采购订单，需求单与订单进入采购中`);
+    }
+    save(list.map(r => r.id === current.id ? { ...r, ...poolPatch } : r));
+    message.success(`审批${approveResult === 'pass' ? '通过' : '驳回'}：${msgParts.join('，')}`);
+    setApproveOpen(false);
+  };
+
   // 审批：通过 / 驳回（报价驳回即终态不可重提；实施驳回可修改重提）
   const handleApprove = () => {
     if (!approveRemark.trim()) { message.warning('请填写审批意见'); return; }
     const now = dayjs().format('YYYY-MM-DD HH:mm:ss');
+    if (current.bizType === '采购审批') {
+      handlePurchaseApprove(now);
+      return;
+    }
     const result = approveResult === 'pass' ? '已通过' : '已驳回';
     save(list.map(r => r.id === current.id ? { ...r, status: result, approver: '总经理', approveTime: now, approveRemark: approveRemark.trim() } : r));
     const msgParts = [];
@@ -266,7 +390,11 @@ export default function ApprovalPool() {
     const installFee = parseFloat(v.installFee) || 0;
     const materialFee = parseFloat(v.materialFee) || 0;
     const annualFee = parseFloat(v.annualFee) || 0;
-    return { key: v.id, ...v, equipQuote, installFee, materialFee, annualFee, total: equipQuote + installFee + materialFee };
+    // 单船出厂价合计 = Σ(配件出厂价 × 数量)
+    const factoryTotal = getPartRowsOf(v).reduce((s, r) => s + r.costTotal, 0);
+    // 单船进货价合计 = Σ(进货价 × 数量)，无入库记录按 0 计
+    const purchaseTotal = getPartRowsOf(v).reduce((s, r) => s + (r.purchasePrice != null ? r.purchasePrice : 0) * (r.qty || 0), 0);
+    return { key: v.id, ...v, equipQuote, installFee, materialFee, annualFee, total: equipQuote + installFee + materialFee, factoryTotal, purchaseTotal };
   });
   const getPartRowsOf = (v) => (v.accessories || []).map(a => {
     const qty = a.qty || 0;
@@ -322,14 +450,16 @@ export default function ApprovalPool() {
   };
 
   const vesselColumns = [
-    { title: '船舶', dataIndex: 'vesselName', width: 100 },
-    { title: '设备清单', dataIndex: 'summary', width: 320, ellipsis: true, render: (_, v) => equipSummary(v) },
-    { title: '产品名称', dataIndex: 'productName', width: 180, ellipsis: true },
-    { title: '报价合计', dataIndex: 'total', width: 100, align: 'right', render: v => <b>{fmtMoney(v)}</b> },
-    { title: '设备报价', dataIndex: 'equipQuote', width: 95, align: 'right', render: v => fmtMoney(v) },
-    { title: '耗材费报价', dataIndex: 'materialFee', width: 95, align: 'right', render: v => fmtMoney(v) },
-    { title: '安装费报价', dataIndex: 'installFee', width: 95, align: 'right', render: v => fmtMoney(v) },
-    { title: '年费', dataIndex: 'annualFee', width: 85, align: 'right', render: v => fmtMoney(v) },
+    { title: '船舶', dataIndex: 'vesselName', width: 70 },
+    { title: '设备清单', dataIndex: 'summary', width: 170, ellipsis: true, render: (_, v) => equipSummary(v) },
+    { title: '产品名称', dataIndex: 'productName', width: 110, ellipsis: true },
+    { title: '进货价', dataIndex: 'purchaseTotal', width: 75, align: 'right', render: v => fmtMoney(v) },
+    { title: '出厂价', dataIndex: 'factoryTotal', width: 75, align: 'right', render: v => fmtMoney(v) },
+    { title: '设备销售价', dataIndex: 'equipQuote', width: 90, align: 'right', render: v => fmtMoney(v) },
+    { title: '安装费报价', dataIndex: 'installFee', width: 90, align: 'right', render: v => fmtMoney(v) },
+    { title: '耗材费报价', dataIndex: 'materialFee', width: 90, align: 'right', render: v => fmtMoney(v) },
+    { title: '总报价', dataIndex: 'total', width: 80, align: 'right', render: v => <b>{fmtMoney(v)}</b> },
+    { title: '年费', dataIndex: 'annualFee', width: 65, align: 'right', render: v => fmtMoney(v) },
     {
       title: '操作', width: 80, align: 'center',
       render: (_, v) => (
@@ -381,6 +511,7 @@ export default function ApprovalPool() {
     { title: '序号', width: 60, render: (_, __, i) => i + 1 },
     { title: '审批类型', dataIndex: 'bizType', width: 120 },
     { title: '流程状态', dataIndex: 'status', width: 100, render: v => <Tag color={STATUS_COLORS[v] || 'default'}>{v}</Tag> },
+    { title: '审批环节', dataIndex: 'approveLevel', width: 110, render: v => v ? <Tag color={v === '总经理审批' ? 'orange' : 'purple'}>{v}</Tag> : '-' },
     { title: '摘要', dataIndex: 'summary', width: 260, ellipsis: true },
     { title: '总经理审批时间', dataIndex: 'approveTime', width: 160, render: v => v || '-' },
     { title: '申请人', dataIndex: 'applicant', width: 90 },
@@ -446,24 +577,28 @@ export default function ApprovalPool() {
         onCancel={() => setApproveOpen(false)}
         okText="确认审批"
         cancelText="取消"
-        width={1560}
+        width={current?.bizType === '采购审批' ? 1100 : 1560}
         footer={readOnly ? <Button onClick={() => setApproveOpen(false)}>关闭</Button> : undefined}
       >
         {current && (
           <div style={{ display: 'flex', gap: 16, marginTop: 8, alignItems: 'stretch' }}>
             <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 8 }}>审批信息</div>
-            <Descriptions column={2} size="small" bordered
-              items={[
-                { key: 'type', label: '审批类型', children: current.bizType },
-                { key: 'status', label: '流程状态', children: <Tag color={STATUS_COLORS[current.status] || 'default'}>{current.status}</Tag> },
-                { key: 'applicant', label: '申请人', children: current.applicant },
-                { key: 'submit', label: '发起时间', children: current.submitTime },
-                { key: 'approver', label: '审批人', children: current.approveTime ? (current.approver || '总经理') : '-' },
-                { key: 'approveTime', label: '审批时间', children: current.approveTime || '-' },
-                { key: 'remark', label: '审批意见', children: current.approveRemark || '-', span: 2 },
-              ]}
-            />
+            {current.bizType !== '采购审批' && (
+              <>
+                <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 8 }}>审批信息</div>
+                <Descriptions column={2} size="small" bordered
+                  items={[
+                    { key: 'type', label: '审批类型', children: current.bizType },
+                    { key: 'status', label: '流程状态', children: <Tag color={STATUS_COLORS[current.status] || 'default'}>{current.status}</Tag> },
+                    { key: 'applicant', label: '申请人', children: current.applicant },
+                    { key: 'submit', label: '发起时间', children: current.submitTime },
+                    { key: 'approver', label: '审批人', children: current.approveTime ? (current.approver || '总经理') : '-' },
+                    { key: 'approveTime', label: '审批时间', children: current.approveTime || '-' },
+                    { key: 'remark', label: '审批意见', children: current.approveRemark || '-', span: 2 },
+                  ]}
+                />
+              </>
+            )}
             {quotationOf(current.bizId) && (() => {
               const q = quotationOf(current.bizId);
               const m = getBizMetrics(q);
@@ -492,7 +627,7 @@ export default function ApprovalPool() {
                   </div>
                   <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 8 }}>船舶清单</div>
                   <Table
-                    size="small" rowKey="key" pagination={false} dataSource={vesselRows} columns={vesselColumns} scroll={{ x: 1150 }} style={{ marginBottom: 16 }}
+                    size="small" rowKey="key" pagination={false} dataSource={vesselRows} columns={vesselColumns} scroll={{ x: 985 }} style={{ marginBottom: 16 }}
                     expandable={{
                       showExpandColumn: false,
                       expandedRowRender: (v) => renderVesselDetail(v),
@@ -567,6 +702,69 @@ export default function ApprovalPool() {
                 </>
               );
             })()}
+            {current.bizType === '采购审批' && purchaseDemandOf(current.bizId) && (() => {
+              const demand = purchaseDemandOf(current.bizId);
+              const isGM = (current.approveLevel || '总经理审批') === '总经理审批';
+              return (
+                <>
+                  <div style={{ fontSize: 14, fontWeight: 600, margin: '16px 0 8px' }}>采购需求信息</div>
+                  <Descriptions column={2} size="small" bordered items={[
+                    { key: 'no', label: '询价单号', children: demand.demandNo },
+                    { key: 'req', label: '关联申请单号', children: demand.requestId || '-' },
+                    { key: 'title', label: '需求申请标题', children: demand.requestTitle || '-' },
+                    { key: 'date', label: '需求到货日期', children: demand.arrivalDate || '-' },
+                    { key: 'applicant', label: '发起人', children: demand.requester || '-' },
+                    { key: 'level', label: '当前审批环节', children: isGM ? <Tag color="orange">总经理审批</Tag> : <Tag color="purple">总经办审批</Tag> },
+                  ]} />
+                  <div style={{ fontSize: 14, fontWeight: 600, margin: '16px 0 8px' }}>
+                    {isGM ? '物料报价明细 - 请勾选成交供应商' : '物料报价明细 - 总经理已选定成交供应商'}
+                  </div>
+                  {(demand.materials || []).map(mat => {
+                    const selectedSupId = finalSuppliers[mat.materialId];
+                    const selectedSupName = selectedSupId ? (mat.quotes?.find(q => q.supplierId === selectedSupId)?.supplierName || suppliers.find(s => s.id === selectedSupId)?.name || '') : '';
+                    return (
+                      <div key={mat.id} style={{ marginBottom: 16, padding: '12px 16px', background: '#fafbfc', borderRadius: 8 }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                          <div>
+                            <Tag color="blue">{mat.materialName}</Tag>
+                            <span style={{ color: '#666', fontSize: 12 }}>需求数量: {mat.demandQty}</span>
+                            {mat.model && <span style={{ color: '#666', fontSize: 12, marginLeft: 8 }}>规格: {mat.model}</span>}
+                          </div>
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 8, padding: '8px 12px', background: selectedSupName ? '#f6ffed' : '#fffbe6', borderRadius: 6, border: `1px solid ${selectedSupName ? '#b7eb8f' : '#ffe58f'}` }}>
+                          {selectedSupName ? <Tag color="green">已选定：{selectedSupName}</Tag> : <span style={{ color: '#faad14' }}>未选定供应商</span>}
+                        </div>
+                        <Table
+                          size="small"
+                          pagination={false}
+                          dataSource={mat.quotes || []}
+                          rowKey="id"
+                          columns={[
+                            { title: '成交', width: 60, render: (_, r) => (
+                              <Radio
+                                checked={selectedSupId === r.supplierId}
+                                disabled={!isGM || !r.supplierId}
+                                onChange={() => setFinalSuppliers({ ...finalSuppliers, [mat.materialId]: r.supplierId })}
+                              />
+                            )},
+                            { title: '供应商', dataIndex: 'supplierName' },
+                            { title: '报价', dataIndex: 'unitPrice', render: v => `¥${v}` },
+                            { title: '到货周期', dataIndex: 'deliveryDays', render: v => v ? `${v}天` : '-' },
+                            { title: '报价有效期', dataIndex: 'quoteValidUntil', render: v => v || '-' },
+                            { title: '备注', dataIndex: 'remark' },
+                          ]}
+                        />
+                      </div>
+                    );
+                  })}
+                  {!isGM && (
+                    <div style={{ marginBottom: 12, padding: '8px 12px', background: '#f6ffed', borderRadius: 6, border: '1px solid #b7eb8f', fontSize: 13 }}>
+                      审批通过后将按供应商自动拆单生成采购订单，需求单与采购订单直接进入「采购中」。
+                    </div>
+                  )}
+                </>
+              );
+            })()}
             {!readOnly && (
               <>
                 <div style={{ marginBottom: 12 }}>
@@ -589,7 +787,9 @@ export default function ApprovalPool() {
               </>
             )}
             </div>
-            <CounterSignPanel flow={(current.countersignFlow && current.countersignFlow.length) ? current.countersignFlow : defaultCountersign(current)} />
+            {current.bizType !== '采购审批' && (
+              <CounterSignPanel flow={(current.countersignFlow && current.countersignFlow.length) ? current.countersignFlow : defaultCountersign(current)} />
+            )}
           </div>
         )}
       </Modal>

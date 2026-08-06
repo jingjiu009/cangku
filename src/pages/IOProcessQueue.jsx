@@ -1,8 +1,9 @@
 import { useState, useRef } from 'react';
 import { Table, Card, Input, InputNumber, Button, Modal, Select, Tabs, DatePicker, Radio, Tag, message, Row, Col } from 'antd';
-import { SearchOutlined, UploadOutlined, ScanOutlined, CheckCircleOutlined, WarningOutlined, BarcodeOutlined } from '@ant-design/icons';
+import { SearchOutlined, UploadOutlined, ScanOutlined, CheckCircleOutlined, WarningOutlined, BarcodeOutlined, PlusOutlined } from '@ant-design/icons';
 import { getData, setData, genId } from '../data/mockData';
 import dayjs from 'dayjs';
+import MaterialSinglePicker from '../components/MaterialSinglePicker';
 
 const { RangePicker } = DatePicker;
 
@@ -42,7 +43,8 @@ export default function IOProcessQueue() {
 
   const handleOutProcess = (record) => {
     setOutRecord(record);
-    setOutItems((record.items || []).map(i => ({ ...i, scannedQty: 0 })));
+    // 出库仓库默认取仓管管理的第一个仓库
+    setOutItems((record.items || []).map(i => ({ ...i, scannedQty: 0, warehouseName: i.warehouseName || warehouses[0]?.name || '' })));
     setConfirmOutbound(false);
     setOutboundTime(null);
     setScanInput('');
@@ -77,7 +79,8 @@ export default function IOProcessQueue() {
         message.success(`${item.materialName} 扫码成功（${newScanned}/${requestQty}）`);
       }
       const newItems = [...outItems];
-      newItems[idx] = { ...item, scannedQty: newScanned };
+      // 一物一码：记录本次扫码的具体条码，供批次溯源
+      newItems[idx] = { ...item, scannedQty: newScanned, scannedBarcodes: [...(item.scannedBarcodes || []), barcode] };
       setOutItems(newItems);
     }
     setScanInput('');
@@ -111,12 +114,15 @@ export default function IOProcessQueue() {
     });
     save(newList);
 
-    // 同步更新装配库-出入库申请的状态
+    // 领用出库：实际出库数量 = 扫码数量；未扫码直接确认时按申领数量全量出库
+    const actualItems = isOtherIO ? outItems : outItems.map(i => ({ ...i, outboundQty: i.scannedQty || i.requestQty || i.qty || 0 }));
+
+    // 同步更新装配库-出入库申请的状态（同时回写实际出库明细，供装配库库存回算）
     const assemblyList = getData('assemblyOutbounds') || [];
     if (assemblyList.length > 0) {
       setData('assemblyOutbounds', assemblyList.map(a => {
         if (a.orderNo === outRecord.orderNo) {
-          return { ...a, status: '已处理', processTime: dayjs().format('YYYY-MM-DD HH:mm:ss'), processor: '当前操作员' };
+          return { ...a, status: '已处理', processTime: dayjs().format('YYYY-MM-DD HH:mm:ss'), processor: '当前操作员', items: actualItems };
         }
         return a;
       }));
@@ -124,7 +130,7 @@ export default function IOProcessQueue() {
 
     // 写入 ioRecords 出库记录
     const ioRecords = getData('ioRecords') || [];
-    const newIoRecords = outItems.filter(i => (isOtherIO ? (i.processQty || 0) : (i.outboundQty || 0)) > 0).map(item => ({
+    const newIoRecords = actualItems.filter(i => (isOtherIO ? (i.processQty || 0) : (i.outboundQty || 0)) > 0).map(item => ({
       id: genId('IO'),
       materialName: item.materialName,
       materialCode: item.materialCode,
@@ -137,8 +143,30 @@ export default function IOProcessQueue() {
       handler: '当前操作员',
       time: outboundTime.format('YYYY-MM-DD HH:mm:ss'),
       remark: `${outRecord.type} - ${outRecord.extra?.productName || ''}`,
+      barcodes: item.scannedBarcodes || [],
     }));
     setData('ioRecords', [...ioRecords, ...newIoRecords]);
+
+    // 装配领用出库：物料除扣总库存外，同时入装配部库存（按领用单号记流水）
+    if (outRecord.type === '装配领用出库') {
+      // 首次入账前先基于历史数据回算（与装配库页面初始化逻辑一致，避免漏算历史领用）
+      if (!getData('assemblyStock')) {
+        const outs = getData('assemblyOutbounds') || [];
+        const rows = [];
+        outs.filter(r => r.direction === '出库' && r.type === '装配领用出库' && r.status === '已处理')
+          .forEach(r => (r.items || []).forEach(i => rows.push({ orderNo: r.orderNo, materialCode: i.materialCode, materialName: i.materialName, qty: i.outboundQty || i.qty || 0 })));
+        outs.filter(r => r.direction === '入库' && r.type === '成品入库' && r.status !== '草稿')
+          .forEach(r => (r.items || []).forEach(i => rows.push({ orderNo: r.orderNo + '-asm', materialCode: i.materialCode, materialName: i.materialName, qty: -(i.qty || 0) })));
+        outs.filter(r => r.direction === '入库' && r.type === '物料退库' && r.status !== '草稿')
+          .forEach(r => (r.items || []).forEach(i => rows.push({ orderNo: r.orderNo + '-tk', materialCode: i.materialCode, materialName: i.materialName, qty: -(i.qty || 0) })));
+        setData('assemblyStock', rows);
+      }
+      const asRows = getData('assemblyStock') || [];
+      actualItems.filter(i => (i.outboundQty || 0) > 0).forEach(item => {
+        asRows.push({ orderNo: outRecord.orderNo, materialCode: item.materialCode, materialName: item.materialName, qty: item.outboundQty || 0 });
+      });
+      setData('assemblyStock', asRows);
+    }
 
     message.success('出库办理成功');
     setOutModalOpen(false);
@@ -185,8 +213,9 @@ export default function IOProcessQueue() {
 
   const handleInSubmit = () => {
     const isOtherIO = inRecord.source === '其它出入库';
+    const isMaterialReturn = inRecord.type === '物料退库';
     const finalCode = productCode;
-    if (!isOtherIO && !finalCode) { message.warning('请先扫码确认入库'); return; }
+    if (!isOtherIO && !isMaterialReturn && !finalCode) { message.warning('请先扫码确认入库'); return; }
     const wh = inboundWarehouse || inRecord.warehouseName;
     if (!wh) { message.warning('请选择入库仓库'); return; }
 
@@ -218,21 +247,42 @@ export default function IOProcessQueue() {
     // 写入 ioRecords 入库记录
     const ioRecords = getData('ioRecords') || [];
     const totalQty = inRecord.items ? inRecord.items.reduce((sum, i) => sum + (isOtherIO ? (i.processQty || 0) : (i.assemblyQty || 0)), 0) : inRecord.quantity;
-    const newIoRecord = {
-      id: genId('IO'),
-      materialName: inRecord.extra?.productName || inRecord.type,
-      materialCode: finalCode || inRecord.orderNo,
-      model: '',
-      quantity: isOtherIO ? totalQty : inRecord.quantity,
-      direction: '入库',
-      type: inRecord.type,
-      warehouseName: wh,
-      relatedNo: inRecord.orderNo,
-      handler: '当前操作员',
-      time: dayjs().format('YYYY-MM-DD HH:mm:ss'),
-      remark: `${inRecord.type} - ${inRecord.extra?.productName || ''}`,
-    };
-    setData('ioRecords', [...ioRecords, newIoRecord]);
+    // 物料退库：按明细逐行写入入库流水（仓库库存按流水自动增加）
+    if (isMaterialReturn) {
+      const newIoRecords = (inRecord.items || [])
+        .filter(i => (i.processQty || i.qty || 0) > 0)
+        .map(item => ({
+          id: genId('IO'),
+          materialName: item.materialName,
+          materialCode: item.materialCode,
+          model: item.model || '',
+          quantity: item.processQty || item.qty || 0,
+          direction: '入库',
+          type: '物料退库',
+          warehouseName: wh,
+          relatedNo: inRecord.orderNo,
+          handler: '当前操作员',
+          time: dayjs().format('YYYY-MM-DD HH:mm:ss'),
+          remark: '物料退库',
+        }));
+      setData('ioRecords', [...ioRecords, ...newIoRecords]);
+    } else {
+      const newIoRecord = {
+        id: genId('IO'),
+        materialName: inRecord.extra?.productName || inRecord.type,
+        materialCode: finalCode || inRecord.orderNo,
+        model: '',
+        quantity: isOtherIO ? totalQty : inRecord.quantity,
+        direction: '入库',
+        type: inRecord.type,
+        warehouseName: wh,
+        relatedNo: inRecord.orderNo,
+        handler: '当前操作员',
+        time: dayjs().format('YYYY-MM-DD HH:mm:ss'),
+        remark: `${inRecord.type} - ${inRecord.extra?.productName || ''}`,
+      };
+      setData('ioRecords', [...ioRecords, newIoRecord]);
+    }
 
     message.success('入库办理成功');
     setInModalOpen(false);
@@ -249,11 +299,11 @@ export default function IOProcessQueue() {
   const [qsOutScanInput, setQsOutScanInput] = useState('');
   const [qsOutItems, setQsOutItems] = useState([]);
   const [qsOutLogs, setQsOutLogs] = useState([]);
-  const [qsOutType, setQsOutType] = useState('销售出库');
+  const [qsOutType, setQsOutType] = useState('销售发货出库');
   const qsOutScanRef = useRef(null);
 
   const openQuickScanOut = () => {
-    setQsOutScanInput(''); setQsOutItems([]); setQsOutLogs([]); setQsOutType('销售出库'); setQsOutOpen(true);
+    setQsOutScanInput(''); setQsOutItems([]); setQsOutLogs([]); setQsOutType('销售发货出库'); setQsOutOpen(true);
   };
 
   // 从入库记录中查找条码对应的仓库
@@ -265,6 +315,7 @@ export default function IOProcessQueue() {
     return inboundRecord?.warehouseName || '';
   };
 
+  // 扫码出库：条码解析物料；一物一码，每次扫码生成独立明细行，自动反查所在仓库
   const handleQsOutScan = (e) => {
     if (e.key !== 'Enter' || !qsOutScanInput.trim()) return;
     const barcode = qsOutScanInput.trim();
@@ -275,16 +326,8 @@ export default function IOProcessQueue() {
       message.error('未找到该物料编码：' + materialCode);
     } else {
       const warehouse = findInboundWarehouse(barcode);
-      const existIdx = qsOutItems.findIndex(i => i.materialCode === materialCode);
-      if (existIdx >= 0) {
-        const newItems = [...qsOutItems];
-        newItems[existIdx] = { ...newItems[existIdx], qty: newItems[existIdx].qty + 1, barcodes: [...newItems[existIdx].barcodes, barcode] };
-        setQsOutItems(newItems);
-        setQsOutLogs(prev => [...prev, { id: Date.now(), barcode, materialCode, materialName: mat.name, status: 'success', msg: `${mat.name} 数量+1（当前${newItems[existIdx].qty}）` }]);
-      } else {
-        setQsOutItems([...qsOutItems, { id: genId('QS'), materialName: mat.name, materialCode: mat.code, model: mat.model || '-', unit: mat.unit || '个', qty: 1, barcodes: [barcode], warehouseName: warehouse }]);
-        setQsOutLogs(prev => [...prev, { id: Date.now(), barcode, materialCode, materialName: mat.name, status: 'success', msg: `${mat.name} 已添加${warehouse ? '（' + warehouse + '）' : '（未找到入库仓库）'}` }]);
-      }
+      setQsOutItems(prev => [...prev, { id: genId('QS'), materialName: mat.name, materialCode: mat.code, model: mat.model || '-', unit: mat.unit || '个', qty: 1, barcode, warehouseName: warehouse }]);
+      setQsOutLogs(prev => [...prev, { id: Date.now(), barcode, materialCode, materialName: mat.name, status: 'success', msg: `${mat.name} 已扫码（${barcode}）${warehouse ? '（' + warehouse + '）' : '（未找到入库仓库）'}` }]);
       message.success(`${mat.name} 扫码成功${warehouse ? ' → ' + warehouse : ''}`);
     }
     setQsOutScanInput('');
@@ -298,12 +341,13 @@ export default function IOProcessQueue() {
     const ioRecords = getData('ioRecords') || [];
     const newRecords = qsOutItems.map(item => ({
       id: genId('IO'), materialName: item.materialName, materialCode: item.materialCode,
-      model: item.model, quantity: item.qty, direction: '出库', type: qsOutType,
+      model: item.model, quantity: 1, direction: '出库', type: qsOutType,
       warehouseName: item.warehouseName, relatedNo: '', handler: '当前操作员',
       time: dayjs().format('YYYY-MM-DD HH:mm:ss'), remark: `快捷扫码出库 - ${qsOutType}`,
+      barcodes: [item.barcode],
     }));
     setData('ioRecords', [...ioRecords, ...newRecords]);
-    message.success(`出库成功，共 ${qsOutItems.length} 种物料`);
+    message.success(`出库成功，共 ${qsOutItems.length} 件物料`);
     setQsOutOpen(false);
   };
 
@@ -314,31 +358,35 @@ export default function IOProcessQueue() {
   const [qsInLogs, setQsInLogs] = useState([]);
   const [qsInWarehouse, setQsInWarehouse] = useState('');
   const [qsInType, setQsInType] = useState('退货入库');
+  const [qsInMaterial, setQsInMaterial] = useState('');
+  const [qsMaterialPickerOpen, setQsMaterialPickerOpen] = useState(false);
   const qsInScanRef = useRef(null);
 
-  const openQuickScanIn = () => {
-    setQsInScanInput(''); setQsInItems([]); setQsInLogs([]); setQsInWarehouse(''); setQsInType('退货入库'); setQsInOpen(true);
+  // 当前扫码入库物料对象
+  const qsInMat = qsInMaterial ? (materialInfos.find(m => m.code === qsInMaterial) || null) : null;
+
+  // 单选选择物料确认：回填物料编码
+  const handleQsInMaterialConfirm = (cart) => {
+    const mat = materialInfos.find(m => m.id === cart[0]?.materialId);
+    if (mat) setQsInMaterial(mat.code);
+    setQsMaterialPickerOpen(false);
   };
 
+  const openQuickScanIn = () => {
+    setQsInScanInput(''); setQsInItems([]); setQsInLogs([]); setQsInWarehouse(''); setQsInType('退货入库'); setQsInMaterial(''); setQsInOpen(true);
+  };
+
+  // 扫码入库：先选物料名称，扫码条码归到所选物料；一物一码，每次扫码生成独立明细行
   const handleQsInScan = (e) => {
     if (e.key !== 'Enter' || !qsInScanInput.trim()) return;
     const barcode = qsInScanInput.trim();
-    const materialCode = extractMaterialCode(barcode);
-    const mat = materialInfos.find(m => m.code === materialCode);
-    if (!mat) {
-      setQsInLogs(prev => [...prev, { id: Date.now(), barcode, status: 'error', msg: '未找到该物料' }]);
-      message.error('未找到该物料编码：' + materialCode);
+    if (!qsInMaterial) {
+      message.warning('请先选择物料名称');
     } else {
-      const existIdx = qsInItems.findIndex(i => i.materialCode === materialCode);
-      if (existIdx >= 0) {
-        const newItems = [...qsInItems];
-        newItems[existIdx] = { ...newItems[existIdx], qty: newItems[existIdx].qty + 1, barcodes: [...newItems[existIdx].barcodes, barcode] };
-        setQsInItems(newItems);
-        setQsInLogs(prev => [...prev, { id: Date.now(), barcode, materialCode, materialName: mat.name, status: 'success', msg: `${mat.name} 数量+1（当前${newItems[existIdx].qty}）` }]);
-      } else {
-        setQsInItems([...qsInItems, { id: genId('QI'), materialName: mat.name, materialCode: mat.code, model: mat.model || '-', unit: mat.unit || '个', qty: 1, barcodes: [barcode] }]);
-        setQsInLogs(prev => [...prev, { id: Date.now(), barcode, materialCode, materialName: mat.name, status: 'success', msg: `${mat.name} 已添加` }]);
-      }
+      const mat = materialInfos.find(m => m.code === qsInMaterial);
+      const newItem = { id: genId('QI'), materialName: mat.name, materialCode: mat.code, model: mat.model || '-', unit: mat.unit || '个', qty: 1, barcode };
+      setQsInItems(prev => [...prev, newItem]);
+      setQsInLogs(prev => [...prev, { id: Date.now(), barcode, materialCode: mat.code, materialName: mat.name, status: 'success', msg: `${mat.name} 已扫码（${barcode}）` }]);
       message.success(`${mat.name} 扫码成功`);
     }
     setQsInScanInput('');
@@ -351,56 +399,58 @@ export default function IOProcessQueue() {
     const ioRecords = getData('ioRecords') || [];
     const newRecords = qsInItems.map(item => ({
       id: genId('IO'), materialName: item.materialName, materialCode: item.materialCode,
-      model: item.model, quantity: item.qty, direction: '入库', type: qsInType,
+      model: item.model, quantity: 1, direction: '入库', type: qsInType,
       warehouseName: qsInWarehouse, relatedNo: '', handler: '当前操作员',
       time: dayjs().format('YYYY-MM-DD HH:mm:ss'), remark: `快捷扫码入库 - ${qsInType}`,
+      barcodes: [item.barcode],
     }));
     setData('ioRecords', [...ioRecords, ...newRecords]);
-    message.success(`入库成功，共 ${qsInItems.length} 种物料`);
+    message.success(`入库成功，共 ${qsInItems.length} 件物料`);
     setQsInOpen(false);
   };
 
   // ========== 物料条码打印 ==========
   const [bpOpen, setBpOpen] = useState(false);
-  const [bpForm, setBpForm] = useState({ materialCode: '', materialName: '', generateCount: 10 });
+  const [bpForm, setBpForm] = useState({ generateCount: 10 });
   const [bpBarcodes, setBpBarcodes] = useState([]);
 
   const openBarcodePrint = () => {
-    setBpForm({ materialCode: '', materialName: '', generateCount: 10 });
+    setBpForm({ generateCount: 10 });
     setBpBarcodes([]);
     setBpOpen(true);
   };
 
+  // 生成随机条码（ML 前缀 + 8 位随机字符）
+  const genRandomBarcode = () => {
+    const chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    let s = '';
+    for (let i = 0; i < 8; i++) s += chars[Math.floor(Math.random() * chars.length)];
+    return 'ML' + s;
+  };
+
   const handleBpGenerate = () => {
-    if (!bpForm.materialCode) { message.warning('请先选择物料'); return; }
     if (!bpForm.generateCount || bpForm.generateCount < 1) { message.warning('请输入生成数量'); return; }
     const codes = [];
+    const seen = new Set();
     for (let i = 1; i <= bpForm.generateCount; i++) {
-      codes.push({
-        barcode: bpForm.materialCode + String(i).padStart(6, '0'),
-        materialCode: bpForm.materialCode,
-        materialName: bpForm.materialName,
-      });
+      let barcode = genRandomBarcode();
+      while (seen.has(barcode)) barcode = genRandomBarcode();
+      seen.add(barcode);
+      codes.push({ barcode });
     }
     setBpBarcodes(codes);
     message.success(`已生成 ${codes.length} 条条码`);
   };
 
-  const handleBpPrint = () => {
+  // 一键复制全部条码到剪贴板
+  const handleBpCopy = () => {
     if (bpBarcodes.length === 0) { message.warning('请先生成条码'); return; }
-    const pw = window.open('', '_blank');
-    let html = '<div style="display:flex;flex-wrap:wrap;gap:12px;padding:20px">';
-    bpBarcodes.forEach(b => {
-      html += '<div style="border:1px solid #333;padding:12px 16px;text-align:center;min-width:180px">';
-      html += '<div style="font-size:13px;font-weight:600;margin-bottom:4px">' + b.materialName + '</div>';
-      html += '<div style="font-size:10px;color:#666;margin-bottom:6px">' + b.materialCode + '</div>';
-      html += '<div style="font-size:16px;font-family:monospace;letter-spacing:2px;font-weight:500">' + b.barcode + '</div>';
-      html += '</div>';
+    const text = bpBarcodes.map(b => b.barcode).join('\n');
+    navigator.clipboard.writeText(text).then(() => {
+      message.success(`已复制 ${bpBarcodes.length} 条条码`);
+    }).catch(() => {
+      message.error('复制失败，请手动选择复制');
     });
-    html += '</div>';
-    pw.document.write('<html><head><title>物料条码打印</title><style>@media print{body{margin:0}}</style></head><body>' + html + '</body></html>');
-    pw.document.close(); pw.print();
-    message.success('打印中...');
   };
 
   // ========== 表格列 ==========
@@ -485,7 +535,7 @@ export default function IOProcessQueue() {
           <div style={{ display: 'flex', gap: 8, marginLeft: 'auto' }}>
             <Button type="primary" danger icon={<ScanOutlined />} onClick={openQuickScanOut}>扫码出库</Button>
             <Button type="primary" icon={<ScanOutlined />} onClick={openQuickScanIn} style={{ background: '#52c41a', borderColor: '#52c41a' }}>扫码入库</Button>
-            <Button icon={<BarcodeOutlined />} onClick={openBarcodePrint}>条码打印</Button>
+            <Button icon={<BarcodeOutlined />} onClick={openBarcodePrint}>条码生成</Button>
             <Button type="primary" icon={<SearchOutlined />}>查询</Button>
             <Button onClick={() => { setOrderNoFilter(''); setDirectionFilter(''); setDateRange(null); }}>重置</Button>
           </div>
@@ -569,6 +619,12 @@ export default function IOProcessQueue() {
                       const req = r.requestQty || 0;
                       return <span style={{ fontWeight: 600, color: scanned >= req ? '#52c41a' : scanned > 0 ? '#1677ff' : '#999' }}>{scanned}</span>;
                     },
+                  },
+                  {
+                    title: '已扫条码', key: 'scannedBarcodes', width: 90, align: 'center',
+                    render: (_, r) => (r.scannedBarcodes || []).length > 0
+                      ? <Tag color="blue">{(r.scannedBarcodes || []).length} 条</Tag>
+                      : <span style={{ color: '#bbb' }}>-</span>,
                   },
                   {
                     title: '出库仓库', key: 'warehouse', width: 120,
@@ -685,7 +741,25 @@ export default function IOProcessQueue() {
                 <div>发起人：{inRecord.applicant}</div>
               </div>
 
-              {inRecord.source !== '其它出入库' ? (
+              {inRecord.type === '物料退库' ? (
+                <div style={{ border: '1px solid #d9d9d9', borderRadius: 6, padding: 12, marginBottom: 12 }}>
+                  <div style={{ marginBottom: 8 }}>退库物料明细：</div>
+                  <Table
+                    columns={[
+                      { title: '序号', key: 'idx', width: 50, render: (_, __, i) => i + 1 },
+                      { title: '物料名称', dataIndex: 'materialName', width: 130 },
+                      { title: '物料编码', dataIndex: 'materialCode', width: 110 },
+                      { title: '规格型号', dataIndex: 'model', width: 140, render: v => v || '-' },
+                      { title: '单位', dataIndex: 'unit', width: 60 },
+                      { title: '退库数量', dataIndex: 'qty', width: 90, align: 'center', render: v => <span style={{ fontWeight: 600 }}>{v}</span> },
+                    ]}
+                    dataSource={inRecord.items || []}
+                    rowKey={(r) => r.materialCode}
+                    pagination={false}
+                    size="small"
+                  />
+                </div>
+              ) : inRecord.source !== '其它出入库' ? (
                 <div style={{ border: '1px solid #d9d9d9', borderRadius: 6, padding: 12, marginBottom: 12 }}>
                   <div style={{ marginBottom: 8 }}>入库物料：</div>
                   <div style={{ display: 'flex', gap: 40, marginBottom: 8, fontWeight: 'bold' }}>
@@ -747,7 +821,7 @@ export default function IOProcessQueue() {
               <div style={{ fontSize: 15, fontWeight: 'bold', borderLeft: '3px solid #1677ff', paddingLeft: 8, marginBottom: 12 }}>入库办理</div>
 
               {/* 扫码入库区域（成品入库时显示） */}
-              {inRecord.source !== '其它出入库' && (
+              {inRecord.source !== '其它出入库' && inRecord.type !== '物料退库' && (
                 <div style={{ marginBottom: 16, padding: '16px 20px', background: '#f6ffed', borderRadius: 10, border: '2px solid #b7eb8f' }}>
                   <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 10, color: '#1677ff' }}>
                     <span style={{ display: 'inline-block', width: 22, height: 22, lineHeight: '22px', textAlign: 'center', borderRadius: '50%', background: '#1677ff', color: '#fff', fontSize: 12, marginRight: 6 }}>1</span>
@@ -784,7 +858,7 @@ export default function IOProcessQueue() {
               )}
 
               <div style={{ display: 'flex', gap: 40, alignItems: 'center' }}>
-                {inRecord.source !== '其它出入库' && (
+                {inRecord.source !== '其它出入库' && inRecord.type !== '物料退库' && (
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     <span style={{ color: 'red' }}>*</span>产品赋码：
                     <Input value={productCode} disabled placeholder="扫码后自动填充" style={{ width: 220, background: productCode ? '#f6ffed' : '#fafafa' }} suffix={productCode ? <CheckCircleOutlined style={{ color: '#52c41a' }} /> : null} />
@@ -887,7 +961,25 @@ export default function IOProcessQueue() {
                   <div>发起时间：{viewRecord.applyTime}</div>
                   <div>发起人：{viewRecord.applicant}</div>
                 </div>
-                {viewRecord.source !== '其它出入库' ? (
+                {viewRecord.type === '物料退库' ? (
+                  <div style={{ border: '1px solid #d9d9d9', borderRadius: 6, padding: 12, marginBottom: 16 }}>
+                    <div style={{ marginBottom: 8 }}>退库物料明细：</div>
+                    <Table
+                      columns={[
+                        { title: '序号', key: 'idx', width: 50, render: (_, __, i) => i + 1 },
+                        { title: '物料名称', dataIndex: 'materialName', width: 130 },
+                        { title: '物料编码', dataIndex: 'materialCode', width: 110 },
+                        { title: '规格型号', dataIndex: 'model', width: 140, render: v => v || '-' },
+                        { title: '单位', dataIndex: 'unit', width: 60 },
+                        { title: '退库数量', dataIndex: 'qty', width: 90, align: 'center', render: v => <span style={{ fontWeight: 600 }}>{v}</span> },
+                      ]}
+                      dataSource={viewRecord.items || []}
+                      rowKey={(r) => r.materialCode}
+                      pagination={false}
+                      size="small"
+                    />
+                  </div>
+                ) : viewRecord.source !== '其它出入库' ? (
                   <div style={{ border: '1px solid #d9d9d9', borderRadius: 6, padding: 12, marginBottom: 16 }}>
                     <div style={{ marginBottom: 8 }}>入库物料：</div>
                     <div style={{ display: 'flex', gap: 40, marginBottom: 8, fontWeight: 'bold' }}>
@@ -967,9 +1059,20 @@ export default function IOProcessQueue() {
         width={900}
         footer={[
           <Button key="cancel" onClick={() => setQsOutOpen(false)}>取消</Button>,
-          <Button key="confirm" type="primary" danger onClick={handleQsOutConfirm} disabled={qsOutItems.length === 0}>确认出库（{qsOutItems.length}种物料）</Button>,
+          <Button key="confirm" type="primary" danger onClick={handleQsOutConfirm} disabled={qsOutItems.length === 0}>确认出库（{qsOutItems.length}件）</Button>,
         ]}
       >
+        {/* 出库类型（字段区） */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
+          <span style={{ color: 'red' }}>*</span>出库类型：
+          <Select value={qsOutType} onChange={setQsOutType} style={{ width: 200 }}>
+            <Select.Option value="装配领用出库">装配领用出库</Select.Option>
+            <Select.Option value="销售发货出库">销售发货出库</Select.Option>
+            <Select.Option value="维修出库">维修出库</Select.Option>
+            <Select.Option value="施工领用出库">施工领用出库</Select.Option>
+          </Select>
+        </div>
+
         {/* 扫码区域 */}
         <div style={{ padding: '20px 24px', background: '#fff2f0', borderRadius: 12, border: '2px solid #ffccc7', marginBottom: 16 }}>
           <Input
@@ -995,28 +1098,18 @@ export default function IOProcessQueue() {
           )}
         </div>
 
-        {/* 出库类型 */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
-          <span style={{ color: 'red' }}>*</span>出库类型：
-          <Select value={qsOutType} onChange={setQsOutType} style={{ width: 200 }}>
-            <Select.Option value="销售出库">销售出库</Select.Option>
-            <Select.Option value="维修出库">维修出库</Select.Option>
-          </Select>
-        </div>
-
-        {/* 扫码明细 */}
-        <div style={{ marginBottom: 12, fontWeight: 600, fontSize: 14 }}>扫码明细（{qsOutItems.length} 种，共 {qsOutItems.reduce((s, i) => s + i.qty, 0)} 件）</div>
+        {/* 扫码明细（一物一码：每个条码一行） */}
+        <div style={{ marginBottom: 12, fontWeight: 600, fontSize: 14 }}>扫码明细（{qsOutItems.length} 件）</div>
         {qsOutItems.length > 0 ? (
           <Table size="small" pagination={false} dataSource={qsOutItems} rowKey="id" scroll={{ y: 240 }}
             columns={[
               { title: '序号', width: 50, render: (_, __, i) => i + 1 },
-              { title: '物料名称', dataIndex: 'materialName', width: 130 },
-              { title: '物料编码', dataIndex: 'materialCode', width: 90 },
-              { title: '规格型号', dataIndex: 'model', width: 130 },
-              { title: '单位', dataIndex: 'unit', width: 60 },
-              { title: '数量', dataIndex: 'qty', width: 70, align: 'center', render: v => <span style={{ fontWeight: 700, fontSize: 15, color: '#1677ff' }}>{v}</span> },
+              { title: '物料条码', dataIndex: 'barcode', width: 170, render: v => <span style={{ fontFamily: 'monospace', fontWeight: 600 }}>{v}</span> },
+              { title: '物料名称', dataIndex: 'materialName', width: 130, ellipsis: true },
+              { title: '物料编码', dataIndex: 'materialCode', width: 90, ellipsis: true },
+              { title: '规格型号', dataIndex: 'model', width: 110, ellipsis: true },
+              { title: '单位', dataIndex: 'unit', width: 60, align: 'center' },
               { title: '所在仓库', dataIndex: 'warehouseName', width: 110, render: v => v ? <Tag color="blue">{v}</Tag> : <span style={{ color: '#ff4d4f' }}>未找到</span> },
-              { title: '条码数', width: 80, align: 'center', render: (_, r) => <Tag color="blue">{(r.barcodes || []).length}</Tag> },
             ]}
           />
         ) : (
@@ -1032,11 +1125,61 @@ export default function IOProcessQueue() {
         width={900}
         footer={[
           <Button key="cancel" onClick={() => setQsInOpen(false)}>取消</Button>,
-          <Button key="confirm" type="primary" style={{ background: '#52c41a', borderColor: '#52c41a' }} onClick={handleQsInConfirm} disabled={qsInItems.length === 0}>确认入库（{qsInItems.length}种物料）</Button>,
+          <Button key="confirm" type="primary" style={{ background: '#52c41a', borderColor: '#52c41a' }} onClick={handleQsInConfirm} disabled={qsInItems.length === 0}>确认入库（{qsInItems.length}件）</Button>,
         ]}
       >
+        {/* 字段区：第一行 物料名称 / 第二行 入库类型 + 入库仓库 */}
+        <div style={{ marginBottom: 16 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+            <span style={{ color: 'red' }}>*</span>物料名称：
+            <Button icon={<PlusOutlined />} onClick={() => setQsMaterialPickerOpen(true)}>选择物料</Button>
+            {qsInMat ? (
+              <Tag color="green" closable onClose={() => setQsInMaterial('')} style={{ margin: 0, maxWidth: 320, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{qsInMat.name}（{qsInMat.code}）</Tag>
+            ) : (
+              <span style={{ color: '#bbb', fontSize: 13 }}>未选择</span>
+            )}
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <span style={{ color: 'red' }}>*</span>入库类型：
+              <Select value={qsInType} onChange={setQsInType} style={{ width: 140 }}>
+                <Select.Option value="盘点入库">盘点入库</Select.Option>
+                <Select.Option value="退货入库">退货入库</Select.Option>
+                <Select.Option value="未施工入库">未施工入库</Select.Option>
+              </Select>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <span style={{ color: 'red' }}>*</span>入库仓库：
+              <Select placeholder="请选择" value={qsInWarehouse} onChange={setQsInWarehouse} style={{ width: 180 }}>
+                {warehouses.map(w => <Select.Option key={w.id} value={w.name}>{w.name}</Select.Option>)}
+              </Select>
+            </div>
+          </div>
+        </div>
+
         {/* 扫码区域 */}
         <div style={{ padding: '20px 24px', background: '#f6ffed', borderRadius: 12, border: '2px solid #b7eb8f', marginBottom: 16 }}>
+          {/* 当前扫码物料提示：展示所选物料完整信息 */}
+          <div style={{ marginBottom: 12, padding: '12px 14px', borderRadius: 8, background: qsInMat ? '#e6fffb' : '#fffbe6', border: `1px dashed ${qsInMat ? '#13c2c2' : '#faad14'}` }}>
+            {qsInMat ? (
+              <>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
+                  <span style={{ fontWeight: 600, color: '#08979c' }}>当前扫码入库物料：</span>
+                  <span style={{ fontWeight: 700, color: '#08979c', fontSize: 17 }}>{qsInMat.name}</span>
+                  <Tag color="cyan" style={{ margin: 0 }}>{qsInMat.code}</Tag>
+                  <span style={{ color: '#999', fontSize: 12 }}>本次扫码的条码全部计入该物料</span>
+                </div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 24px', fontSize: 13, color: '#555' }}>
+                  <span>物料类别：<b>{qsInMat.categoryName || '-'}</b></span>
+                  <span>物料编号：<b>{qsInMat.code}</b></span>
+                  <span>规格型号：<b>{qsInMat.model || '-'}</b></span>
+                  <span>生产厂家：<b>{qsInMat.manufacturerShort || '-'}</b></span>
+                </div>
+              </>
+            ) : (
+              <span style={{ color: '#d48806', fontSize: 14 }}>请先点击上方「选择物料」选择入库物料</span>
+            )}
+          </div>
           <Input
             ref={qsInScanRef}
             value={qsInScanInput}
@@ -1060,54 +1203,38 @@ export default function IOProcessQueue() {
           )}
         </div>
 
-        {/* 扫码明细 */}
-        <div style={{ marginBottom: 12, fontWeight: 600, fontSize: 14 }}>扫码明细（{qsInItems.length} 种，共 {qsInItems.reduce((s, i) => s + i.qty, 0)} 件）</div>
+        {/* 扫码明细（一物一码：每个条码一行） */}
+        <div style={{ marginBottom: 12, fontWeight: 600, fontSize: 14 }}>扫码明细（{qsInItems.length} 件）</div>
         {qsInItems.length > 0 ? (
           <Table size="small" pagination={false} dataSource={qsInItems} rowKey="id" scroll={{ y: 240 }}
             columns={[
               { title: '序号', width: 50, render: (_, __, i) => i + 1 },
-              { title: '物料名称', dataIndex: 'materialName', width: 130 },
-              { title: '物料编码', dataIndex: 'materialCode', width: 90 },
-              { title: '规格型号', dataIndex: 'model', width: 130 },
-              { title: '单位', dataIndex: 'unit', width: 60 },
-              { title: '数量', dataIndex: 'qty', width: 70, align: 'center', render: v => <span style={{ fontWeight: 700, fontSize: 15, color: '#52c41a' }}>{v}</span> },
-              { title: '条码数', width: 80, align: 'center', render: (_, r) => <Tag color="green">{(r.barcodes || []).length}</Tag> },
+              { title: '物料条码', dataIndex: 'barcode', width: 170, render: v => <span style={{ fontFamily: 'monospace', fontWeight: 600 }}>{v}</span> },
+              { title: '物料名称', dataIndex: 'materialName', width: 130, ellipsis: true },
+              { title: '物料编码', dataIndex: 'materialCode', width: 90, ellipsis: true },
+              { title: '规格型号', dataIndex: 'model', width: 110, ellipsis: true },
+              { title: '单位', dataIndex: 'unit', width: 60, align: 'center' },
             ]}
           />
         ) : (
           <div style={{ textAlign: 'center', padding: 30, color: '#bbb', border: '1px dashed #d9d9d9', borderRadius: 6 }}>请扫码添加入库物料</div>
         )}
-
-        {/* 入库类型 + 入库仓库 */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 24, marginTop: 16 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ color: 'red' }}>*</span>入库类型：
-            <Select value={qsInType} onChange={setQsInType} style={{ width: 160 }}>
-              <Select.Option value="退货入库">退货入库</Select.Option>
-              <Select.Option value="未施工退库">未施工退库</Select.Option>
-            </Select>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ color: 'red' }}>*</span>入库仓库：
-            <Select placeholder="请选择" value={qsInWarehouse} onChange={setQsInWarehouse} style={{ width: 200 }}>
-              {warehouses.map(w => <Select.Option key={w.id} value={w.name}>{w.name}</Select.Option>)}
-            </Select>
-          </div>
-        </div>
       </Modal>
 
+      {/* 单选选择物料弹窗 */}
+      <MaterialSinglePicker
+        open={qsMaterialPickerOpen}
+        onCancel={() => setQsMaterialPickerOpen(false)}
+        onConfirm={handleQsInMaterialConfirm}
+        existing={qsInMat ? [{ materialId: qsInMat.id }] : []}
+        title="选择物料（单选）"
+      />
+
       {/* ========== 物料条码打印弹窗 ========== */}
-      <Modal title="物料条码打印" open={bpOpen} onCancel={() => setBpOpen(false)} width={700} footer={null} styles={{ body: { maxHeight: '70vh', overflowY: 'auto', padding: '4px 24px 16px' } }}>
+      <Modal title="条码生成" open={bpOpen} onCancel={() => setBpOpen(false)} width={560} footer={null} styles={{ body: { maxHeight: '70vh', overflowY: 'auto', padding: '4px 24px 16px' } }}>
         <div style={{ marginBottom: 16 }}>
           <Row gutter={16}>
             <Col span={10}>
-              <div style={{ marginBottom: 4, fontWeight: 500 }}><span style={{ color: 'red' }}>*</span> 选择物料</div>
-              <Select value={bpForm.materialCode || undefined} placeholder="请选择物料" style={{ width: '100%' }} showSearch optionFilterProp="label"
-                onChange={v => { const mat = materialInfos.find(m => m.code === v); setBpForm({ ...bpForm, materialCode: v, materialName: mat?.name || '' }); setBpBarcodes([]); }}>
-                {materialInfos.map(m => <Select.Option key={m.code} value={m.code} label={m.name}>{m.code} - {m.name}</Select.Option>)}
-              </Select>
-            </Col>
-            <Col span={6}>
               <div style={{ marginBottom: 4, fontWeight: 500 }}>生成数量</div>
               <InputNumber min={1} max={1000} value={bpForm.generateCount} onChange={v => setBpForm({ ...bpForm, generateCount: v || 1 })} style={{ width: '100%' }} />
             </Col>
@@ -1121,13 +1248,11 @@ export default function IOProcessQueue() {
           <>
             <div style={{ marginBottom: 8, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <span style={{ fontWeight: 500 }}>已生成 {bpBarcodes.length} 条条码</span>
-              <Button type="primary" icon={<BarcodeOutlined />} onClick={handleBpPrint}>一键打印</Button>
+              <Button type="primary" icon={<BarcodeOutlined />} onClick={handleBpCopy}>一键复制</Button>
             </div>
             <Table size="small" pagination={{ pageSize: 20 }} dataSource={bpBarcodes} rowKey="barcode"
               columns={[
                 { title: '序号', width: 60, render: (_, __, i) => i + 1 },
-                { title: '物料编码', dataIndex: 'materialCode', width: 120 },
-                { title: '物料名称', dataIndex: 'materialName', width: 160 },
                 { title: '条码编码', dataIndex: 'barcode', render: v => <span style={{ fontFamily: 'monospace', letterSpacing: 1 }}>{v}</span> },
               ]}
             />

@@ -1,17 +1,16 @@
 import { useState, useEffect } from 'react';
-import { Table, Button, Modal, Form, Select, InputNumber, Input, Card, message, Space, Tag, Divider, Radio, Upload, Row, Col } from 'antd';
-import { SearchOutlined, AuditOutlined, EyeOutlined, PlusOutlined, SettingOutlined, CheckCircleOutlined, UploadOutlined, PrinterOutlined } from '@ant-design/icons';
+import { Table, Button, Modal, Form, Select, InputNumber, Input, Card, message, Space, Tag, Divider, Upload, Row, Col } from 'antd';
+import { SearchOutlined, AuditOutlined, EyeOutlined, SettingOutlined, CheckCircleOutlined, UploadOutlined, PrinterOutlined } from '@ant-design/icons';
 import { getData, setData, genId } from '../data/mockData';
 import dayjs from 'dayjs';
 import PurchasePayOps, { autoGenerateInbound } from './PurchasePayOps';
 import InboundOps from './InboundOps';
 
-const DEMAND_STATUS = ['待询价', '总经理审批', '总经办审批', '待采购', '采购中', '采购入库', '已作废'];
-const STATUS_COLOR = { '待询价': 'default', '总经理审批': 'orange', '总经办审批': 'purple', '待采购': 'geekblue', '采购中': 'cyan', '采购入库': 'success', '已作废': 'default' };
-const ORDER_STATUS_COLOR = { '待采购': 'geekblue', '采购中': 'cyan', '待入库': 'processing', '部分入库': 'warning', '全部入库': 'success', '已作废': 'default' };
+const DEMAND_STATUS = ['待询价', '总经理审批', '总经办审批', '采购中', '采购入库', '已作废'];
+const STATUS_COLOR = { '待询价': 'default', '总经理审批': 'orange', '总经办审批': 'purple', '采购中': 'cyan', '采购入库': 'success', '已作废': 'default' };
+const ORDER_STATUS_COLOR = { '采购中': 'cyan', '待入库': 'processing', '部分入库': 'warning', '全部入库': 'success', '已作废': 'default' };
 // 旧状态 → 新状态（数据兼容，幂等）
-const OLD_STATUS_MAP = { '待比价': '待询价', '询价中': '待询价', '待审批': '总经理审批', '审批驳回': '待询价', '已拆单': '待采购', '已闭环': '采购入库' };
-const APPROVERS = { '总经理审批': '刘总', '总经办审批': '杨总' };
+const OLD_STATUS_MAP = { '待比价': '待询价', '询价中': '待询价', '待审批': '总经理审批', '审批驳回': '待询价', '已拆单': '采购中', '待采购': '采购中', '已闭环': '采购入库' };
 
 export default function PurchaseDemand() {
   const [list, setList] = useState(getData('purchaseDemands') || []);
@@ -20,8 +19,6 @@ export default function PurchaseDemand() {
   const materialInfos = getData('materialInfos') || [];
 
   // 搜索
-  const [demandNoFilter, setDemandNoFilter] = useState('');
-  const [requestIdFilter, setRequestIdFilter] = useState('');
   const [supplierFilter, setSupplierFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
 
@@ -30,18 +27,6 @@ export default function PurchaseDemand() {
   const [currentDemand, setCurrentDemand] = useState(null);
   const [compareMaterials, setCompareMaterials] = useState([]);
   const [compareRemark, setCompareRemark] = useState('');
-  // 添加供应商报价弹窗
-  const [addSupOpen, setAddSupOpen] = useState(false);
-  const [addSupMatIdx, setAddSupMatIdx] = useState(null);
-  const [addSupList, setAddSupList] = useState([]);
-
-  // 审批弹窗
-  const [approveOpen, setApproveOpen] = useState(false);
-  const [approveDemand, setApproveDemand] = useState(null);
-  const [approveLevel, setApproveLevel] = useState('总经理审批');
-  const [approveOpinion, setApproveOpinion] = useState('');
-  const [approveRemark, setApproveRemark] = useState('');
-  const [finalSuppliers, setFinalSuppliers] = useState({});
 
   // 查看弹窗
   const [viewOpen, setViewOpen] = useState(false);
@@ -87,11 +72,9 @@ export default function PurchaseDemand() {
 
   // 过滤
   const filteredList = list.filter(d => {
-    const matchNo = !demandNoFilter || d.demandNo.includes(demandNoFilter);
-    const matchReq = !requestIdFilter || d.requestId.includes(requestIdFilter);
     const matchSup = !supplierFilter || (d.childOrders || []).some(co => (co.supplierName || '').includes(supplierFilter));
     const matchStatus = statusFilter === 'all' || d.status === statusFilter;
-    return matchNo && matchReq && matchSup && matchStatus;
+    return matchSup && matchStatus;
   });
 
   // 获取子订单（实时读采购订单状态）
@@ -138,41 +121,6 @@ export default function PurchaseDemand() {
     setCompareMaterials(mats);
     setCompareRemark(demand.remark || '');
     setCompareOpen(true);
-  };
-
-  // 添加供应商报价：从物料信息档案中选择未加入的供应商
-  const addQuote = (matIdx) => {
-    const mat = compareMaterials[matIdx];
-    const matInfo = materialInfos.find(mi => mi.code === mat.materialCode || mi.name === mat.materialName);
-    const usedNames = (mat.quotes || []).map(q => q.supplierName).filter(Boolean);
-    const available = (matInfo?.suppliers || []).filter(s => s.name && !usedNames.includes(s.name));
-    if (available.length === 0) {
-      message.warning('该物料没有更多可选供应商');
-      return;
-    }
-    setAddSupMatIdx(matIdx);
-    setAddSupList(available);
-    setAddSupOpen(true);
-  };
-
-  // 确认添加供应商报价行（供应商来自物料信息档案，不可自定义）
-  const confirmAddSup = (sup) => {
-    const archiveSup = suppliers.find(a => a.name === sup.name);
-    const newMats = [...compareMaterials];
-    const quotes = [...(newMats[addSupMatIdx].quotes || [])];
-    quotes.push({
-      id: genId('Q'),
-      supplierId: archiveSup?.id || sup.name,
-      supplierName: sup.name,
-      unitPrice: sup.quote ? Number(sup.quote) : 0,
-      deliveryDays: sup.deliveryDays || '',
-      quoteValidUntil: sup.quoteValidUntil || '',
-      minOrder: 0,
-      remark: '',
-    });
-    newMats[addSupMatIdx] = { ...newMats[addSupMatIdx], quotes };
-    setCompareMaterials(newMats);
-    setAddSupOpen(false);
   };
 
   const updateQuote = (matIdx, quoteIdx, field, value) => {
@@ -239,7 +187,7 @@ export default function PurchaseDemand() {
     setCompareOpen(false);
   };
 
-  // 提交审批（进入总经理审批）
+  // 提交审批（写入审批池，进入总经理审批环节）
   const submitApproval = () => {
     const hasEmpty = compareMaterials.some(m => !m.quotes || m.quotes.length === 0 || m.quotes.every(q => !q.supplierId));
     if (hasEmpty) {
@@ -247,157 +195,34 @@ export default function PurchaseDemand() {
       return;
     }
     syncQuoteToMaterials(compareMaterials);
+    const now = dayjs().format('YYYY-MM-DD HH:mm:ss');
     const updated = list.map(d => {
       if (d.demandNo !== currentDemand.demandNo) return d;
-      return { ...d, materials: compareMaterials, remark: compareRemark, status: '总经理审批', updateTime: dayjs().format('YYYY-MM-DD HH:mm:ss') };
+      return { ...d, materials: compareMaterials, remark: compareRemark, status: '总经理审批', updateTime: now };
     });
     save(updated);
-    message.success('已提交，等待总经理（刘总）审批并选定成交供应商');
+    // 写入审批池（采购审批类型）
+    const pool = getData('approvalPool') || [];
+    pool.push({
+      id: genId('AP'),
+      approvalNo: 'CG' + now.replace(/[-: ]/g, '').slice(0, 14),
+      bizType: '采购审批',
+      bizId: currentDemand.demandNo,
+      summary: currentDemand.requestTitle || currentDemand.demandNo,
+      applicant: currentDemand.requester || '当前采购员',
+      submitTime: now,
+      status: '待审批',
+      approveLevel: '总经理审批',
+      countersignFlow: [
+        { name: '流程发起', status: '发起', time: now, user: `发起人：${currentDemand.requester || '当前采购员'}` },
+        { name: '询价比价', status: '完成', time: now, user: `采购员：${currentDemand.purchaser || '当前采购员'}` },
+        { name: '总经理审批', status: '进行中', time: now, user: '审批人：刘总' },
+        { name: '总经办审批', status: '待处理' },
+      ],
+    });
+    setData('approvalPool', pool);
+    message.success('已提交审批池，等待总经理（刘总）审批并选定成交供应商');
     setCompareOpen(false);
-  };
-
-  // ===== 两级审批 =====
-  const openApproveModal = (demand, level) => {
-    setApproveDemand(demand);
-    setApproveLevel(level);
-    setApproveOpinion('');
-    setApproveRemark('');
-    // 总经理审批：默认不预选，由总经理勾选成交供应商；总经办审批：带出总经理已勾选结果
-    const fs = {};
-    (demand.materials || []).forEach(m => {
-      if (level === '总经办审批' && m.selectedSupplierId) {
-        fs[m.materialId] = m.selectedSupplierId;
-      } else if (m.finalSupplierId) {
-        fs[m.materialId] = m.finalSupplierId;
-      }
-    });
-    setFinalSuppliers(fs);
-    setApproveOpen(true);
-  };
-
-  // 审批通过
-  const handleApprovePass = () => {
-    if (!approveOpinion || approveOpinion !== 'pass') {
-      message.warning('请选择审批意见');
-      return;
-    }
-    const now = dayjs().format('YYYY-MM-DD HH:mm:ss');
-    const approver = APPROVERS[approveLevel] || '';
-    const records = [...(approveDemand.approveRecords || []), { level: approveLevel, approver, result: '通过', time: now, remark: approveRemark || '' }];
-
-    // 总经理审批通过：校验已全部勾选成交供应商 → 进入总经办审批
-    if (approveLevel === '总经理审批') {
-      const notSelected = (approveDemand.materials || []).filter(m => !finalSuppliers[m.materialId]);
-      if (notSelected.length > 0) {
-        message.warning(`请先为${notSelected.map(m => m.materialName).join('、')}勾选成交供应商`);
-        return;
-      }
-      // 将总经理勾选的成交供应商保存到询价单物料（供总经办审批展示/拆单）
-      const selectedMats = (approveDemand.materials || []).map(m => ({ ...m, selectedSupplierId: finalSuppliers[m.materialId] || '' }));
-      const updated = list.map(d => d.demandNo !== approveDemand.demandNo ? d : { ...d, status: '总经办审批', materials: selectedMats, approveRecords: records, updateTime: now });
-      save(updated);
-      message.success('刘总审批通过，已进入杨总（总经办）审批');
-      setApproveOpen(false);
-      return;
-    }
-
-    // 总经办审批通过 → 按供应商拆单生成采购订单
-    const supplierGroups = {};
-    (approveDemand.materials || []).forEach(m => {
-      const supId = finalSuppliers[m.materialId];
-      if (!supId) {
-        message.warning(`物料「${m.materialName}」未选定供应商`);
-        return;
-      }
-      const sup = suppliers.find(s => s.id === supId);
-      const quote = m.quotes?.find(q => q.supplierId === supId);
-      if (!supplierGroups[supId]) {
-        supplierGroups[supId] = { supplierId: supId, supplierName: sup?.name || '', materials: [] };
-      }
-      supplierGroups[supId].materials.push({
-        materialId: m.materialId,
-        materialCode: m.materialCode,
-        materialName: m.materialName,
-        model: m.model,
-        manufacturer: m.manufacturer,
-        unit: m.unit,
-        demandQty: m.demandQty,
-        purchaseQty: m.demandQty,
-        unitPrice: quote?.unitPrice || 0,
-        subtotal: (m.demandQty || 0) * (quote?.unitPrice || 0),
-      });
-    });
-
-    const ordersData = getData('purchaseOrders') || [];
-    const newChildOrders = [];
-    // 订单编号取现有最大序号 + 1，避免重复
-    const maxOrderNum = ordersData.reduce((max, o) => {
-      const n = Number(String(o.orderNo || '').replace(/^CG/, ''));
-      return Number.isFinite(n) && n > max ? n : max;
-    }, 0);
-    Object.values(supplierGroups).forEach((group, idx) => {
-      const orderNo = 'CG' + String(maxOrderNum + idx + 1).padStart(4, '0');
-      const totalAmount = group.materials.reduce((sum, m) => sum + m.subtotal, 0);
-      const newOrder = {
-        orderNo,
-        demandNo: approveDemand.demandNo,
-        requestId: approveDemand.requestId,
-        supplierId: group.supplierId,
-        supplierName: group.supplierName,
-        purchaser: '当前采购员',
-        items: group.materials,
-        totalAmount,
-        status: '待采购',
-        paymentMethod: '',
-        paymentInfo: null,
-        approveInfo: {
-          approver: '刘总 / 杨总',
-          approveTime: now,
-          approveResult: '审批通过',
-          approveRemark: approveRemark || '',
-        },
-        createTime: now,
-        updateTime: '',
-      };
-      ordersData.push(newOrder);
-      newChildOrders.push({
-        orderNo,
-        supplierName: group.supplierName,
-        materialCount: group.materials.length,
-        totalAmount,
-        orderStatus: '待采购',
-      });
-    });
-    setData('purchaseOrders', ordersData);
-    setOrders(ordersData);
-
-    // 将成交供应商写入询价单物料（finalSupplierId），供后续展示"成交供应商"
-    const approvedMats = (approveDemand.materials || []).map(m => ({ ...m, finalSupplierId: finalSuppliers[m.materialId] || '' }));
-    const updated = list.map(d => {
-      if (d.demandNo !== approveDemand.demandNo) return d;
-      return { ...d, status: '待采购', materials: approvedMats, childOrders: newChildOrders, approveRecords: records, approveRemark: approveRemark || '', approveTime: now, updateTime: now };
-    });
-    save(updated);
-    message.success(`两级审批通过，已生成 ${newChildOrders.length} 张采购订单`);
-    setApproveOpen(false);
-  };
-
-  // 审批驳回 → 退回询价中
-  const handleApproveReject = () => {
-    if (!approveRemark) {
-      message.warning('请填写驳回原因');
-      return;
-    }
-    const now = dayjs().format('YYYY-MM-DD HH:mm:ss');
-    const approver = APPROVERS[approveLevel] || '';
-    const records = [...(approveDemand.approveRecords || []), { level: approveLevel, approver, result: '驳回', time: now, remark: approveRemark }];
-    const updated = list.map(d => {
-      if (d.demandNo !== approveDemand.demandNo) return d;
-      return { ...d, status: '待询价', approveRecords: records, approveRemark, approveTime: now, updateTime: now };
-    });
-    save(updated);
-    message.success('已驳回，退回待询价重新比价');
-    setApproveOpen(false);
   };
 
   // ===== 查看 =====
@@ -458,26 +283,6 @@ export default function PurchaseDemand() {
     });
   };
 
-  // ===== 去采购（待采购 → 采购中） =====
-  const handleStartPurchase = (demand) => {
-    Modal.confirm({
-      title: '确认开始采购',
-      content: `确认开始执行询价单「${demand.demandNo}」的采购吗？确认后状态将变为「采购中」。`,
-      onOk: () => {
-        const now = dayjs().format('YYYY-MM-DD HH:mm:ss');
-        const updated = list.map(d => d.demandNo !== demand.demandNo ? d : { ...d, status: '采购中', updateTime: now });
-        save(updated);
-        // 同步子订单状态：待采购 → 采购中（入库/作废阶段不动）
-        const ordersData = getData('purchaseOrders') || [];
-        const orderNos = new Set((demand.childOrders || []).map(c => c.orderNo));
-        const doneSet = ['待入库', '部分入库', '全部入库', '已作废'];
-        setData('purchaseOrders', ordersData.map(o => orderNos.has(o.orderNo) && !doneSet.includes(o.status) ? { ...o, status: '采购中', updateTime: now } : o));
-        setOrders(getData('purchaseOrders') || []);
-        message.success('已开始采购');
-      },
-    });
-  };
-
   // ===== 采购凭证（子订单维度） =====
   const openVoucherModal = (order) => {
     setVoucherOrder(order);
@@ -532,8 +337,6 @@ export default function PurchaseDemand() {
 
   // 父节点表格列
   const parentColumns = [
-    { title: '询价单号', dataIndex: 'demandNo', width: 140 },
-    { title: '关联申请单号', dataIndex: 'requestId', width: 140 },
     { title: '需求申请标题', dataIndex: 'requestTitle', width: 180, render: v => v || '-' },
     { title: '发起人', dataIndex: 'requester', width: 100, render: v => v || '-' },
     { title: '需求到货日期', dataIndex: 'arrivalDate', width: 120 },
@@ -543,20 +346,14 @@ export default function PurchaseDemand() {
       render: v => <Tag color={STATUS_COLOR[v] || 'default'}>{v}</Tag>,
     },
     {
-      title: '操作', width: 160, fixed: 'right',
+      title: '操作', width: 200, fixed: 'right',
       render: (_, record) => (
         <Space>
           {record.status === '待询价' && (
             <Button type="link" size="small" icon={<AuditOutlined />} onClick={() => openCompareModal(record)}>去询价</Button>
           )}
-          {record.status === '总经理审批' && (
-            <Button type="link" size="small" icon={<AuditOutlined />} onClick={() => openApproveModal(record, '总经理审批')}>审批</Button>
-          )}
-          {record.status === '总经办审批' && (
-            <Button type="link" size="small" icon={<AuditOutlined />} onClick={() => openApproveModal(record, '总经办审批')}>审批</Button>
-          )}
-          {record.status === '待采购' && (
-            <Button type="link" size="small" icon={<AuditOutlined />} onClick={() => handleStartPurchase(record)}>去采购</Button>
+          {['总经理审批', '总经办审批'].includes(record.status) && (
+            <Tag color="orange">审批池处理中</Tag>
           )}
           <Button type="link" size="small" icon={<EyeOutlined />} onClick={() => openViewModal(record)}>查看</Button>
         </Space>
@@ -564,7 +361,7 @@ export default function PurchaseDemand() {
     },
   ];
 
-  // 子节点操作列（待采购/采购中：打印+上传凭证+作废；待入库/部分入库：入库办理+入库明细；全部入库：入库明细）
+  // 子节点操作列（采购中：打印+上传凭证+作废；待入库/部分入库：入库办理+入库明细；全部入库：入库明细）
   const renderChildOps = (co) => {
     const po = co.order;
     if (!po) return null;
@@ -572,7 +369,7 @@ export default function PurchaseDemand() {
     if (st === '已作废') return null;
     return (
       <Space size={0}>
-        {['待采购', '采购中'].includes(st) && (<>
+        {['采购中'].includes(st) && (<>
           <Button type="link" size="small" icon={<PrinterOutlined />} onClick={() => openOps(po, 'print')}>打印支付证明单</Button>
           <Button type="link" size="small" icon={<UploadOutlined />} onClick={() => openVoucherModal(po)}>上传采购凭证</Button>
           <Button type="link" size="small" danger onClick={() => handleVoidOrder(po)}>作废</Button>
@@ -663,8 +460,6 @@ export default function PurchaseDemand() {
       {/* 搜索区域 */}
       <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <Space wrap>
-          <Input placeholder="询价单号" value={demandNoFilter} onChange={e => setDemandNoFilter(e.target.value)} style={{ width: 160 }} allowClear />
-          <Input placeholder="关联申请编号" value={requestIdFilter} onChange={e => setRequestIdFilter(e.target.value)} style={{ width: 160 }} allowClear />
           <Input placeholder="供应商" value={supplierFilter} onChange={e => setSupplierFilter(e.target.value)} style={{ width: 140 }} allowClear />
           <Select value={statusFilter} onChange={setStatusFilter} style={{ width: 130 }}>
             <Select.Option value="all">全部状态</Select.Option>
@@ -700,8 +495,6 @@ export default function PurchaseDemand() {
         {currentDemand && (
           <>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12, marginBottom: 16, padding: '12px 16px', background: '#fafbfc', borderRadius: 8 }}>
-              <div><b>询价单号：</b>{currentDemand.demandNo}</div>
-              <div><b>关联申请：</b>{currentDemand.requestId}</div>
               <div><b>需求到货日期：</b>{currentDemand.arrivalDate}</div>
             </div>
 
@@ -713,7 +506,6 @@ export default function PurchaseDemand() {
                     <span style={{ color: '#666', fontSize: 12 }}>需求数量: {mat.demandQty}</span>
                     <span style={{ color: '#666', fontSize: 12 }}>规格: {mat.model}</span>
                   </Space>
-                  <Button size="small" type="dashed" icon={<PlusOutlined />} onClick={() => addQuote(matIdx)}>添加供应商报价</Button>
                 </div>
                 <Table
                   size="small"
@@ -751,125 +543,6 @@ export default function PurchaseDemand() {
               <Button onClick={() => setCompareOpen(false)}>取消</Button>
               <Button style={{ background: '#52c41a', borderColor: '#52c41a' }} type="primary" onClick={saveCompareDraft}>保存草稿</Button>
               <Button type="primary" onClick={submitApproval}>提交审批</Button>
-            </div>
-          </>
-        )}
-      </Modal>
-
-      {/* ===== 添加供应商报价弹窗（从物料信息档案选择） ===== */}
-      <Modal
-        title="选择供应商（来自物料信息档案）"
-        open={addSupOpen}
-        onCancel={() => setAddSupOpen(false)}
-        footer={null}
-        width={700}
-      >
-        <Table
-          size="small"
-          pagination={false}
-          dataSource={addSupList}
-          rowKey={(r) => r.name}
-          onRow={(record) => ({
-            style: { cursor: 'pointer' },
-            onClick: () => confirmAddSup(record),
-          })}
-          columns={[
-            { title: '供应商', dataIndex: 'name', width: 220 },
-            { title: '当前报价(元)', dataIndex: 'quote', width: 120, render: v => v ? `¥${Number(v).toFixed(2)}` : '-' },
-            { title: '到货周期', dataIndex: 'deliveryDays', width: 100, render: v => v ? `${v}天` : '-' },
-            { title: '报价有效期', dataIndex: 'quoteValidUntil', width: 130, render: v => v || '-' },
-          ]}
-        />
-      </Modal>
-
-      {/* ===== 审批弹窗（两级） ===== */}
-      <Modal
-        title={<span style={{ fontSize: 16, fontWeight: 600 }}>{approveLevel === '总经理审批' ? '总经理审批（刘总）' : '总经办审批（杨总）'}</span>}
-        open={approveOpen}
-        onCancel={() => setApproveOpen(false)}
-        width={900}
-        footer={null}
-        styles={{ body: { maxHeight: '70vh', overflowY: 'auto', padding: '4px 24px 16px' } }}
-      >
-        {approveDemand && (
-          <>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12, marginBottom: 16, padding: '12px 16px', background: '#fafbfc', borderRadius: 8 }}>
-              <div><b>询价单号：</b>{approveDemand.demandNo}</div>
-              <div><b>关联申请：</b>{approveDemand.requestId}</div>
-              <div><b>需求到货日期：</b>{approveDemand.arrivalDate}</div>
-              <div><b>当前审批人：</b>{APPROVERS[approveLevel] || '-'}（{approveLevel === '总经理审批' ? '总经理' : '总经办'}）</div>
-            </div>
-
-            <div style={{ fontWeight: 600, marginBottom: 8 }}>{approveLevel === '总经理审批' ? '物料报价明细 - 请勾选成交供应商' : '物料报价明细 - 总经理已选定成交供应商'}</div>
-            {(approveDemand.materials || []).map((mat) => {
-              const selectedSupId = finalSuppliers[mat.materialId];
-              const selectedSupName = selectedSupId ? (mat.quotes?.find(q => q.supplierId === selectedSupId)?.supplierName || suppliers.find(s => s.id === selectedSupId)?.name || '') : '';
-              return (
-              <div key={mat.id} style={{ marginBottom: 16, padding: '12px 16px', background: '#fafbfc', borderRadius: 8 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                  <div>
-                    <Tag color="blue">{mat.materialName}</Tag>
-                    <span style={{ color: '#666', fontSize: 12 }}>需求数量: {mat.demandQty}</span>
-                  </div>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 8, padding: '8px 12px', background: selectedSupName ? '#f6ffed' : '#fffbe6', borderRadius: 6, border: `1px solid ${selectedSupName ? '#b7eb8f' : '#ffe58f'}` }}>
-                  {selectedSupName && (
-                    <Tag color="green">已选定：{selectedSupName}</Tag>
-                  )}
-                  {!selectedSupName && <span style={{ color: '#faad14' }}>未选定供应商</span>}
-                </div>
-                <Table
-                  size="small"
-                  pagination={false}
-                  dataSource={mat.quotes || []}
-                  rowKey="id"
-                  columns={[
-                    { title: '成交', width: 60, render: (_, r) => (
-                      <Radio
-                        checked={selectedSupId === r.supplierId}
-                        disabled={approveLevel !== '总经理审批' || !r.supplierId}
-                        onChange={() => setFinalSuppliers({ ...finalSuppliers, [mat.materialId]: r.supplierId })}
-                      />
-                    )},
-                    { title: '供应商', dataIndex: 'supplierName' },
-                    { title: '报价', dataIndex: 'unitPrice', render: v => `¥${v}` },
-                    { title: '到货周期', dataIndex: 'deliveryDays', render: v => v ? `${v}天` : '-' },
-                    { title: '报价有效期', dataIndex: 'quoteValidUntil', render: v => v || '-' },
-                    { title: '备注', dataIndex: 'remark' },
-                  ]}
-                />
-              </div>
-              );
-            })}
-
-            <Divider />
-
-            <div style={{ marginBottom: 16 }}>
-              <div style={{ marginBottom: 8, fontWeight: 500 }}>
-                <span style={{ color: 'red' }}>*</span> 审批意见
-              </div>
-              <Select value={approveOpinion} onChange={setApproveOpinion} style={{ width: 260 }} placeholder="请选择">
-                <Select.Option value="pass">{approveLevel === '总经理审批' ? '审批通过（进入杨总审批）' : '审批通过（将自动按供应商拆单）'}</Select.Option>
-                <Select.Option value="reject">审批驳回</Select.Option>
-              </Select>
-            </div>
-            {approveOpinion === 'reject' && (
-              <div style={{ marginBottom: 16 }}>
-                <div style={{ marginBottom: 8, fontWeight: 500 }}>
-                  <span style={{ color: 'red' }}>*</span> 驳回原因
-                </div>
-                <Input.TextArea rows={2} value={approveRemark} onChange={e => setApproveRemark(e.target.value)} placeholder="请填写驳回原因" />
-              </div>
-            )}
-
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, paddingTop: 16, borderTop: '1px solid #f0f0f0' }}>
-              <Button onClick={() => setApproveOpen(false)}>取消</Button>
-              {approveOpinion === 'reject' && (
-                <Button type="primary" danger onClick={handleApproveReject}>确认驳回</Button>
-              )}
-              {approveOpinion === 'pass' && (
-                <Button type="primary" onClick={handleApprovePass}>审批通过</Button>
-              )}
             </div>
           </>
         )}
@@ -1010,8 +683,6 @@ export default function PurchaseDemand() {
         {viewRecord && (
           <div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12, marginBottom: 20 }}>
-              <div><b>询价单号：</b>{viewRecord.demandNo}</div>
-              <div><b>关联申请：</b>{viewRecord.requestId}</div>
               <div><b>需求到货日期：</b>{viewRecord.arrivalDate}</div>
               <div><b>状态：</b><Tag color={STATUS_COLOR[viewRecord.status]}>{viewRecord.status}</Tag></div>
               <div><b>创建时间：</b>{viewRecord.createTime}</div>
@@ -1039,7 +710,7 @@ export default function PurchaseDemand() {
             <Divider />
             <div style={{ fontWeight: 600, marginBottom: 8 }}>物料报价明细</div>
             {(viewRecord.materials || []).map((mat, idx) => {
-              const isApproved = ['待采购', '采购中', '采购入库'].includes(viewRecord.status);
+              const isApproved = ['采购中', '采购入库'].includes(viewRecord.status);
               const finalName = mat.quotes?.find(q => q.supplierId === mat.finalSupplierId)?.supplierName;
               return (
               <div key={mat.id || idx} style={{ marginBottom: 12, padding: '12px 16px', background: '#fafbfc', borderRadius: 8 }}>

@@ -1,15 +1,29 @@
-import { useState, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Table, Button, Modal, Form, Select, InputNumber, DatePicker, Input, Card, message, Space, Tag, Divider, Row, Col, Upload, Tabs } from 'antd';
 import { SearchOutlined, PrinterOutlined, UploadOutlined, EyeOutlined, SettingOutlined } from '@ant-design/icons';
 import { getData, setData, genId } from '../data/mockData';
 import dayjs from 'dayjs';
 
-const ORDER_STATUS = ['待采购', '采购中', '待入库', '部分入库', '全部入库', '已作废'];
-const STATUS_COLOR = { '待采购': 'geekblue', '采购中': 'cyan', '待入库': 'processing', '部分入库': 'warning', '全部入库': 'success', '已作废': 'default' };
+const ORDER_STATUS = ['采购中', '待入库', '部分入库', '全部入库', '已作废'];
+const STATUS_COLOR = { '采购中': 'cyan', '待入库': 'processing', '部分入库': 'warning', '全部入库': 'success', '已作废': 'default' };
 
 export default function PurchaseOrder() {
   const [list, setList] = useState(getData('purchaseOrders') || []);
   const suppliers = (getData('suppliers') || []).filter(s => s.status === '正常');
+
+  // 旧数据兼容：已无「待采购」状态，遗留订单统一迁移为「采购中」（幂等）
+  useEffect(() => {
+    const orders = getData('purchaseOrders') || [];
+    let changed = false;
+    const mapped = orders.map(o => {
+      if (o.status === '待采购') { changed = true; return { ...o, status: '采购中' }; }
+      return o;
+    });
+    if (changed) {
+      setData('purchaseOrders', mapped);
+      setList(mapped);
+    }
+  }, []);
   const paymentTemplates = getData('paymentTemplates') || [];
   const [orderNoFilter, setOrderNoFilter] = useState('');
   const [demandNoFilter, setDemandNoFilter] = useState('');
@@ -169,9 +183,9 @@ export default function PurchaseOrder() {
       const o = record.order;
       return (
         <Space>
-          {['待采购', '采购中'].includes(o.status) && <><Button type="link" size="small" icon={<PrinterOutlined />} onClick={() => openPrintModal(o)}>打印付款单</Button><Button type="link" size="small" icon={<UploadOutlined />} onClick={() => openUploadModal(o)}>上传凭证</Button></>}
+          {['采购中'].includes(o.status) && <><Button type="link" size="small" icon={<PrinterOutlined />} onClick={() => openPrintModal(o)}>打印付款单</Button><Button type="link" size="small" icon={<UploadOutlined />} onClick={() => openUploadModal(o)}>上传凭证</Button></>}
           {['待入库', '部分入库', '全部入库'].includes(o.status) && <Button type="link" size="small" icon={<EyeOutlined />} onClick={() => openViewModal(o)}>查看详情</Button>}
-          {['待采购', '采购中'].includes(o.status) && <Button type="link" size="small" danger onClick={() => { save(list.map(x => x.orderNo === o.orderNo ? { ...x, status: '已作废', updateTime: dayjs().format('YYYY-MM-DD HH:mm:ss') } : x)); message.success('已作废'); }}>作废</Button>}
+          {['采购中'].includes(o.status) && <Button type="link" size="small" danger onClick={() => { save(list.map(x => x.orderNo === o.orderNo ? { ...x, status: '已作废', updateTime: dayjs().format('YYYY-MM-DD HH:mm:ss') } : x)); message.success('已作废'); }}>作废</Button>}
         </Space>
       );
     }},

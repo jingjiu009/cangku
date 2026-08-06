@@ -8,7 +8,10 @@
     "deliveryDays": 1,
     "status": "正常",
     "remark": "",
-    "shortName": "广州数码"
+    "shortName": "广州数码",
+    "purchaseUrl": "http://localhost:5173/supplier",
+    "licenseValidUntil": "2026-08-29",
+    "license": ""
   },
   {
     "id": "GYS002",
@@ -19,7 +22,10 @@
     "deliveryDays": 3,
     "status": "正常",
     "remark": "",
-    "shortName": "深圳灵眸"
+    "shortName": "深圳灵眸",
+    "purchaseUrl": "http://localhost:5173/supplier",
+    "licenseValidUntil": "2026-08-29",
+    "license": ""
   },
   {
     "id": "GYS003",
@@ -41,7 +47,10 @@
     "address": "广州天河中山大道11号",
     "deliveryDays": 7,
     "status": "正常",
-    "remark": ""
+    "remark": "",
+    "purchaseUrl": "http://localhost:5173/supplier",
+    "licenseValidUntil": "2026-08-28",
+    "license": ""
   },
   {
     "id": "GYS006",

@@ -1,4 +1,5 @@
-import { Layout, Menu } from 'antd';
+import { useState } from 'react';
+import { Layout, Menu, Select, Button, Tag } from 'antd';
 import {
   TeamOutlined, DatabaseOutlined, FileSearchOutlined,
   FileTextOutlined, ImportOutlined, ExportOutlined, BarcodeOutlined,
@@ -9,6 +10,9 @@ import {
   AppstoreAddOutlined, AuditOutlined,
 } from '@ant-design/icons';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
+import { BookOutlined, UserOutlined } from '@ant-design/icons';
+import ManualDrawer from './ManualDrawer';
+import { ROLES } from '../data/manuals';
 
 const { Sider, Content, Header } = Layout;
 
@@ -16,33 +20,18 @@ const menuItems = [
   {
     key: 'material-mgmt', label: '物料基础信息管理', type: 'group',
     children: [
-      { key: '/material-info', icon: <DatabaseOutlined />, label: '物料管理' },
       { key: '/warehouse', icon: <HomeOutlined />, label: '仓库管理' },
       { key: '/supplier', icon: <TeamOutlined />, label: '供应商信息' },
     ],
   },
   {
-    key: 'purchase', label: '采购管理', type: 'group',
+    key: 'supply-chain', label: '供应链管理', type: 'group',
     children: [
       { key: '/purchase-request', icon: <FileTextOutlined />, label: '采购申请' },
-      { key: '/purchase-demand', icon: <UnorderedListOutlined />, label: '采购询价' },
-      { key: '/purchase-inbound-detail', icon: <ImportOutlined />, label: '入库明细' },
-      { key: '/purchase-return', icon: <ExportOutlined />, label: '采购退货' },
-    ],
-  },
-  {
-    key: 'inventory', label: '库存管理', type: 'group',
-    children: [
-      { key: '/inventory-manage', icon: <StockOutlined />, label: '库存查询' },
+      { key: '/purchase-demand', icon: <UnorderedListOutlined />, label: '采购管理' },
+      { key: '/material-info', icon: <DatabaseOutlined />, label: '库存' },
       { key: '/io-process', icon: <CheckOutlined />, label: '出入库办理' },
-      { key: '/inbound-outbound', icon: <ImportOutlined />, label: '仓库流水' },
-      { key: '/traceability', icon: <SearchOutlined />, label: '溯源查询' },
-    ],
-  },
-  {
-    key: 'outbound', label: '装配管理', type: 'group',
-    children: [
-      { key: '/requisition-apply', icon: <ExportOutlined />, label: '领用申请' },
+      { key: '/requisition-apply', icon: <ExportOutlined />, label: '部门库存' },
       { key: '/assembly-outbound', icon: <ExportOutlined />, label: '装配库' },
     ],
   },
@@ -64,13 +53,14 @@ const menuItems = [
     ],
   },
   {
-    key: 'backup', label: '备用页面', type: 'group',
+    key: 'backup', label: '暂不开发页面', type: 'group',
     children: [
       { key: '/supply-archive', icon: <FileSearchOutlined />, label: '供货档案' },
       { key: '/other-io', icon: <ImportOutlined />, label: '其它出入库申请' },
       { key: '/inventory-ledger', icon: <UnorderedListOutlined />, label: '库存批次台账' },
       { key: '/monthly-check', icon: <CalendarOutlined />, label: '年度盘点' },
       { key: '/product-classify', icon: <AppstoreAddOutlined />, label: '产品分类' },
+      { key: '/product-model', icon: <AppstoreAddOutlined />, label: '产品型号管理' },
       { key: '/reports', icon: <BarChartOutlined />, label: '统计报表' },
     ],
   },
@@ -79,6 +69,9 @@ const menuItems = [
 export default function AppLayout() {
   const navigate = useNavigate();
   const location = useLocation();
+  const [manualOpen, setManualOpen] = useState(false);
+  const [currentRole, setCurrentRole] = useState('admin');
+  const currentRoleObj = ROLES.find((r) => r.key === currentRole);
 
   return (
     <Layout style={{ minHeight: '100vh' }}>
@@ -90,15 +83,39 @@ export default function AppLayout() {
           theme="dark"
           mode="inline"
           selectedKeys={[location.pathname]}
-          defaultOpenKeys={['material-mgmt', 'purchase', 'inventory', 'outbound', 'sales', 'finance', 'backup']}
+          defaultOpenKeys={['material-mgmt', 'supply-chain', 'sales', 'finance', 'backup']}
           items={menuItems}
           onClick={({ key }) => navigate(key)}
         />
       </Sider>
       <Layout>
-        <Header style={{ background: '#fff', padding: '0 24px', fontSize: 16, fontWeight: 'bold', borderBottom: '1px solid #f0f0f0' }}>
-          仓库进销存管理系统
+        <Header style={{ background: '#fff', padding: '0 24px', borderBottom: '1px solid #f0f0f0', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <span style={{ fontSize: 16, fontWeight: 'bold' }}>仓库进销存管理系统</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <Tag color={currentRoleObj?.color} icon={<UserOutlined />} style={{ marginRight: 0 }}>
+              {currentRoleObj?.name}
+            </Tag>
+            <Select
+              value={currentRole}
+              onChange={setCurrentRole}
+              style={{ width: 110 }}
+              size="middle"
+              options={ROLES.map((r) => ({ value: r.key, label: r.name }))}
+            />
+            <Button
+              type="primary"
+              icon={<BookOutlined />}
+              onClick={() => setManualOpen(true)}
+            >
+              操作手册
+            </Button>
+          </div>
         </Header>
+        <ManualDrawer
+          open={manualOpen}
+          onClose={() => setManualOpen(false)}
+          currentRole={currentRole}
+        />
         <Content style={{ margin: 24, padding: 24, background: '#fff', borderRadius: 8, minHeight: 280 }}>
           <Outlet />
         </Content>

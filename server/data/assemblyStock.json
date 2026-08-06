@@ -1,0 +1,224 @@
+[
+  {
+    "orderNo": "202608041705225765",
+    "materialCode": "0001",
+    "materialName": "终端机箱",
+    "qty": 1
+  },
+  {
+    "orderNo": "202608041705225765",
+    "materialCode": "0002",
+    "materialName": "AI盒子",
+    "qty": 1
+  },
+  {
+    "orderNo": "202608041705225765",
+    "materialCode": "0003",
+    "materialName": "DC电源",
+    "qty": 1
+  },
+  {
+    "orderNo": "202608041705225765",
+    "materialCode": "0004",
+    "materialName": "AC电源",
+    "qty": 1
+  },
+  {
+    "orderNo": "202608041705225765",
+    "materialCode": "0005",
+    "materialName": "TF卡",
+    "qty": 1
+  },
+  {
+    "orderNo": "202608041705225765",
+    "materialCode": "0006",
+    "materialName": "TF卡",
+    "qty": 1
+  },
+  {
+    "orderNo": "202608041705225765",
+    "materialCode": "0007",
+    "materialName": "TF卡",
+    "qty": 1
+  },
+  {
+    "orderNo": "202608041705225765",
+    "materialCode": "0008",
+    "materialName": "定位天线",
+    "qty": 1
+  },
+  {
+    "orderNo": "202608041705225765",
+    "materialCode": "0009",
+    "materialName": "通讯天线",
+    "qty": 1
+  },
+  {
+    "orderNo": "202608041705225765",
+    "materialCode": "0010",
+    "materialName": "通讯天线",
+    "qty": 1
+  },
+  {
+    "orderNo": "202607311652063675-asm",
+    "materialCode": "0002",
+    "materialName": "AI盒子",
+    "qty": -1
+  },
+  {
+    "orderNo": "202607311652063675-asm",
+    "materialCode": "0001",
+    "materialName": "终端机箱",
+    "qty": -1
+  },
+  {
+    "orderNo": "202607311701577612-asm",
+    "materialCode": "0002",
+    "materialName": "AI盒子",
+    "qty": -1
+  },
+  {
+    "orderNo": "202607311701577612-asm",
+    "materialCode": "0001",
+    "materialName": "终端机箱",
+    "qty": -1
+  },
+  {
+    "orderNo": "202607311701577612-asm",
+    "materialCode": "0004",
+    "materialName": "AC电源",
+    "qty": -1
+  },
+  {
+    "orderNo": "202607311701577612-asm",
+    "materialCode": "0015",
+    "materialName": "交换机POE",
+    "qty": -1
+  },
+  {
+    "orderNo": "202607311704142587-asm",
+    "materialCode": "0002",
+    "materialName": "AI盒子",
+    "qty": -1
+  },
+  {
+    "orderNo": "202607311704142587-asm",
+    "materialCode": "0001",
+    "materialName": "终端机箱",
+    "qty": -1
+  },
+  {
+    "orderNo": "202607311704142587-asm",
+    "materialCode": "0004",
+    "materialName": "AC电源",
+    "qty": -1
+  },
+  {
+    "orderNo": "202607311704142587-asm",
+    "materialCode": "0015",
+    "materialName": "交换机POE",
+    "qty": -1
+  },
+  {
+    "orderNo": "202607311816415161-asm",
+    "materialCode": "0001",
+    "materialName": "终端机箱",
+    "qty": -1
+  },
+  {
+    "orderNo": "202607311816415161-asm",
+    "materialCode": "0002",
+    "materialName": "AI盒子",
+    "qty": -1
+  },
+  {
+    "orderNo": "202607311820323337-asm",
+    "materialCode": "0002",
+    "materialName": "AI盒子",
+    "qty": -1
+  },
+  {
+    "orderNo": "202607311820506217-asm",
+    "materialCode": "0002",
+    "materialName": "AI盒子",
+    "qty": -1
+  },
+  {
+    "orderNo": "202607311831189114-asm",
+    "materialCode": "0001",
+    "materialName": "终端机箱",
+    "qty": -1
+  },
+  {
+    "orderNo": "202607311831422301-asm",
+    "materialCode": "0001",
+    "materialName": "终端机箱",
+    "qty": -1
+  },
+  {
+    "orderNo": "202608030917185036-asm",
+    "materialCode": "0001",
+    "materialName": "终端机箱",
+    "qty": -1
+  },
+  {
+    "orderNo": "202608030917185036-asm",
+    "materialCode": "0002",
+    "materialName": "AI盒子",
+    "qty": -1
+  },
+  {
+    "orderNo": "ZP20260712001-asm",
+    "materialCode": "0001",
+    "materialName": "终端机箱",
+    "qty": -1
+  },
+  {
+    "orderNo": "ZP20260712001-asm",
+    "materialCode": "0003",
+    "materialName": "DC电源",
+    "qty": -1
+  },
+  {
+    "orderNo": "ZP20260712001-asm",
+    "materialCode": "0008",
+    "materialName": "定位天线",
+    "qty": -1
+  },
+  {
+    "orderNo": "ZP20260715001-asm",
+    "materialCode": "0001",
+    "materialName": "终端机箱",
+    "qty": -1
+  },
+  {
+    "orderNo": "ZP20260715001-asm",
+    "materialCode": "0008",
+    "materialName": "定位天线",
+    "qty": -1
+  },
+  {
+    "orderNo": "ZP20260718001-asm",
+    "materialCode": "0004",
+    "materialName": "AC电源",
+    "qty": -1
+  },
+  {
+    "orderNo": "ZP20260718001-asm",
+    "materialCode": "0008",
+    "materialName": "定位天线",
+    "qty": -1
+  },
+  {
+    "orderNo": "ZP20260725001-asm",
+    "materialCode": "0002",
+    "materialName": "AI盒子",
+    "qty": -1
+  },
+  {
+    "orderNo": "ZP20260725001-asm",
+    "materialCode": "0008",
+    "materialName": "定位天线",
+    "qty": -1
+  }
+]

@@ -166,5 +166,159 @@
     "handler": "当前操作员",
     "time": "2026-07-31 18:37:13",
     "remark": "成品入库 - 未命名产品"
+  },
+  {
+    "id": "IOtCG0003",
+    "materialName": "定位天线",
+    "materialCode": "0008",
+    "model": "GSG6-15M-SMA",
+    "quantity": 5,
+    "direction": "入库",
+    "type": "采购入库",
+    "warehouseName": "黄埔大道仓库",
+    "relatedNo": "CG0003",
+    "handler": "当前操作员",
+    "time": "2026-07-10 15:30:05",
+    "remark": "采购入库 - 定位天线（CG0003）",
+    "barcodes": [
+      "0008000101",
+      "0008000102",
+      "0008000103",
+      "0008000104",
+      "0008000105"
+    ]
+  },
+  {
+    "id": "IOtCG0004",
+    "materialName": "定位天线",
+    "materialCode": "0008",
+    "model": "GSG6-15M-SMA",
+    "quantity": 4,
+    "direction": "入库",
+    "type": "采购入库",
+    "warehouseName": "黄埔大道仓库",
+    "relatedNo": "CG0004",
+    "handler": "当前操作员",
+    "time": "2026-07-20 15:30:05",
+    "remark": "采购入库 - 定位天线（CG0004）",
+    "barcodes": [
+      "0008000201",
+      "0008000202",
+      "0008000203",
+      "0008000204"
+    ]
+  },
+  {
+    "id": "IOtCG0005",
+    "materialName": "定位天线",
+    "materialCode": "0008",
+    "model": "GSG6-15M-SMA",
+    "quantity": 6,
+    "direction": "入库",
+    "type": "采购入库",
+    "warehouseName": "黄埔大道仓库",
+    "relatedNo": "CG0005",
+    "handler": "当前操作员",
+    "time": "2026-07-28 15:30:05",
+    "remark": "采购入库 - 定位天线（CG0005）",
+    "barcodes": [
+      "0008000301",
+      "0008000302",
+      "0008000303",
+      "0008000304",
+      "0008000305",
+      "0008000306"
+    ]
+  },
+  {
+    "id": "IOtXS0001",
+    "materialName": "定位天线",
+    "materialCode": "0008",
+    "model": "GSG6-15M-SMA",
+    "quantity": 1,
+    "direction": "出库",
+    "type": "设备邮寄",
+    "warehouseName": "成品库",
+    "relatedNo": "SD003",
+    "handler": "当前操作员",
+    "time": "2026-07-19 10:00:00",
+    "remark": "设备邮寄 - 定位天线（批次CG0003）",
+    "barcodes": [
+      "0008000104"
+    ]
+  },
+  {
+    "id": "IOtXS0002",
+    "materialName": "定位天线",
+    "materialCode": "0008",
+    "model": "GSG6-15M-SMA",
+    "quantity": 2,
+    "direction": "出库",
+    "type": "设备邮寄",
+    "warehouseName": "成品库",
+    "relatedNo": "SD004",
+    "handler": "当前操作员",
+    "time": "2026-07-26 11:00:00",
+    "remark": "设备邮寄 - 定位天线（批次CG0004）",
+    "barcodes": [
+      "0008000202",
+      "0008000203"
+    ]
+  },
+  {
+    "id": "IOtXS0003",
+    "materialName": "定位天线",
+    "materialCode": "0008",
+    "model": "GSG6-15M-SMA",
+    "quantity": 1,
+    "direction": "出库",
+    "type": "设备邮寄",
+    "warehouseName": "成品库",
+    "relatedNo": "SD005",
+    "handler": "当前操作员",
+    "time": "2026-07-29 09:30:00",
+    "remark": "设备邮寄 - 定位天线（批次CG0005）",
+    "barcodes": [
+      "0008000301"
+    ]
+  },
+  {
+    "id": "IOmsfiwyats45np",
+    "materialName": "货舱监控主控箱",
+    "materialCode": "",
+    "model": "",
+    "quantity": 1,
+    "direction": "出库",
+    "type": "设备邮寄",
+    "warehouseName": "成品库",
+    "relatedNo": "SD002",
+    "handler": "当前操作员",
+    "time": "2026-08-05 11:24:38",
+    "remark": "设备邮寄 - 新造船2",
+    "barcodes": [
+      "CP20260712093000101",
+      "0001000101",
+      "0003000101",
+      "0008000101"
+    ]
+  },
+  {
+    "id": "IOmsfiwyat7rdzr",
+    "materialName": "智能终端一体机",
+    "materialCode": "",
+    "model": "",
+    "quantity": 1,
+    "direction": "出库",
+    "type": "设备邮寄",
+    "warehouseName": "成品库",
+    "relatedNo": "SD002",
+    "handler": "当前操作员",
+    "time": "2026-08-05 11:24:38",
+    "remark": "设备邮寄 - 新造船2",
+    "barcodes": [
+      "CP20260715103000102",
+      "0001000102",
+      "0008000102"
+    ]
   }
 ]

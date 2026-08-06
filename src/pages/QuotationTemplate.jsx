@@ -164,9 +164,9 @@ export default function QuotationTemplate() {
 
   const columns = [
     { title: '序号', width: 60, render: (_, __, idx) => idx + 1 },
+    { title: '产品名称', dataIndex: 'name', width: 150 },
     { title: '产品分类', dataIndex: 'category', width: 130 },
     { title: '产品版本', dataIndex: 'version', width: 160 },
-    { title: '产品名称', dataIndex: 'name', width: 150 },
     { title: '设备型号', dataIndex: 'deviceModel', width: 120 },
     { title: '状态', dataIndex: 'status', width: 80, render: v => <Tag color={v === '启用' ? 'green' : 'red'}>{v}</Tag> },
     { title: '更新人', dataIndex: 'updater', width: 100 },
@@ -288,6 +288,9 @@ export default function QuotationTemplate() {
           {/* 基本信息 */}
           <SectionTitle icon={<AppstoreOutlined />}>基本信息</SectionTitle>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px 24px', marginBottom: 20, paddingLeft: 11 }}>
+            <Form.Item name="name" label="产品名称" rules={[{ required: true, message: '请输入' }]} style={{ marginBottom: 0 }}>
+              <Input />
+            </Form.Item>
             <Form.Item label={<span><span style={{ color: '#ff4d4f' }}>*</span> 报价模板类别</span>} style={{ marginBottom: 0 }}>
               <Select
                 value={templateCategory}
@@ -307,9 +310,6 @@ export default function QuotationTemplate() {
                 options={templateCategoryOptions.map(c => ({ value: c, label: c }))}
               />
             </Form.Item>
-            <Form.Item name="deviceModel" label="设备型号" rules={[{ required: true, message: '请选择' }]} style={{ marginBottom: 0 }}>
-              <Select placeholder="请选择设备型号" options={DEVICE_MODELS.map(m => ({ value: m, label: m }))} />
-            </Form.Item>
             <Form.Item name="category" label="产品分类" rules={[{ required: true, message: '请选择' }]} style={{ marginBottom: 0 }}>
               <Select
                 placeholder="请选择产品分类"
@@ -327,8 +327,8 @@ export default function QuotationTemplate() {
                 options={versionsOf(selCategory).map(v => ({ value: v, label: v }))}
               />
             </Form.Item>
-            <Form.Item name="name" label="产品名称" rules={[{ required: true, message: '请输入' }]} style={{ marginBottom: 0 }}>
-              <Input />
+            <Form.Item name="deviceModel" label="设备型号" rules={[{ required: true, message: '请选择' }]} style={{ marginBottom: 0 }}>
+              <Select placeholder="请选择设备型号" options={DEVICE_MODELS.map(m => ({ value: m, label: m }))} />
             </Form.Item>
             <Form.Item name="status" label="状态" initialValue="启用" style={{ marginBottom: 0 }}>
               <Select options={STATUSES.map(s => ({ value: s, label: s }))} />

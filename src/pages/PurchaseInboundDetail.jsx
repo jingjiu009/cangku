@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Table, Button, Modal, Card, Input, Space, Tag } from 'antd';
-import { SearchOutlined, EyeOutlined, InboxOutlined, ReloadOutlined } from '@ant-design/icons';
+import { SearchOutlined, EyeOutlined, InboxOutlined, ReloadOutlined, ArrowLeftOutlined } from '@ant-design/icons';
 import { getData } from '../data/mockData';
 
 /**
@@ -10,6 +11,7 @@ import { getData } from '../data/mockData';
  * 每条明细的数量 = 该次确认入库时实际扫码的件数，不会大于实际入库数量。
  */
 export default function PurchaseInboundDetail() {
+  const navigate = useNavigate();
   // 构建明细行：入库单 × 确认入库次数 × 物料
   const buildRows = () => {
     const rows = [];
@@ -115,6 +117,7 @@ export default function PurchaseInboundDetail() {
     <Card>
       <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <Space wrap>
+          <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/material-info')}>返回库存</Button>
           <Input placeholder="物料编码 / 物料名称" value={materialFilter} onChange={e => setMaterialFilter(e.target.value)} style={{ width: 200 }} allowClear prefix={<SearchOutlined />} />
           <Input placeholder="入库单号" value={inboundNoFilter} onChange={e => setInboundNoFilter(e.target.value)} style={{ width: 170 }} allowClear />
           <Input placeholder="供应商" value={supplierFilter} onChange={e => setSupplierFilter(e.target.value)} style={{ width: 140 }} allowClear />

@@ -1,1 +1,212 @@
-[]
+[
+  {
+    "id": "PINCG0003",
+    "inboundNo": "RK2026071001",
+    "orderNo": "CG0003",
+    "supplierId": "",
+    "supplierName": "广州数码科技有限公司",
+    "warehouse": "黄埔大道仓库",
+    "inboundDate": "2026-07-10",
+    "status": "已入库",
+    "items": [
+      {
+        "materialId": "MI0008",
+        "materialCode": "0008",
+        "materialName": "定位天线",
+        "model": "GSG6-15M-SMA",
+        "unit": "根",
+        "manufacturer": "",
+        "expectedQty": 5,
+        "inboundQty": 5,
+        "supplierName": "广州数码科技有限公司"
+      }
+    ],
+    "scanDetails": [
+      {
+        "barcode": "0008000101",
+        "materialCode": "0008",
+        "materialName": "定位天线",
+        "scanTime": "2026-07-10 15:30:01",
+        "warehouse": "黄埔大道仓库",
+        "supplierName": "广州数码科技有限公司",
+        "status": "匹配成功"
+      },
+      {
+        "barcode": "0008000102",
+        "materialCode": "0008",
+        "materialName": "定位天线",
+        "scanTime": "2026-07-10 15:30:02",
+        "warehouse": "黄埔大道仓库",
+        "supplierName": "广州数码科技有限公司",
+        "status": "匹配成功"
+      },
+      {
+        "barcode": "0008000103",
+        "materialCode": "0008",
+        "materialName": "定位天线",
+        "scanTime": "2026-07-10 15:30:03",
+        "warehouse": "黄埔大道仓库",
+        "supplierName": "广州数码科技有限公司",
+        "status": "匹配成功"
+      },
+      {
+        "barcode": "0008000104",
+        "materialCode": "0008",
+        "materialName": "定位天线",
+        "scanTime": "2026-07-10 15:30:04",
+        "warehouse": "黄埔大道仓库",
+        "supplierName": "广州数码科技有限公司",
+        "status": "匹配成功"
+      },
+      {
+        "barcode": "0008000105",
+        "materialCode": "0008",
+        "materialName": "定位天线",
+        "scanTime": "2026-07-10 15:30:05",
+        "warehouse": "黄埔大道仓库",
+        "supplierName": "广州数码科技有限公司",
+        "status": "匹配成功"
+      }
+    ]
+  },
+  {
+    "id": "PINCG0004",
+    "inboundNo": "RK2026072001",
+    "orderNo": "CG0004",
+    "supplierId": "",
+    "supplierName": "深圳同进科技有限公司",
+    "warehouse": "黄埔大道仓库",
+    "inboundDate": "2026-07-20",
+    "status": "已入库",
+    "items": [
+      {
+        "materialId": "MI0008",
+        "materialCode": "0008",
+        "materialName": "定位天线",
+        "model": "GSG6-15M-SMA",
+        "unit": "根",
+        "manufacturer": "",
+        "expectedQty": 4,
+        "inboundQty": 4,
+        "supplierName": "深圳同进科技有限公司"
+      }
+    ],
+    "scanDetails": [
+      {
+        "barcode": "0008000201",
+        "materialCode": "0008",
+        "materialName": "定位天线",
+        "scanTime": "2026-07-20 15:30:01",
+        "warehouse": "黄埔大道仓库",
+        "supplierName": "深圳同进科技有限公司",
+        "status": "匹配成功"
+      },
+      {
+        "barcode": "0008000202",
+        "materialCode": "0008",
+        "materialName": "定位天线",
+        "scanTime": "2026-07-20 15:30:02",
+        "warehouse": "黄埔大道仓库",
+        "supplierName": "深圳同进科技有限公司",
+        "status": "匹配成功"
+      },
+      {
+        "barcode": "0008000203",
+        "materialCode": "0008",
+        "materialName": "定位天线",
+        "scanTime": "2026-07-20 15:30:03",
+        "warehouse": "黄埔大道仓库",
+        "supplierName": "深圳同进科技有限公司",
+        "status": "匹配成功"
+      },
+      {
+        "barcode": "0008000204",
+        "materialCode": "0008",
+        "materialName": "定位天线",
+        "scanTime": "2026-07-20 15:30:04",
+        "warehouse": "黄埔大道仓库",
+        "supplierName": "深圳同进科技有限公司",
+        "status": "匹配成功"
+      }
+    ]
+  },
+  {
+    "id": "PINCG0005",
+    "inboundNo": "RK2026072801",
+    "orderNo": "CG0005",
+    "supplierId": "",
+    "supplierName": "东莞雄帝科技有限公司",
+    "warehouse": "黄埔大道仓库",
+    "inboundDate": "2026-07-28",
+    "status": "已入库",
+    "items": [
+      {
+        "materialId": "MI0008",
+        "materialCode": "0008",
+        "materialName": "定位天线",
+        "model": "GSG6-15M-SMA",
+        "unit": "根",
+        "manufacturer": "",
+        "expectedQty": 6,
+        "inboundQty": 6,
+        "supplierName": "东莞雄帝科技有限公司"
+      }
+    ],
+    "scanDetails": [
+      {
+        "barcode": "0008000301",
+        "materialCode": "0008",
+        "materialName": "定位天线",
+        "scanTime": "2026-07-28 15:30:01",
+        "warehouse": "黄埔大道仓库",
+        "supplierName": "东莞雄帝科技有限公司",
+        "status": "匹配成功"
+      },
+      {
+        "barcode": "0008000302",
+        "materialCode": "0008",
+        "materialName": "定位天线",
+        "scanTime": "2026-07-28 15:30:02",
+        "warehouse": "黄埔大道仓库",
+        "supplierName": "东莞雄帝科技有限公司",
+        "status": "匹配成功"
+      },
+      {
+        "barcode": "0008000303",
+        "materialCode": "0008",
+        "materialName": "定位天线",
+        "scanTime": "2026-07-28 15:30:03",
+        "warehouse": "黄埔大道仓库",
+        "supplierName": "东莞雄帝科技有限公司",
+        "status": "匹配成功"
+      },
+      {
+        "barcode": "0008000304",
+        "materialCode": "0008",
+        "materialName": "定位天线",
+        "scanTime": "2026-07-28 15:30:04",
+        "warehouse": "黄埔大道仓库",
+        "supplierName": "东莞雄帝科技有限公司",
+        "status": "匹配成功"
+      },
+      {
+        "barcode": "0008000305",
+        "materialCode": "0008",
+        "materialName": "定位天线",
+        "scanTime": "2026-07-28 15:30:05",
+        "warehouse": "黄埔大道仓库",
+        "supplierName": "东莞雄帝科技有限公司",
+        "status": "匹配成功"
+      },
+      {
+        "barcode": "0008000306",
+        "materialCode": "0008",
+        "materialName": "定位天线",
+        "scanTime": "2026-07-28 15:30:06",
+        "warehouse": "黄埔大道仓库",
+        "supplierName": "东莞雄帝科技有限公司",
+        "status": "匹配成功"
+      }
+    ]
+  }
+]

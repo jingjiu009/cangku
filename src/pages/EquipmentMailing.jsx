@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { Table, Card, Input, Button, Modal, Select, Tabs, message, Tag } from 'antd';
-import { PlusOutlined, SearchOutlined, CheckOutlined } from '@ant-design/icons';
+import { PlusOutlined, SearchOutlined, CheckOutlined, ScanOutlined } from '@ant-design/icons';
 import { getData, setData, genId } from '../data/mockData';
 import dayjs from 'dayjs';
 
@@ -8,12 +8,17 @@ export default function EquipmentMailing() {
   const [activeTab, setActiveTab] = useState('pending');
   const [list, setList] = useState(getData('salesDeliveries') || []);
   const bomProducts = getData('bomProducts') || [];
-  const implementations = getData('salesImplementations') || [];
+  const assemblyOutbounds = getData('assemblyOutbounds') || [];
+  const ioRecords = getData('ioRecords') || [];
+  const materialInfos = getData('materialInfos') || [];
 
-  // 已通过状态的实施单（可拆单生成邮寄单）
-  const approvedImpls = implementations.filter(i => i.status === '已通过');
-  // 已拆单集合：实施单 + 船名
-  const splitExistKeys = new Set(list.map(d => `${d.implementationId}|${d.vesselName}`));
+  // 成品库存（成品入库记录，扫码领用来源；按成品条码去重）
+  const seenProduct = new Set();
+  const finishProducts = assemblyOutbounds
+    .filter(r => r.direction === '入库' && r.type === '成品入库' && r.status !== '草稿' && r.productBarcode)
+    .filter(p => { if (seenProduct.has(p.productBarcode)) return false; seenProduct.add(p.productBarcode); return true; });
+  // 已出库成品条码集合（防重复出库）
+  const outBarcodes = new Set(ioRecords.filter(r => r.direction === '出库').flatMap(r => r.barcodes || []));
 
   // 搜索
   const [applicantFilter, setApplicantFilter] = useState('');
@@ -37,6 +42,8 @@ export default function EquipmentMailing() {
   const [processOpen, setProcessOpen] = useState(false);
   const [currentRecord, setCurrentRecord] = useState(null);
   const [mailAddress, setMailAddress] = useState('');
+  // 邮寄物流信息（快递公司/物流单号）
+  const [mailLogistics, setMailLogistics] = useState({ company: '', trackingNo: '', remark: '' });
   const [requisitionItems, setRequisitionItems] = useState([]);
 
   // 选择成品弹窗
@@ -45,49 +52,130 @@ export default function EquipmentMailing() {
   const [productNameSearch, setProductNameSearch] = useState('');
   const [selectedProductKeys, setSelectedProductKeys] = useState([]);
 
-  // 模拟成品库存数据
-  const finishedProducts = [
-    { id: 'cphc000001', materialName: '货舱监控成品', materialCode: '2566', attribute: '成品', productCategory: '货舱监控', productVersion: '货舱监控-珠电版', productCode: 'cphc000001', model: '1080p、高清摄像头', manufacturer: '航易科技' },
-    { id: 'cphc000002', materialName: '货舱监控成品', materialCode: '2566', attribute: '成品', productCategory: '货舱监控', productVersion: '货舱监控-珠电版', productCode: 'cphc000002', model: '150度、夜视、红外', manufacturer: '海康威视' },
-    { id: 'cphc000003', materialName: '综合AI成品', materialCode: '2577', attribute: '成品', productCategory: '客渡船智能监控', productVersion: '江船简易版', productCode: 'cphc000003', model: '1080p、高清摄像头', manufacturer: '航易科技' },
-    { id: 'cphc000004', materialName: '综合AI成品', materialCode: '2577', attribute: '成品', productCategory: '客渡船智能监控', productVersion: '江船简易版', productCode: 'cphc000004', model: '150度、夜视、红外', manufacturer: '海康威视' },
-  ];
+  // 扫码领用
+  const [scanMailInput, setScanMailInput] = useState('');
+  const [scanMailLogs, setScanMailLogs] = useState([]);
+  const scanMailRef = useRef(null);
 
   const openProcessModal = (record) => {
     setCurrentRecord(record);
     setMailAddress(record.mailAddress || '');
+    setMailLogistics(record.mailLogistics || { company: '', trackingNo: '', remark: '' });
     setRequisitionItems(record.requisitionItems || []);
+    setScanMailInput('');
+    setScanMailLogs([]);
     setProcessOpen(true);
   };
 
   const openSelectProduct = () => {
     setProductCodeSearch('');
     setProductNameSearch('');
-    setSelectedProductKeys(requisitionItems.map(i => i.id));
+    setSelectedProductKeys([]);
     setSelectProductOpen(true);
   };
 
+  // 扫码领用：扫描成品条码，绑定到本邮寄单（记录条码供溯源）
+  const handleScanMail = (e) => {
+    if (e.key !== 'Enter' || !scanMailInput.trim()) return;
+    const barcode = scanMailInput.trim();
+    const pushLog = (status, msg) => setScanMailLogs(prev => [...prev, { id: Date.now() + Math.random(), barcode, status, msg }]);
+    if (requisitionItems.some(i => i.productBarcode === barcode)) {
+      pushLog('warning', '已领用，请勿重复扫码');
+      message.warning('该成品已领用，请勿重复扫码');
+    } else if (outBarcodes.has(barcode)) {
+      pushLog('error', '该成品已出库，不可再次领用');
+      message.error('该成品已出库，不可再次领用');
+    } else {
+      const prod = finishProducts.find(p => p.productBarcode === barcode);
+      if (!prod) {
+        pushLog('error', '未找到该成品条码');
+        message.error('未找到该成品条码，请检查是否已成品入库');
+      } else {
+        const item = {
+          id: genId('RI'),
+          productBarcode: prod.productBarcode,
+          productName: prod.productName || '未命名产品',
+          materialCode: prod.materialCode || '',
+          model: prod.model || '',
+          manufacturer: prod.manufacturer || '',
+          scanTime: dayjs().format('YYYY-MM-DD HH:mm:ss'),
+          qty: 1,
+        };
+        setRequisitionItems([...requisitionItems, item]);
+        pushLog('success', `${item.productName} 领用成功`);
+        message.success(`${item.productName} 扫码领用成功`);
+      }
+    }
+    setScanMailInput('');
+    if (scanMailRef.current) scanMailRef.current.focus();
+  };
+
   const confirmSelectProduct = () => {
-    const selected = finishedProducts.filter(p => selectedProductKeys.includes(p.id));
-    const existIds = new Set(requisitionItems.map(i => i.id));
-    const merged = [
-      ...requisitionItems.filter(i => existIds.has(i.id)),
-      ...selected.filter(p => !existIds.has(p.id)).map(p => ({ ...p })),
-    ];
-    setRequisitionItems(merged);
+    const selected = finishProducts.filter(p => selectedProductKeys.includes(p.id));
+    const fresh = [];
+    selected.forEach(p => {
+      if (requisitionItems.some(i => i.productBarcode === p.productBarcode)) return;
+      if (outBarcodes.has(p.productBarcode)) return;
+      fresh.push({
+        id: genId('RI'),
+        productBarcode: p.productBarcode,
+        productName: p.productName || '未命名产品',
+        materialCode: p.materialCode || '',
+        model: p.model || '',
+        manufacturer: p.manufacturer || '',
+        scanTime: dayjs().format('YYYY-MM-DD HH:mm:ss'),
+        qty: 1,
+      });
+    });
+    setRequisitionItems([...requisitionItems, ...fresh]);
     setSelectProductOpen(false);
+    if (fresh.length < selected.length) message.warning('部分成品已领用或已出库，已自动跳过');
   };
 
   const removeRequisitionItem = (id) => setRequisitionItems(requisitionItems.filter(i => i.id !== id));
+
+  // 写入出库流水（提交/邮寄完成时调用；同单号先删旧记录再写，保证以最新领用为准）
+  // 条码 = 成品条码 + 该成品组成零配件条码，供物料批次溯源/成品溯源关联
+  const writeMailOutboundRecords = (record, items) => {
+    if (!items.length) return;
+    const ioRecs = getData('ioRecords') || [];
+    const now = dayjs().format('YYYY-MM-DD HH:mm:ss');
+    const rows = items.map(it => {
+      const prod = finishProducts.find(p => p.productBarcode === it.productBarcode);
+      const partBarcodes = [];
+      (prod?.items || []).forEach(i => {
+        if (Array.isArray(i.barcodes)) partBarcodes.push(...i.barcodes);
+        else if (i.barcode) partBarcodes.push(i.barcode);
+      });
+      return {
+        id: genId('IO'),
+        materialName: it.productName || it.materialName || '',
+        materialCode: it.materialCode || materialInfos.find(m => m.attribute === '成品' && m.name === (it.productName || it.materialName))?.code || '',
+        model: it.model || '',
+        quantity: it.qty || 1,
+        direction: '出库',
+        type: '设备邮寄',
+        warehouseName: '成品库',
+        relatedNo: record.id,
+        handler: '当前操作员',
+        time: now,
+        remark: `设备邮寄 - ${record.vesselName || ''}`,
+        barcodes: [it.productBarcode, ...partBarcodes].filter(Boolean),
+      };
+    });
+    setData('ioRecords', [...ioRecs.filter(r => !(r.direction === '出库' && r.type === '设备邮寄' && r.relatedNo === record.id)), ...rows]);
+  };
 
   const handleSave = (submit) => {
     if (!currentRecord) return;
     const updated = list.map(r =>
       r.id === currentRecord.id
-        ? { ...r, mailAddress, requisitionItems, status: submit ? '已处理' : r.status }
+        ? { ...r, mailAddress, mailLogistics, requisitionItems, status: submit ? '已处理' : r.status }
         : r
     );
     save(updated);
+    // 提交即出库：写入出库流水（含条码），供溯源查询
+    if (submit) writeMailOutboundRecords(currentRecord, requisitionItems);
     message.success(submit ? '已提交' : '草稿已保存');
     setProcessOpen(false);
   };
@@ -98,10 +186,12 @@ export default function EquipmentMailing() {
     const now = dayjs().format('YYYY-MM-DD HH:mm:ss');
     const updated = list.map(r =>
       r.id === currentRecord.id
-        ? { ...r, mailAddress, requisitionItems, status: '已完成发货', completeTime: now, shipTime: r.shipTime || now }
+        ? { ...r, mailAddress, mailLogistics, requisitionItems, status: '已完成发货', completeTime: now, shipTime: r.shipTime || now }
         : r
     );
     save(updated);
+    // 邮寄完成即出库：写入出库流水（含条码），供溯源查询
+    writeMailOutboundRecords(currentRecord, requisitionItems);
     // 回写船级提成记录：发生时间 = 邮寄完成时间（该船计入对应月份核算）
     const commissions = getData('commissionRecords') || [];
     const matched = commissions.filter(c => c.implementationId === currentRecord.implementationId && c.vesselName === currentRecord.vesselName && c.status === '待核算');
@@ -114,45 +204,9 @@ export default function EquipmentMailing() {
     setProcessOpen(false);
   };
 
-  // ===== 由实施单生成邮寄单（拆单） =====
-  const [splitOpen, setSplitOpen] = useState(false);
-  const [pickImplId, setPickImplId] = useState(null);
-  const [pickVesselKeys, setPickVesselKeys] = useState([]);
-  const pickImpl = approvedImpls.find(i => i.id === pickImplId);
-
-  const openSplitModal = () => {
-    setPickImplId(approvedImpls.length ? approvedImpls[0].id : null);
-    setPickVesselKeys([]);
-    setSplitOpen(true);
-  };
-
-  const confirmSplit = () => {
-    if (!pickImpl || !pickVesselKeys.length) { message.warning('请选择船舶'); return; }
-    const now = dayjs().format('YYYY-MM-DD HH:mm:ss');
-    const selected = (pickImpl.vessels || []).filter(v => pickVesselKeys.includes(v.id) && v.vesselName);
-    const newDeliveries = selected.map(v => ({
-      id: genId('SD'),
-      implementationId: pickImpl.id,
-      implementationNo: pickImpl.id,
-      vesselName: v.vesselName,
-      companyName: pickImpl.companyName, projectName: pickImpl.projectName,
-      product: pickImpl.product, salesCompany: pickImpl.salesCompany,
-      applicant: pickImpl.applicant || '当前用户',
-      summary: `${pickImpl.projectName}-${pickImpl.companyName}`,
-      installMethod: pickImpl.installMethod, acceptMethod: pickImpl.acceptMethod, remark: pickImpl.remark,
-      mailAddress: v.mailAddress || '', contact: v.contact || '', contactPhone: v.contactPhone || '',
-      shipTime: pickImpl.estimatedShipTime || '',
-      requisitionItems: [], status: '待处理', createTime: now,
-      gmOpinion: '', directorOpinion: '',
-    }));
-    save([...list, ...newDeliveries]);
-    setSplitOpen(false);
-    message.success(`已生成 ${newDeliveries.length} 张设备邮寄单`);
-  };
-
-  const filteredProducts = finishedProducts.filter(p => {
-    const matchCode = !productCodeSearch || p.productCode.includes(productCodeSearch);
-    const matchName = !productNameSearch || p.materialName.includes(productNameSearch);
+  const filteredProducts = finishProducts.filter(p => {
+    const matchCode = !productCodeSearch || (p.productBarcode || '').includes(productCodeSearch);
+    const matchName = !productNameSearch || (p.productName || '').includes(productNameSearch);
     return matchCode && matchName;
   });
 
@@ -183,10 +237,6 @@ export default function EquipmentMailing() {
         { key: 'pending', label: <span>待处理 <Tag color="blue">{list.filter(r => r.status === '待处理').length}</Tag></span> },
         { key: 'processed', label: <span>已完成 <Tag color="green">{list.filter(r => ['已处理', '已完成发货', '已发货'].includes(r.status)).length}</Tag></span> },
       ]} />
-
-      <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'flex-end' }}>
-        <Button type="primary" icon={<PlusOutlined />} onClick={openSplitModal}>由实施单生成邮寄单</Button>
-      </div>
 
       {/* 搜索 */}
       <div style={{ marginBottom: 16, display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -257,29 +307,66 @@ export default function EquipmentMailing() {
             <div style={{ marginBottom: 16 }}>
               <div style={{ textAlign: 'center', fontWeight: 600, fontSize: 15, marginBottom: 12, padding: '8px 0', background: '#fafafa', borderRadius: 4 }}>设备邮寄信息</div>
               <Tabs defaultActiveKey="requisition" items={[
-                { key: 'mail', label: '邮寄' },
-                { key: 'requisition', label: '领用' },
-              ]} />
-              <Button type="primary" icon={<PlusOutlined />} onClick={openSelectProduct} style={{ marginBottom: 12 }}>增加领用</Button>
+                {
+                  key: 'mail', label: '邮寄物流信息',
+                  children: (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginBottom: 8, paddingTop: 4 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <span style={{ width: 70, fontWeight: 500, flexShrink: 0 }}>快递公司</span>
+                        <Input value={mailLogistics.company} onChange={e => setMailLogistics({ ...mailLogistics, company: e.target.value })} placeholder="如：顺丰速运" style={{ width: 220 }} allowClear />
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <span style={{ width: 70, fontWeight: 500, flexShrink: 0 }}>物流单号</span>
+                        <Input value={mailLogistics.trackingNo} onChange={e => setMailLogistics({ ...mailLogistics, trackingNo: e.target.value })} placeholder="请输入快递物流单号" style={{ width: 300 }} allowClear />
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <span style={{ width: 70, fontWeight: 500, flexShrink: 0 }}>备注</span>
+                        <Input value={mailLogistics.remark} onChange={e => setMailLogistics({ ...mailLogistics, remark: e.target.value })} placeholder="选填" allowClear />
+                      </div>
+                    </div>
+                  ),
+                },
+                {
+                  key: 'requisition', label: '领用',
+                  children: (
+                    <>
+                      <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
+                        <Input ref={scanMailRef} value={scanMailInput} onChange={e => setScanMailInput(e.target.value)} onKeyDown={handleScanMail} placeholder="扫码枪扫描成品条码后按回车，或手动输入成品条码" prefix={<ScanOutlined style={{ fontSize: 16 }} />} allowClear style={{ flex: 1 }} />
+                        <Button icon={<PlusOutlined />} onClick={openSelectProduct}>从库存选择</Button>
+                      </div>
 
-              {requisitionItems.length > 0 ? (
-                <Table size="small" pagination={false} dataSource={requisitionItems} rowKey="id"
-                  columns={[
-                    { title: '序号', width: 60, render: (_, __, i) => i + 1 },
-                    { title: '物料名称', dataIndex: 'materialName', width: 120 },
-                    { title: '物料编码', dataIndex: 'materialCode', width: 100 },
-                    { title: '属性', dataIndex: 'attribute', width: 70 },
-                    { title: '产品类别', dataIndex: 'productCategory', width: 120 },
-                    { title: '产品版本', dataIndex: 'productVersion', width: 130 },
-                    { title: '产品唯一编码', dataIndex: 'productCode', width: 130 },
-                    { title: '规格型号', dataIndex: 'model', width: 140 },
-                    { title: '生产厂家', dataIndex: 'manufacturer', width: 100 },
-                    { title: '操作', width: 60, render: (_, r) => <Button type="link" size="small" danger onClick={() => removeRequisitionItem(r.id)}>移除</Button> },
-                  ]}
-                />
-              ) : (
-                <div style={{ textAlign: 'center', padding: 24, color: '#bbb', border: '1px dashed #d9d9d9', borderRadius: 6 }}>请点击上方按钮添加领用成品</div>
-              )}
+                      {scanMailLogs.length > 0 && (
+                        <div style={{ marginBottom: 12, padding: '6px 10px', background: '#fafafa', borderRadius: 4, maxHeight: 110, overflowY: 'auto', fontSize: 12 }}>
+                          {scanMailLogs.map(l => (
+                            <div key={l.id} style={{ lineHeight: '22px' }}>
+                              <Tag color={l.status === 'success' ? 'green' : l.status === 'warning' ? 'orange' : 'red'} style={{ marginRight: 6 }}>{l.status === 'success' ? '成功' : l.status === 'warning' ? '提示' : '失败'}</Tag>
+                              <span style={{ fontFamily: 'monospace' }}>{l.barcode}</span>
+                              <span style={{ marginLeft: 6 }}>{l.msg}</span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {requisitionItems.length > 0 ? (
+                        <Table size="small" pagination={false} dataSource={requisitionItems} rowKey="id"
+                          columns={[
+                            { title: '序号', width: 60, render: (_, __, i) => i + 1 },
+                            { title: '成品条码', dataIndex: 'productBarcode', width: 190, render: v => v ? <span style={{ fontFamily: 'monospace' }}>{v}</span> : '-' },
+                            { title: '成品名称', dataIndex: 'productName', width: 130, render: v => v || '-' },
+                            { title: '物料编码', dataIndex: 'materialCode', width: 90, render: v => v || '-' },
+                            { title: '规格型号', dataIndex: 'model', width: 150, render: v => v || '-' },
+                            { title: '生产厂家', dataIndex: 'manufacturer', width: 100, render: v => v || '-' },
+                            { title: '扫码时间', dataIndex: 'scanTime', width: 165, render: v => v || '-' },
+                            { title: '操作', width: 60, render: (_, r) => <Button type="link" size="small" danger onClick={() => removeRequisitionItem(r.id)}>移除</Button> },
+                          ]}
+                        />
+                      ) : (
+                        <div style={{ textAlign: 'center', padding: 24, color: '#bbb', border: '1px dashed #d9d9d9', borderRadius: 6 }}>请扫码或从库存选择成品领用</div>
+                      )}
+                    </>
+                  ),
+                },
+              ]} />
             </div>
           </>
         )}
@@ -295,9 +382,9 @@ export default function EquipmentMailing() {
         </div>
       </Modal>
 
-      {/* 选择成品弹窗 */}
+      {/* 选择成品弹窗（成品库存） */}
       <Modal
-        title="选择成品"
+        title="选择成品（成品库）"
         open={selectProductOpen}
         onCancel={() => setSelectProductOpen(false)}
         width={900}
@@ -307,66 +394,35 @@ export default function EquipmentMailing() {
         ]}
       >
         <div style={{ marginBottom: 16, display: 'flex', gap: 12 }}>
-          <Input placeholder="产品编码" value={productCodeSearch} onChange={e => setProductCodeSearch(e.target.value)} style={{ width: 160 }} allowClear />
-          <Input placeholder="物料名称" value={productNameSearch} onChange={e => setProductNameSearch(e.target.value)} style={{ width: 160 }} allowClear />
+          <Input placeholder="成品条码" value={productCodeSearch} onChange={e => setProductCodeSearch(e.target.value)} style={{ width: 180 }} allowClear />
+          <Input placeholder="成品名称" value={productNameSearch} onChange={e => setProductNameSearch(e.target.value)} style={{ width: 160 }} allowClear />
           <Button type="primary" icon={<SearchOutlined />}>查询</Button>
         </div>
         <Table size="small" rowKey="id" pagination={false}
-          rowSelection={{ type: 'checkbox', selectedRowKeys: selectedProductKeys, onChange: setSelectedProductKeys }}
+          rowSelection={{
+            type: 'checkbox',
+            selectedRowKeys: selectedProductKeys,
+            onChange: setSelectedProductKeys,
+            getCheckboxProps: (p) => ({ disabled: outBarcodes.has(p.productBarcode) || requisitionItems.some(i => i.productBarcode === p.productBarcode) }),
+          }}
           dataSource={filteredProducts}
           columns={[
             { title: '序号', width: 60, render: (_, __, i) => i + 1 },
-            { title: '物料名称', dataIndex: 'materialName', width: 120 },
-            { title: '物料编码', dataIndex: 'materialCode', width: 100 },
-            { title: '属性', dataIndex: 'attribute', width: 70 },
-            { title: '产品类别', dataIndex: 'productCategory', width: 120 },
-            { title: '产品版本', dataIndex: 'productVersion', width: 130 },
-            { title: '产品唯一编码', dataIndex: 'productCode', width: 130 },
-            { title: '规格型号', dataIndex: 'model', width: 140 },
-            { title: '生产厂家', dataIndex: 'manufacturer', width: 100 },
+            { title: '成品条码', dataIndex: 'productBarcode', width: 190, render: v => <span style={{ fontFamily: 'monospace' }}>{v}</span> },
+            { title: '成品名称', dataIndex: 'productName', width: 130, render: v => v || '-' },
+            { title: '物料编码', dataIndex: 'materialCode', width: 90, render: v => v || '-' },
+            { title: '规格型号', dataIndex: 'model', width: 150, render: v => v || '-' },
+            { title: '生产厂家', dataIndex: 'manufacturer', width: 100, render: v => v || '-' },
+            {
+              title: '库存状态', width: 90, align: 'center',
+              render: (_, p) => outBarcodes.has(p.productBarcode)
+                ? <Tag color="red">已出库</Tag>
+                : requisitionItems.some(i => i.productBarcode === p.productBarcode)
+                  ? <Tag color="orange">已领用</Tag>
+                  : <Tag color="green">可领用</Tag>,
+            },
           ]}
         />
-      </Modal>
-      {/* 由实施单生成邮寄单弹窗 */}
-      <Modal title="由实施单生成邮寄单" open={splitOpen} onCancel={() => setSplitOpen(false)} width={900}
-        footer={[
-          <Button key="c" onClick={() => setSplitOpen(false)}>取消</Button>,
-          <Button key="o" type="primary" onClick={confirmSplit}>生成邮寄单</Button>,
-        ]}>
-        <div style={{ display: 'flex', gap: 20, minHeight: 300 }}>
-          <div style={{ width: 380, flexShrink: 0, borderRight: '1px solid #f0f0f0', paddingRight: 16 }}>
-            <div style={{ marginBottom: 10, fontWeight: 600, fontSize: 13 }}>已通过实施单列表</div>
-            {approvedImpls.length === 0 ? (
-              <div style={{ color: '#bbb', textAlign: 'center', padding: 32 }}>暂无已通过的实施单</div>
-            ) : approvedImpls.map(i => (
-              <div key={i.id} onClick={() => { setPickImplId(i.id); setPickVesselKeys([]); }}
-                style={{ padding: '10px 12px', border: '1px solid ' + (pickImplId === i.id ? '#1677ff' : '#f0f0f0'), borderRadius: 6, marginBottom: 8, cursor: 'pointer', background: pickImplId === i.id ? '#e6f4ff' : '#fff' }}>
-                <div style={{ fontWeight: 500, fontSize: 13 }}>{i.projectName} \ {i.companyName}</div>
-                <div style={{ fontSize: 12, color: '#666', marginTop: 2 }}>发起人：{i.applicant || '-'} | 船舶：{(i.vessels || []).length} 条</div>
-              </div>
-            ))}
-          </div>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ marginBottom: 10, fontWeight: 600, fontSize: 13 }}>船舶列表（每船生成一张邮寄单）</div>
-            {pickImpl ? (
-              <Table size="small" rowKey="id" pagination={false} dataSource={(pickImpl.vessels || []).filter(v => v.vesselName)}
-                rowSelection={{
-                  selectedRowKeys: pickVesselKeys,
-                  onChange: (ks) => setPickVesselKeys(ks),
-                  getCheckboxProps: (v) => ({ disabled: splitExistKeys.has(`${pickImpl.id}|${v.vesselName}`) }),
-                }}
-                columns={[
-                  { title: '船舶名称', dataIndex: 'vesselName', width: 120 },
-                  { title: '船舶类型', dataIndex: 'vesselType', width: 100 },
-                  { title: '产品类型', dataIndex: 'productType', ellipsis: true },
-                  { title: '邮寄单状态', width: 100, align: 'center', render: (_, v) => splitExistKeys.has(`${pickImpl.id}|${v.vesselName}`) ? <Tag color="success">已生成</Tag> : <Tag color="error">未生成</Tag> },
-                ]}
-              />
-            ) : (
-              <div style={{ color: '#bbb', textAlign: 'center', padding: 32 }}>请先选择左侧实施单</div>
-            )}
-          </div>
-        </div>
       </Modal>
     </Card>
   );

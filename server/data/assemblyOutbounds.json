@@ -651,5 +651,295 @@
         "qty": 1
       }
     ]
+  },
+  {
+    "orderNo": "202608041705225765",
+    "direction": "出库",
+    "type": "装配领用出库",
+    "materialQty": 10,
+    "applicant": "装配人员",
+    "status": "已处理",
+    "createTime": "2026-08-04 17:05:22",
+    "items": [
+      {
+        "id": "MI0001",
+        "materialName": "终端机箱",
+        "materialCode": "0001",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "1T算力",
+        "manufacturer": "航易科技",
+        "qty": 1
+      },
+      {
+        "id": "MI0002",
+        "materialName": "AI盒子",
+        "materialCode": "0002",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "1T算力",
+        "manufacturer": "航易科技",
+        "qty": 1
+      },
+      {
+        "id": "MI0003",
+        "materialName": "DC电源",
+        "materialCode": "0003",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "24V",
+        "manufacturer": "航易科技",
+        "qty": 1
+      },
+      {
+        "id": "MI0004",
+        "materialName": "AC电源",
+        "materialCode": "0004",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "24V",
+        "manufacturer": "航易科技",
+        "qty": 1
+      },
+      {
+        "id": "MI0005",
+        "materialName": "TF卡",
+        "materialCode": "0005",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "128G",
+        "manufacturer": "闪迪",
+        "qty": 1
+      },
+      {
+        "id": "MI0006",
+        "materialName": "TF卡",
+        "materialCode": "0006",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "512G",
+        "manufacturer": "闪迪",
+        "qty": 1
+      },
+      {
+        "id": "MI0007",
+        "materialName": "TF卡",
+        "materialCode": "0007",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "1T",
+        "manufacturer": "闪迪",
+        "qty": 1
+      },
+      {
+        "id": "MI0008",
+        "materialName": "定位天线",
+        "materialCode": "0008",
+        "attribute": "零配件",
+        "unit": "根",
+        "model": "GSG6-15M-SMA",
+        "manufacturer": "航易科技",
+        "qty": 1
+      },
+      {
+        "id": "MI0009",
+        "materialName": "通讯天线",
+        "materialCode": "0009",
+        "attribute": "零配件",
+        "unit": "根",
+        "model": "GPRS-15M-SMA",
+        "manufacturer": "航易科技",
+        "qty": 1
+      },
+      {
+        "id": "MI0010",
+        "materialName": "通讯天线",
+        "materialCode": "0010",
+        "attribute": "零配件",
+        "unit": "根",
+        "model": "4G通信阀",
+        "manufacturer": "航易科技",
+        "qty": 1
+      }
+    ],
+    "processTime": "2026-08-04 17:05:37",
+    "processor": "当前操作员"
+  },
+  {
+    "id": "FTZP20260712001",
+    "orderNo": "ZP20260712001",
+    "direction": "入库",
+    "type": "成品入库",
+    "productName": "货舱监控主控箱",
+    "productBarcode": "CP20260712093000101",
+    "status": "已处理",
+    "assembler": "张工",
+    "assemblyTime": "2026-07-12 10:20:00",
+    "inspector": "李工",
+    "inspectTime": "2026-07-12 11:00:00",
+    "items": [
+      {
+        "materialName": "终端机箱",
+        "materialCode": "0001",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "1T算力",
+        "manufacturer": "航易科技",
+        "qty": 1,
+        "barcode": "0001000101",
+        "barcodes": [
+          "0001000101"
+        ]
+      },
+      {
+        "materialName": "DC电源",
+        "materialCode": "0003",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "24V",
+        "manufacturer": "广州数码科技",
+        "qty": 1,
+        "barcode": "0003000101",
+        "barcodes": [
+          "0003000101"
+        ]
+      },
+      {
+        "materialName": "定位天线",
+        "materialCode": "0008",
+        "attribute": "零配件",
+        "unit": "根",
+        "model": "GSG6-15M-SMA",
+        "manufacturer": "广州数码科技有限公司",
+        "qty": 1,
+        "barcode": "0008000101",
+        "barcodes": [
+          "0008000101"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "FTZP20260715001",
+    "orderNo": "ZP20260715001",
+    "direction": "入库",
+    "type": "成品入库",
+    "productName": "智能终端一体机",
+    "productBarcode": "CP20260715103000102",
+    "status": "已处理",
+    "assembler": "王工",
+    "assemblyTime": "2026-07-15 11:10:00",
+    "inspector": "李工",
+    "inspectTime": "2026-07-15 11:00:00",
+    "items": [
+      {
+        "materialName": "终端机箱",
+        "materialCode": "0001",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "1T算力",
+        "manufacturer": "航易科技",
+        "qty": 1,
+        "barcode": "0001000102",
+        "barcodes": [
+          "0001000102"
+        ]
+      },
+      {
+        "materialName": "定位天线",
+        "materialCode": "0008",
+        "attribute": "零配件",
+        "unit": "根",
+        "model": "GSG6-15M-SMA",
+        "manufacturer": "广州数码科技有限公司",
+        "qty": 1,
+        "barcode": "0008000102",
+        "barcodes": [
+          "0008000102"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "FTZP20260718001",
+    "orderNo": "ZP20260718001",
+    "direction": "入库",
+    "type": "成品入库",
+    "productName": "数据采集终端",
+    "productBarcode": "CP20260718113000103",
+    "status": "已处理",
+    "assembler": "张工",
+    "assemblyTime": "2026-07-18 09:40:00",
+    "inspector": "赵工",
+    "inspectTime": "2026-07-18 11:00:00",
+    "items": [
+      {
+        "materialName": "AC电源",
+        "materialCode": "0004",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "24V",
+        "manufacturer": "航易科技",
+        "qty": 1,
+        "barcode": "0004000101",
+        "barcodes": [
+          "0004000101"
+        ]
+      },
+      {
+        "materialName": "定位天线",
+        "materialCode": "0008",
+        "attribute": "零配件",
+        "unit": "根",
+        "model": "GSG6-15M-SMA",
+        "manufacturer": "广州数码科技有限公司",
+        "qty": 1,
+        "barcode": "0008000103",
+        "barcodes": [
+          "0008000103"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "FTZP20260725001",
+    "orderNo": "ZP20260725001",
+    "direction": "入库",
+    "type": "成品入库",
+    "productName": "货舱监控主控箱",
+    "productBarcode": "CP20260725140000104",
+    "status": "已处理",
+    "assembler": "王工",
+    "assemblyTime": "2026-07-25 14:30:00",
+    "inspector": "李工",
+    "inspectTime": "2026-07-25 11:00:00",
+    "items": [
+      {
+        "materialName": "AI盒子",
+        "materialCode": "0002",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "1T算力",
+        "manufacturer": "航易科技",
+        "qty": 1,
+        "barcode": "0002000201",
+        "barcodes": [
+          "0002000201"
+        ]
+      },
+      {
+        "materialName": "定位天线",
+        "materialCode": "0008",
+        "attribute": "零配件",
+        "unit": "根",
+        "model": "GSG6-15M-SMA",
+        "manufacturer": "深圳同进科技有限公司",
+        "qty": 1,
+        "barcode": "0008000201",
+        "barcodes": [
+          "0008000201"
+        ]
+      }
+    ]
   }
 ]

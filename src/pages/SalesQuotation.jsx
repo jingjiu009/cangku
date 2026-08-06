@@ -151,6 +151,15 @@ export default function SalesQuotation() {
     data.actualPrice = actual > 0 ? actual : 0;
   };
 
+  // ===== 毛利计算（与审批池同口径：毛利 = 实际售价 − 出厂价合计 − 实施成本预估） =====
+  const fmtMoney = (v) => (v == null || isNaN(v) ? '0' : Number(v).toLocaleString('zh-CN', { minimumFractionDigits: 0, maximumFractionDigits: 2 }));
+  // 毛利率：毛利 ÷ 实际售价，保留两位小数
+  const grossRateOf = (gross, sale) => (sale > 0 ? Math.round((gross / sale) * 10000) / 100 : 0);
+  // 单船出厂价合计 = Σ(配件出厂价 × 数量)
+  const vesselFactoryTotal = (v) => (v.accessories || []).reduce((s, a) => s + ((Number(a.factoryPrice) || 0) * (a.qty || 0)), 0);
+  // 单船实施成本预估 = 安装成本预估 + 耗材成本预估 + 图纸送审费
+  const vesselImplementEst = (v) => (parseFloat(v.installCostEstimate) || 0) + (parseFloat(v.materialCostEstimate) || 0) + (parseFloat(v.drawingFee) || 0);
+
   const handleSaveDraft = () => {
     const vals = editForm.getFieldsValue();
     const now = dayjs().format('YYYY-MM-DD HH:mm:ss');
@@ -384,7 +393,6 @@ export default function SalesQuotation() {
       <Card>
         <div style={{ marginBottom: 16, display: 'flex', gap: 12 }}>
           <Button type="primary" icon={<PlusOutlined />} onClick={() => openEdit(null)}>+整套销售</Button>
-          <Button type="primary" icon={<PlusOutlined />} style={{ background: '#722ed1', borderColor: '#722ed1' }}>+组件或服务销售</Button>
         </div>
         <Table columns={columns} dataSource={filtered} rowKey="id" pagination={{ pageSize: 10, showTotal: t => `共 ${t} 条` }} scroll={{ x: 1400 }} />
       </Card>
@@ -531,29 +539,32 @@ export default function SalesQuotation() {
                     {/* 配件明细表 */}
                     <Table size="small" pagination={false} dataSource={vessel.accessories || []} rowKey="id"
                       columns={[
-                        { title: '配件名称', dataIndex: 'name', width: 140 },
-                        { title: '型号规格', dataIndex: 'config', width: 160, render: (_, r) => r.config || '-' },
-                        { title: '出厂价', dataIndex: 'factoryPrice', width: 100, align: 'right', render: v => v || '-' },
-                        { title: '销售指导价', dataIndex: 'guidePrice', width: 110, align: 'right', render: v => v || '-' },
-                        { title: '本项目报价单价', width: 130, align: 'right', render: (_, r) => isView ? r.quotePrice : <InputNumber size="small" min={r.factoryPrice || 0} value={r.quotePrice} style={{ width: 110 }} onChange={val => updateAccessory(vessel.id, r.id, 'quotePrice', val)} /> },
-                        { title: '数量', dataIndex: 'qty', width: 70, align: 'center', render: (_, r) => isView ? r.qty : <InputNumber size="small" min={1} value={r.qty} style={{ width: 70 }} onChange={val => updateAccessory(vessel.id, r.id, 'qty', val)} /> },
-                        { title: '总价', dataIndex: 'totalPrice', width: 100, align: 'right', render: v => v || 0 },
-                        { title: '备注', dataIndex: 'remark', width: 130, render: (_, r) => isView ? r.remark : <Input size="small" value={r.remark} onChange={e => updateAccessory(vessel.id, r.id, 'remark', e.target.value)} /> },
+                        { title: '配件名称', dataIndex: 'name', width: 105 },
+                        { title: '型号规格', dataIndex: 'config', width: 125, render: (_, r) => r.config || '-' },
+                        { title: '出厂价', dataIndex: 'factoryPrice', width: 80, align: 'right', render: v => v || '-' },
+                        { title: '销售指导价', dataIndex: 'guidePrice', width: 95, align: 'right', render: v => v || '-' },
+                        { title: '本项目报价单价', width: 110, align: 'right', render: (_, r) => isView ? r.quotePrice : <InputNumber size="small" min={r.factoryPrice || 0} value={r.quotePrice} style={{ width: 100 }} onChange={val => updateAccessory(vessel.id, r.id, 'quotePrice', val)} /> },
+                        { title: '数量', dataIndex: 'qty', width: 55, align: 'center', render: (_, r) => (isView || r.fromTemplate) ? r.qty : <InputNumber size="small" min={1} value={r.qty} style={{ width: 55 }} onChange={val => updateAccessory(vessel.id, r.id, 'qty', val)} /> },
+                        { title: '总价', dataIndex: 'totalPrice', width: 85, align: 'right', render: v => v || 0 },
+                        { title: '毛利', width: 85, align: 'right', render: (_, r) => { const g = (r.totalPrice || 0) - (Number(r.factoryPrice) || 0) * (r.qty || 0); return <span style={{ color: g >= 0 ? '#52c41a' : '#ff4d4f' }}>{fmtMoney(g)}</span>; } },
+                        { title: '毛利率', width: 70, align: 'right', render: (_, r) => { const t = r.totalPrice || 0; const g = t - (Number(r.factoryPrice) || 0) * (r.qty || 0); return <span style={{ color: g >= 0 ? '#52c41a' : '#ff4d4f' }}>{grossRateOf(g, t)}%</span>; } },
                       ]}
                       summary={() => {
                         const accs = vessel.accessories || [];
                         const totalFactory = accs.reduce((s, a) => s + (Number(a.factoryPrice) || 0) * (a.qty || 1), 0);
                         const totalGuide = accs.reduce((s, a) => s + (Number(a.guidePrice) || 0) * (a.qty || 1), 0);
                         const totalPrice = accs.reduce((s, a) => s + (a.totalPrice || 0), 0);
+                        const grossSum = totalPrice - totalFactory;
                         return (
                           <Table.Summary.Row style={{ background: '#fafafa' }}>
                             <Table.Summary.Cell index={0} colSpan={2}><b>合计</b></Table.Summary.Cell>
-                            <Table.Summary.Cell index={1} align="right"><b>{totalFactory}</b></Table.Summary.Cell>
-                            <Table.Summary.Cell index={2} align="right"><b>{totalGuide}</b></Table.Summary.Cell>
+                            <Table.Summary.Cell index={1} align="right"><b>{fmtMoney(totalFactory)}</b></Table.Summary.Cell>
+                            <Table.Summary.Cell index={2} align="right"><b>{fmtMoney(totalGuide)}</b></Table.Summary.Cell>
                             <Table.Summary.Cell index={3} align="center">/</Table.Summary.Cell>
                             <Table.Summary.Cell index={4} align="center">/</Table.Summary.Cell>
-                            <Table.Summary.Cell index={5} align="right"><b>{totalPrice}</b></Table.Summary.Cell>
-                            <Table.Summary.Cell index={6} align="center">/</Table.Summary.Cell>
+                            <Table.Summary.Cell index={5} align="right"><b>{fmtMoney(totalPrice)}</b></Table.Summary.Cell>
+                            <Table.Summary.Cell index={6} align="right"><b style={{ color: grossSum >= 0 ? '#52c41a' : '#ff4d4f' }}>{fmtMoney(grossSum)}</b></Table.Summary.Cell>
+                            <Table.Summary.Cell index={7} align="right"><b style={{ color: grossSum >= 0 ? '#52c41a' : '#ff4d4f' }}>{grossRateOf(grossSum, totalPrice)}%</b></Table.Summary.Cell>
                           </Table.Summary.Row>
                         );
                       }}
@@ -631,6 +642,19 @@ export default function SalesQuotation() {
                 <div style={{ fontSize: 12, color: '#666', marginBottom: 4 }}>实际售价：设备费+安装费+耗材费</div>
                 <div style={{ fontSize: 24, fontWeight: 700, color: '#52c41a', textAlign: 'right' }}>{editData.actualPrice} 元</div>
               </div>
+              {(() => {
+                const factoryTotalAll = (editData.vessels || []).reduce((s, v) => s + vesselFactoryTotal(v), 0);
+                const implementEstAll = (editData.vessels || []).reduce((s, v) => s + vesselImplementEst(v), 0);
+                const grossAll = (editData.actualPrice || 0) - factoryTotalAll - implementEstAll;
+                const rateAll = grossRateOf(grossAll, editData.actualPrice || 0);
+                return (
+                  <div style={{ marginTop: 12, padding: 12, borderRadius: 6, background: '#fffbe6' }}>
+                    <div style={{ fontSize: 12, color: '#666', marginBottom: 4 }}>销售毛利：实际售价 − 出厂价合计 − 实施成本预估</div>
+                    <div style={{ fontSize: 22, fontWeight: 700, color: grossAll >= 0 ? '#52c41a' : '#ff4d4f', textAlign: 'right' }}>{fmtMoney(grossAll)} 元</div>
+                    <div style={{ fontSize: 12, color: '#999', marginTop: 4, textAlign: 'right' }}>出厂价合计 {fmtMoney(factoryTotalAll)} 元 ｜ 实施成本 {fmtMoney(implementEstAll)} 元 ｜ 毛利率 {rateAll}%</div>
+                  </div>
+                );
+              })()}
             </Card>
 
             {/* 操作按钮 */}

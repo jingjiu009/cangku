@@ -1,15 +1,17 @@
 import { useState, useEffect, useRef } from 'react';
-import { Table, Button, Modal, Form, Select, Input, InputNumber, Card, message, Space, Tag, Upload, Divider, Row, Col, DatePicker, Tree } from 'antd';
-import { PlusOutlined, SearchOutlined, UploadOutlined, DeleteOutlined, ShopOutlined, UserAddOutlined, FolderOutlined } from '@ant-design/icons';
+import { useNavigate } from 'react-router-dom';
+import { Table, Button, Modal, Form, Select, Input, InputNumber, Card, message, Space, Tag, Divider, Row, Col, DatePicker, Tree } from 'antd';
+import { PlusOutlined, SearchOutlined, DeleteOutlined, ShopOutlined, UserAddOutlined, FolderOutlined, MenuFoldOutlined, MenuUnfoldOutlined } from '@ant-design/icons';
 import { getData, setData, genId } from '../data/mockData';
+import { calcStockMap } from '../utils/stockUtils';
 import MaterialCategory from './MaterialCategory';
 import dayjs from 'dayjs';
 
 const MATERIAL_ATTRIBUTES = ['成品', '半成品', '零配件', '材料', '其它'];
-const UNITS = ['台', '套', '件', '个', '米', '箱'];
 const STATUSES = ['启用', '停用'];
 
 export default function MaterialInfo() {
+  const navigate = useNavigate();
   const [materials, setMaterials] = useState(getData('materialInfos') || []);
   const [categories, setCategories] = useState(getData('materialCategories') || []);
 
@@ -18,9 +20,13 @@ export default function MaterialInfo() {
   const [nameFilter, setNameFilter] = useState('');
   const [mfrFilter, setMfrFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
+  const [attrFilter, setAttrFilter] = useState('');
 
   // 分类管理弹窗
   const [catManageOpen, setCatManageOpen] = useState(false);
+
+  // 左侧分类区域折叠（默认收起，点击「展开分类」后显示，右上角可再次折叠）
+  const [catCollapsed, setCatCollapsed] = useState(true);
 
   // 弹窗
   const [modalOpen, setModalOpen] = useState(false);
@@ -29,7 +35,6 @@ export default function MaterialInfo() {
   const [editing, setEditing] = useState(null);
   const [viewRecord, setViewRecord] = useState(null);
   const [suppliers, setSuppliers] = useState([]);
-  const [fileList, setFileList] = useState([]);
   const modalRef = useRef(null);
 
   // 选择已有供应商弹窗
@@ -61,6 +66,7 @@ export default function MaterialInfo() {
             contact: s.contact || '',
             phone: s.phone || '',
             address: s.address || '',
+            purchaseUrl: s.purchaseUrl || '',
             deliveryDays: s.deliveryDays ? Number(s.deliveryDays) : 0,
             status: '正常',
             remark: '',
@@ -75,32 +81,8 @@ export default function MaterialInfo() {
     }
   }, []);
 
-  // 粘贴上传
-  useEffect(() => {
-    if (!modalOpen) return;
-    const handlePaste = (e) => {
-      const items = e.clipboardData?.items;
-      if (!items) return;
-      for (const item of items) {
-        if (item.type.startsWith('image/')) {
-          const file = item.getAsFile();
-          if (file && fileList.length === 0) {
-            const newFile = {
-              uid: Date.now().toString(),
-              name: file.name || 'paste-image.png',
-              status: 'done',
-              url: URL.createObjectURL(file),
-              originFileObj: file,
-            };
-            setFileList([newFile]);
-          }
-          break;
-        }
-      }
-    };
-    document.addEventListener('paste', handlePaste);
-    return () => document.removeEventListener('paste', handlePaste);
-  }, [modalOpen, fileList.length]);
+  // 当前库存（成品=装配入库去重计数，其他=出入库差额）
+  const stockMap = calcStockMap(materials);
 
   // 过滤
   const filteredList = materials.filter(m => {
@@ -120,7 +102,8 @@ export default function MaterialInfo() {
     const matchName = !nameFilter || m.name.includes(nameFilter);
     const matchMfr = !mfrFilter || (m.manufacturerShort || '').includes(mfrFilter);
     const matchStatus = !statusFilter || m.status === statusFilter;
-    return matchCat && matchName && matchMfr && matchStatus;
+    const matchAttr = !attrFilter || m.attribute === attrFilter;
+    return matchCat && matchName && matchMfr && matchStatus && matchAttr;
   });
 
   // 左侧分类树数据（全部物料 + 一级/二级分类）
@@ -162,7 +145,6 @@ export default function MaterialInfo() {
   const openAddModal = () => {
     setEditing(null);
     setSuppliers([]);
-    setFileList([]);
     form.resetFields();
     setModalOpen(true);
   };
@@ -171,7 +153,6 @@ export default function MaterialInfo() {
   const openEditModal = (record) => {
     setEditing(record);
     setSuppliers(record.suppliers || []);
-    setFileList(record.fileList || []);
     form.setFieldsValue(record);
     setModalOpen(true);
   };
@@ -195,16 +176,15 @@ export default function MaterialInfo() {
         updateTime: now,
       };
       if (editing) {
-        save(materials.map(m => m.id === editing.id ? { ...newRecord, fileList } : m));
+        save(materials.map(m => m.id === editing.id ? { ...newRecord } : m));
         message.success('物料修改成功');
       } else {
-        save([...materials, { ...newRecord, fileList }]);
+        save([...materials, { ...newRecord }]);
         message.success('物料添加成功');
       }
       // 同步供应商到供应商档案
       syncSuppliersToArchive(suppliers);
       setModalOpen(false);
-      setFileList([]);
     });
   };
 
@@ -222,6 +202,7 @@ export default function MaterialInfo() {
           contact: s.contact || archiveList[existIdx].contact,
           phone: s.phone || archiveList[existIdx].phone,
           address: s.address || archiveList[existIdx].address,
+          purchaseUrl: s.purchaseUrl || archiveList[existIdx].purchaseUrl,
           deliveryDays: s.deliveryDays ? Number(s.deliveryDays) : archiveList[existIdx].deliveryDays,
         };
         changed = true;
@@ -237,6 +218,7 @@ export default function MaterialInfo() {
           contact: s.contact || '',
           phone: s.phone || '',
           address: s.address || '',
+          purchaseUrl: s.purchaseUrl || '',
           deliveryDays: s.deliveryDays ? Number(s.deliveryDays) : 0,
           status: '正常',
           remark: '',
@@ -256,7 +238,7 @@ export default function MaterialInfo() {
 
   // 供应商管理
   const addSupplier = () => {
-    setSuppliers([...suppliers, { id: genId('S'), name: '', contact: '', address: '', phone: '', quote: '', deliveryDays: '' }]);
+    setSuppliers([...suppliers, { id: genId('S'), name: '', contact: '', address: '', phone: '', quote: '', deliveryDays: '', purchaseUrl: '' }]);
   };
 
   const updateSupplier = (idx, field, val) => {
@@ -270,33 +252,36 @@ export default function MaterialInfo() {
   };
 
   const columns = [
-    { title: '序号', width: 60, render: (_, __, i) => i + 1 },
-    { title: '物料类别', dataIndex: 'categoryName', width: 100 },
-    { title: '物料名称', dataIndex: 'name', width: 120 },
-    { title: '物料编码', dataIndex: 'code', width: 100, render: v => v || '-' },
-    { title: '规格型号', dataIndex: 'model', width: 150, render: v => v || '-' },
+    { title: '序号', width: 50, render: (_, __, i) => i + 1 },
+    { title: '物料类别', dataIndex: 'categoryName', width: 100, ellipsis: true },
+    { title: '物料名称', dataIndex: 'name', width: 120, ellipsis: true },
+    { title: '物料编码', dataIndex: 'code', width: 100, ellipsis: true, render: v => v || '-' },
+    { title: '规格型号', dataIndex: 'model', width: 140, ellipsis: true, render: v => v || '-' },
     {
-      title: '物料属性', dataIndex: 'attribute', width: 100,
+      title: '物料属性', dataIndex: 'attribute', width: 90,
       render: v => <Tag color={v === '成品' ? 'green' : v === '半成品' ? 'orange' : 'blue'}>{v}</Tag>,
     },
-    { title: '单位', dataIndex: 'unit', width: 60 },
-    { title: '物料图片', width: 80,
-      render: () => <div style={{ width: 40, height: 40, background: '#f5f5f5', borderRadius: 4, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#999' }}>无</div>,
+    { title: '生产厂家', dataIndex: 'manufacturerShort', width: 110, ellipsis: true },
+    {
+      title: '当前库存数', dataIndex: 'code', width: 100,
+      render: (code, r) => {
+        const stock = stockMap[code] ?? 0;
+        return <span style={{ fontWeight: 'bold', color: stock > 0 ? '#1677ff' : '#ff4d4f' }}>{stock}</span>;
+      },
     },
-    { title: '生产厂家简称', dataIndex: 'manufacturerShort', width: 120 },
     {
       title: '状态', dataIndex: 'status', width: 80,
       render: v => <span style={{ color: v === '启用' ? '#1677ff' : '#ff4d4f' }}>{v}</span>,
     },
-    { title: '更新人', dataIndex: 'updater', width: 100 },
-    { title: '更新时间', dataIndex: 'updateTime', width: 160 },
+    { title: '更新人', dataIndex: 'updater', width: 90, ellipsis: true },
+    { title: '更新时间', dataIndex: 'updateTime', width: 150 },
     {
-      title: '操作', width: 120,
+      title: '操作', width: 110,
       render: (_, record) => (
-        <Space>
-          <Button type="link" size="small" onClick={() => openViewModal(record)}>查看</Button>
-          <Button type="link" size="small" onClick={() => openEditModal(record)}>编辑</Button>
-          <Button type="link" size="small" danger onClick={() => handleDelete(record)}>删除</Button>
+        <Space size={0}>
+          <Button type="link" size="small" style={{ padding: '0 6px' }} onClick={() => openViewModal(record)}>查看</Button>
+          <Button type="link" size="small" style={{ padding: '0 6px' }} onClick={() => openEditModal(record)}>编辑</Button>
+          <Button type="link" size="small" danger style={{ padding: '0 6px' }} onClick={() => handleDelete(record)}>删除</Button>
         </Space>
       ),
     },
@@ -305,45 +290,67 @@ export default function MaterialInfo() {
   return (
     <Card>
       <div style={{ display: 'flex', gap: 16 }}>
-        {/* ===== 左侧：物料分类树 ===== */}
-        <div style={{ width: 220, flexShrink: 0, borderRight: '1px solid #f0f0f0', paddingRight: 16 }}>
-          <style>{`
-            .category-tree .ant-tree-node-content-wrapper {
-              margin-left: -24px;
-              padding-left: 28px;
-            }
-          `}</style>
-          <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}>
-            <Button size="small" type="link" icon={<FolderOutlined />} onClick={() => setCatManageOpen(true)}>管理分类</Button>
+        {/* ===== 左侧：物料分类树（可整体折叠） ===== */}
+        {!catCollapsed && (
+          <div style={{ width: 220, flexShrink: 0, borderRight: '1px solid #f0f0f0', paddingRight: 16 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+              <span style={{ fontWeight: 600, fontSize: 14 }}>物料分类</span>
+              <Button
+                type="text"
+                size="small"
+                icon={<MenuFoldOutlined />}
+                onClick={() => setCatCollapsed(true)}
+                title="折叠分类"
+              />
+            </div>
+            <style>{`
+              .category-tree .ant-tree-node-content-wrapper {
+                margin-left: -24px;
+                padding-left: 28px;
+              }
+            `}</style>
+            <Tree
+              className="category-tree"
+              treeData={[{ key: 'all', title: '全部物料' }, ...catTreeData]}
+              selectedKeys={[selectedCatId]}
+              defaultExpandAll
+              blockNode
+              onSelect={(keys) => setSelectedCatId(keys[0] || 'all')}
+            />
+            <div style={{ marginTop: 12, fontSize: 12, color: '#999' }}>点击分类筛选物料</div>
           </div>
-          <Tree
-            className="category-tree"
-            treeData={[{ key: 'all', title: '全部物料' }, ...catTreeData]}
-            selectedKeys={[selectedCatId]}
-            defaultExpandAll
-            blockNode
-            onSelect={(keys) => setSelectedCatId(keys[0] || 'all')}
-          />
-          <div style={{ marginTop: 12, fontSize: 12, color: '#999' }}>点击分类筛选物料</div>
-        </div>
+        )}
 
         {/* ===== 右侧：物料列表 ===== */}
         <div style={{ flex: 1, minWidth: 0 }}>
           {/* 搜索区域 */}
           <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <Space wrap>
+              {catCollapsed && (
+                <Button icon={<MenuUnfoldOutlined />} onClick={() => setCatCollapsed(false)}>展开分类</Button>
+              )}
               <Input placeholder="物料名称" value={nameFilter} onChange={e => setNameFilter(e.target.value)} style={{ width: 150 }} allowClear />
-              <Input placeholder="生产厂家简称" value={mfrFilter} onChange={e => setMfrFilter(e.target.value)} style={{ width: 150 }} allowClear />
+              <Input placeholder="生产厂家" value={mfrFilter} onChange={e => setMfrFilter(e.target.value)} style={{ width: 150 }} allowClear />
+              <Select placeholder="物料属性" value={attrFilter} onChange={setAttrFilter} style={{ width: 110 }} allowClear>
+                {MATERIAL_ATTRIBUTES.map(a => <Select.Option key={a} value={a}>{a}</Select.Option>)}
+              </Select>
               <Select placeholder="状态" value={statusFilter} onChange={setStatusFilter} style={{ width: 100 }} allowClear>
                 {STATUSES.map(s => <Select.Option key={s} value={s}>{s}</Select.Option>)}
               </Select>
-              <Button onClick={() => { setNameFilter(''); setMfrFilter(''); setStatusFilter(''); }}>重置</Button>
+              <Button onClick={() => { setNameFilter(''); setMfrFilter(''); setStatusFilter(''); setAttrFilter(''); }}>重置</Button>
             </Space>
-            <Button type="primary" icon={<PlusOutlined />} onClick={openAddModal}>新增</Button>
+            <Space>
+              <Button style={{ background: '#1677ff', borderColor: '#1677ff', color: '#fff' }} onClick={() => navigate('/purchase-inbound-detail')}>入库明细</Button>
+              <Button style={{ background: '#52c41a', borderColor: '#52c41a', color: '#fff' }} onClick={() => navigate('/inbound-outbound')}>仓库流水</Button>
+              <Button style={{ background: '#fa8c16', borderColor: '#fa8c16', color: '#fff' }} onClick={() => navigate('/traceability')}>溯源查询</Button>
+              <Button style={{ background: '#ff4d4f', borderColor: '#ff4d4f', color: '#fff' }} onClick={() => navigate('/purchase-return')}>采购退货</Button>
+              <Button icon={<FolderOutlined />} onClick={() => setCatManageOpen(true)}>管理分类</Button>
+              <Button type="primary" icon={<PlusOutlined />} onClick={openAddModal}>新增</Button>
+            </Space>
           </div>
 
           {/* 列表 */}
-          <Table columns={columns} dataSource={filteredList} rowKey="id" pagination={{ pageSize: 10 }} scroll={{ x: 1400 }} />
+          <Table columns={columns} dataSource={filteredList} rowKey="id" pagination={{ pageSize: 10 }} />
         </div>
       </div>
 
@@ -400,13 +407,6 @@ export default function MaterialInfo() {
                 </Form.Item>
               </Col>
               <Col span={8}>
-                <Form.Item name="unit" label={<span style={{ fontWeight: 500 }}>单位</span>} rules={[{ required: true, message: '请选择单位' }]}>
-                  <Select placeholder="请选择">
-                    {UNITS.map(u => <Select.Option key={u} value={u}>{u}</Select.Option>)}
-                  </Select>
-                </Form.Item>
-              </Col>
-              <Col span={8}>
                 <Form.Item name="status" label={<span style={{ fontWeight: 500 }}>状态</span>} rules={[{ required: true, message: '请选择状态' }]}>
                   <Select placeholder="请选择">
                     {STATUSES.map(s => <Select.Option key={s} value={s}>{s}</Select.Option>)}
@@ -436,7 +436,7 @@ export default function MaterialInfo() {
                 </Form.Item>
               </Col>
               <Col span={12}>
-                <Form.Item name="manufacturerShort" label={<span style={{ fontWeight: 500 }}>生产厂家简称</span>}>
+                <Form.Item name="manufacturerShort" label={<span style={{ fontWeight: 500 }}>生产厂家</span>}>
                   <Input placeholder="请输入" />
                 </Form.Item>
               </Col>
@@ -447,38 +447,6 @@ export default function MaterialInfo() {
               </Col>
             </Row>
           </div>
-
-          <Divider style={{ margin: '16px 0' }} />
-
-          {/* ===== 物料图片 ===== */}
-          <div style={{ marginBottom: 4 }}>
-            <div style={{ fontSize: 14, fontWeight: 600, color: '#1677ff', marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span style={{ width: 4, height: 16, background: '#1677ff', borderRadius: 2, display: 'inline-block' }} />
-              物料图片
-            </div>
-            <Form.Item label={null} style={{ marginBottom: 0 }}>
-              <Upload
-                listType="picture-card"
-                maxCount={1}
-                fileList={fileList}
-                beforeUpload={() => false}
-                onChange={({ fileList: newFileList }) => setFileList(newFileList)}
-                onRemove={() => setFileList([])}
-              >
-                {fileList.length === 0 && (
-                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
-                    <UploadOutlined style={{ fontSize: 20, color: '#999' }} />
-                    <span style={{ fontSize: 12, color: '#999' }}>点击或粘贴上传</span>
-                  </div>
-                )}
-              </Upload>
-              <div style={{ marginTop: 8, fontSize: 12, color: '#bbb' }}>
-                支持点击上传，也可复制图片后按 Ctrl+V 粘贴
-              </div>
-            </Form.Item>
-          </div>
-
-          <Divider style={{ margin: '16px 0' }} />
 
           {/* ===== 供应商信息 ===== */}
           <div>
@@ -569,6 +537,11 @@ export default function MaterialInfo() {
                         />
                       </Form.Item>
                     </Col>
+                    <Col span={8}>
+                      <Form.Item label="采购网址" style={{ marginBottom: 4 }}>
+                        <Input value={s.purchaseUrl} onChange={e => updateSupplier(idx, 'purchaseUrl', e.target.value)} placeholder="如 https://www.example.com" />
+                      </Form.Item>
+                    </Col>
                   </Row>
                 </Form>
               </div>
@@ -597,6 +570,7 @@ export default function MaterialInfo() {
             phone: s.phone || '',
             address: s.address || '',
             quote: '',
+            purchaseUrl: s.purchaseUrl || '',
             deliveryDays: s.deliveryDays ? String(s.deliveryDays) : '',
           }));
           console.log('[选择供应商] 去重后新增:', newSuppliers, '当前suppliers:', suppliers);
@@ -649,7 +623,6 @@ export default function MaterialInfo() {
             <div><b>物料类别：</b>{viewRecord.categoryName}</div>
             <div><b>物料名称：</b>{viewRecord.name}</div>
             <div><b>物料属性：</b>{viewRecord.attribute}</div>
-            <div><b>单位：</b>{viewRecord.unit}</div>
             <div><b>生产厂家：</b>{viewRecord.manufacturer}</div>
             <div><b>型号规格：</b>{viewRecord.model}</div>
             <div><b>状态：</b>{viewRecord.status}</div>
@@ -669,6 +642,7 @@ export default function MaterialInfo() {
                     <div><b>报价：</b>{s.quote || '-'}</div>
                     <div><b>到货周期：</b>{s.deliveryDays ? `${s.deliveryDays}天` : '-'}</div>
                     <div><b>报价有效期：</b>{s.quoteValidUntil || '-'}</div>
+                    <div><b>采购网址：</b>{s.purchaseUrl || '-'}</div>
                   </div>
                 </div>
               ))}
