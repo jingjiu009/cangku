@@ -11,6 +11,15 @@ const FLOW_STATUSES = ['待处理', '已处理', '草稿'];
 // 领用类型标签颜色
 const TYPE_COLOR = { '装配领用出库': 'blue', '销售发货出库': 'orange', '维修领用出库': 'purple' };
 
+// 解析设备配置文本（"名称×数量"；分隔），用于无报价单关联的实施单回退带出物料
+const parseEquipConfig = (text) => {
+  if (!text) return [];
+  return text.split(/[；;]/).map(s => s.trim()).filter(Boolean).map(s => {
+    const m = s.match(/^(.+?)[×xX*](\d+)$/);
+    return m ? { name: m[1].trim(), qty: parseInt(m[2], 10) || 1 } : { name: s, qty: 1 };
+  });
+};
+
 /**
  * 领用申请页面
  * 由装配库页面的「物料领用」功能独立而来：数据流、功能均不变，
@@ -79,6 +88,12 @@ export default function RequisitionApply() {
         );
       },
     },
+    {
+      title: '关联船舶', width: 150,
+      render: (_, r) => (r.vesselNames && r.vesselNames.length > 0)
+        ? <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>{r.vesselNames.map(n => <Tag key={n} color="cyan" style={{ margin: 0, fontSize: 12 }}>{n}</Tag>)}</div>
+        : '-',
+    },
     { title: '总数量', dataIndex: 'materialQty', width: 90 },
     { title: '申请人', dataIndex: 'applicant', width: 90 },
     { title: '状态', dataIndex: 'status', width: 80, render: v => v === '待处理' ? <span style={{ color: '#ff4d4f' }}>{v}</span> : v === '已处理' ? <Tag color="green">{v}</Tag> : <Tag>{v}</Tag> },
@@ -90,7 +105,68 @@ export default function RequisitionApply() {
   const [outboundForm] = Form.useForm();
   const [outboundItems, setOutboundItems] = useState([]);
   const [selectMaterialOpen, setSelectMaterialOpen] = useState(false);
-  const openOutboundModal = () => setOutboundModalOpen(true);
+  const [selectedVesselIds, setSelectedVesselIds] = useState([]);
+  const [implPickOpen, setImplPickOpen] = useState(false);
+  const [pickVesselIds, setPickVesselIds] = useState([]);
+  const [implSearch, setImplSearch] = useState('');
+  const outboundType = Form.useWatch('outboundType', outboundForm);
+  // 销售实施申请单（供装配领用出库关联选择；船舶扁平列表，key = 实施单id::船舶id）
+  const impls = getData('salesImplementations') || [];
+  const quotations = getData('salesQuotations') || [];
+  const vesselRows = impls
+    .filter(i => (i.vessels || []).length > 0 && i.status !== '草稿')
+    .flatMap(i => (i.vessels || []).map(v => ({
+      key: `${i.id}::${v.id}`,
+      implName: i.projectName || '未命名项目',
+      implId: i.id,
+      vesselName: v.vesselName || '未命名',
+      vesselCompany: i.companyName || '-',
+      salesman: i.applicant || '-',
+      productType: v.productType || '-',
+      equipmentConfig: v.equipmentConfig || '-',
+    })));
+  const filteredVesselRows = vesselRows.filter(r => !implSearch || r.vesselName.includes(implSearch) || r.implName.includes(implSearch));
+  const selectedVesselNames = selectedVesselIds.map(k => vesselRows.find(r => r.key === k)?.vesselName).filter(Boolean);
+  const selectedImplNames = [...new Set(selectedVesselIds.map(k => vesselRows.find(r => r.key === k)?.implName).filter(Boolean))];
+  const openOutboundModal = () => { setSelectedVesselIds([]); setOutboundItems([]); setOutboundModalOpen(true); };
+
+  // 按选中船舶（可跨实施单）生成需领用物料：优先报价单配件清单，回退解析设备配置文本
+  const buildItemsFromVessels = (keys) => {
+    const merged = new Map();
+    const pushItem = (name, code, model, manufacturer, qty) => {
+      const key = code || name;
+      const m = materialInfos.find(x => x.name === name) || materialInfos.find(x => x.code === code) || {};
+      const it = merged.get(key);
+      if (it) { it.qty += qty; return; }
+      merged.set(key, { id: key, materialName: name, materialCode: code || m.code || name, attribute: m.attribute || '配件', unit: m.unit || '个', model: model || m.model || '-', manufacturer: manufacturer || m.manufacturerShort || m.manufacturer || '-', qty });
+    };
+    keys.forEach(k => {
+      const [iid, vid] = k.split('::');
+      const impl = impls.find(i => i.id === iid);
+      const vessel = (impl?.vessels || []).find(v => v.id === vid);
+      if (!impl || !vessel) return;
+      const quote = impl.quotationId ? quotations.find(q => q.id === impl.quotationId) : null;
+      const qv = (quote?.vessels || []).find(v => v.vesselName === vessel.vesselName);
+      if (qv && (qv.accessories || []).length > 0) {
+        (qv.accessories || []).forEach(a => pushItem(a.name || a.materialName || '', a.materialCode || '', a.config || a.model || '', a.manufacturer || '', a.qty || 1));
+      } else {
+        parseEquipConfig(vessel.equipmentConfig).forEach(p => pushItem(p.name, '', '', '', p.qty));
+      }
+    });
+    return [...merged.values()];
+  };
+
+  // 打开实施申请单选择弹窗（船舶扁平列表）
+  const openImplPick = () => { setPickVesselIds(selectedVesselIds); setImplSearch(''); setImplPickOpen(true); };
+  // 确认选择：带回船舶，自动带出物料
+  const confirmImplPick = () => {
+    if (pickVesselIds.length === 0) { message.warning('请勾选至少一艘船舶'); return; }
+    const items = buildItemsFromVessels(pickVesselIds);
+    setSelectedVesselIds(pickVesselIds);
+    setOutboundItems(items);
+    setImplPickOpen(false);
+    message.success(`已按船舶设备清单带出 ${items.length} 种物料，可继续调整数量`);
+  };
 
   const openSelectMaterial = () => {
     setSelectMaterialOpen(true);
@@ -121,10 +197,16 @@ export default function RequisitionApply() {
   const handleOutboundSave = (submit) => {
     outboundForm.validateFields().then(v => {
       if (outboundItems.length === 0) { message.warning('请先添加领用物料'); return; }
+      const isAssemble = (v.outboundType || '装配领用出库') === '装配领用出库';
+      if (isAssemble && selectedVesselNames.length === 0) { message.warning('装配领用出库请先选择关联的实施申请单船舶'); return; }
       const totalQty = outboundItems.reduce((sum, i) => sum + (i.qty || 0), 0);
       const now = dayjs().format('YYYY-MM-DD HH:mm:ss');
       const orderNo = genOrderNo();
-      save([...list, { orderNo, direction: '出库', type: v.outboundType || '装配领用出库', materialQty: totalQty, applicant: '装配人员', status: submit ? '待处理' : '草稿', createTime: now, items: outboundItems }]);
+      const implLink = isAssemble && selectedVesselNames.length > 0 ? {
+        implementationName: selectedImplNames.join('、'),
+        vesselNames: selectedVesselNames,
+      } : {};
+      save([...list, { orderNo, direction: '出库', type: v.outboundType || '装配领用出库', materialQty: totalQty, applicant: '装配人员', status: submit ? '待处理' : '草稿', createTime: now, items: outboundItems, ...implLink }]);
       // 提交时同步写入 ioProcessQueue（出入库办理页面依赖此数据）
       if (submit) {
         const ioQueue = getData('ioProcessQueue') || [];
@@ -133,6 +215,7 @@ export default function RequisitionApply() {
           source: '装配申领', quantity: totalQty,
           applicant: '装配人员', applyTime: now, status: '待处理',
           items: outboundItems.map(i => ({ ...i, requestQty: i.qty, outboundQty: 0 })),
+          ...implLink,
         });
         setData('ioProcessQueue', ioQueue);
       }
@@ -206,13 +289,30 @@ export default function RequisitionApply() {
       <Modal title="物料出库申请" open={outboundModalOpen} onCancel={() => setOutboundModalOpen(false)} width={1100} footer={null} styles={{ body: { maxHeight: '70vh', overflowY: 'auto' } }}>
         <Form form={outboundForm} layout="inline" requiredMark={false} style={{ marginBottom: 16 }}>
           <Form.Item name="outboundType" label={<span><span style={{ color: 'red' }}>*</span>出库类型</span>} rules={[{ required: true }]}>
-            <Select style={{ width: 200 }}>
+            <Select style={{ width: 200 }} onChange={() => { setSelectedVesselIds([]); setOutboundItems([]); }}>
               <Select.Option value="装配领用出库">装配领用出库</Select.Option>
               <Select.Option value="销售发货出库">销售发货出库</Select.Option>
               <Select.Option value="维修领用出库">维修领用出库</Select.Option>
             </Select>
           </Form.Item>
         </Form>
+        {outboundType === '装配领用出库' && (
+          <div style={{ marginBottom: 16, padding: '12px 14px', background: '#f0f5ff', borderRadius: 8, border: '1px solid #adc6ff' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+              <span style={{ fontWeight: 600 }}><span style={{ color: 'red' }}>*</span>关联实施申请单</span>
+              <Button size="small" type="primary" icon={<SearchOutlined />} onClick={openImplPick}>选择实施申请单</Button>
+            </div>
+            {selectedVesselNames.length > 0 ? (
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '4px 24px', fontSize: 13 }}>
+                <div><b>所属实施申请单：</b>{selectedImplNames.join('、')}</div>
+                <div><b>已选船舶：</b>{selectedVesselNames.join('、')}</div>
+                <div><b>已带出物料：</b>{outboundItems.length} 种</div>
+              </div>
+            ) : (
+              <div style={{ color: '#999', fontSize: 13 }}>点击右侧按钮选择实施申请单，在船舶列表中勾选后自动带出需领用物料</div>
+            )}
+          </div>
+        )}
         <div style={{ marginBottom: 16 }}>
           <div style={{ marginBottom: 12, fontWeight: 600 }}><span style={{ color: 'red' }}>*</span>申领物料：</div>
           <Button type="primary" size="small" icon={<PlusOutlined />} onClick={openSelectMaterial} style={{ marginBottom: 12 }}>物料领用</Button>
@@ -237,6 +337,29 @@ export default function RequisitionApply() {
         </div>
       </Modal>
 
+      {/* 选择实施申请单弹窗（船舶扁平列表） */}
+      <Modal title="选择实施申请单" open={implPickOpen} onCancel={() => setImplPickOpen(false)} width={1000}
+        footer={[
+          <Button key="cancel" onClick={() => setImplPickOpen(false)}>取消</Button>,
+          <Button key="ok" type="primary" onClick={confirmImplPick}>确定</Button>,
+        ]}>
+        <div style={{ marginBottom: 12, display: 'flex', alignItems: 'center', gap: 12 }}>
+          <Input placeholder="搜索船舶名称 / 实施申请单" value={implSearch} onChange={e => setImplSearch(e.target.value)} style={{ width: 260 }} allowClear prefix={<SearchOutlined />} />
+          <span style={{ color: '#999', fontSize: 13 }}>共 {filteredVesselRows.length} 艘船舶</span>
+        </div>
+        <Table
+          size="small" rowKey="key" dataSource={filteredVesselRows}
+          rowSelection={{ selectedRowKeys: pickVesselIds, onChange: setPickVesselIds }}
+          pagination={{ pageSize: 8, showTotal: t => `共 ${t} 艘` }}
+          columns={[
+            { title: '船舶名称', dataIndex: 'vesselName', width: 130, render: v => <span style={{ fontWeight: 500 }}>{v}</span> },
+            { title: '船舶单位', dataIndex: 'vesselCompany', width: 190 },
+            { title: '业务人员', dataIndex: 'salesman', width: 100, render: v => v || '-' },
+            { title: '产品类型', dataIndex: 'productType', width: 150, render: v => v || '-' },
+          ]}
+        />
+      </Modal>
+
       {/* 选择物料弹窗（购物车式） */}
       <MaterialCartModal
         open={selectMaterialOpen}
@@ -257,6 +380,8 @@ export default function RequisitionApply() {
               <div><b>数量：</b>{viewRecord.materialQty}</div>
               <div><b>申请人：</b>{viewRecord.applicant}</div>
               <div><b>状态：</b>{viewRecord.status === '待处理' ? <span style={{ color: '#ff4d4f' }}>{viewRecord.status}</span> : viewRecord.status === '已处理' ? <Tag color="green">{viewRecord.status}</Tag> : <Tag>{viewRecord.status}</Tag>}</div>
+              {viewRecord.implementationName && <div><b>关联实施申请单：</b>{viewRecord.implementationName}</div>}
+              {(viewRecord.vesselNames || []).length > 0 && <div><b>关联船舶：</b>{viewRecord.vesselNames.join('、')}</div>}
             </div>
             <div style={{ fontWeight: 600, marginBottom: 8 }}>领用物料明细（共 {viewRecord.items ? viewRecord.items.reduce((s, it) => s + (it.qty || 0), 0) : 0} 件）</div>
             <Table size="small" pagination={false} dataSource={(() => {

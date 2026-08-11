@@ -225,5 +225,130 @@
     "approveInfo": {},
     "createTime": "2026-07-28 14:00:00",
     "updateTime": "2026-07-28 14:00:00"
+  },
+  {
+    "orderNo": "CG0006",
+    "demandNo": "CGXQ0002",
+    "requestId": "CGSQ0002",
+    "supplierId": "GYS011",
+    "supplierName": "海康威视",
+    "purchaser": "当前采购员",
+    "items": [
+      {
+        "materialId": "MI0003",
+        "materialCode": "0003",
+        "materialName": "DC电源",
+        "model": "24V",
+        "manufacturer": "航易科技",
+        "unit": "个",
+        "demandQty": 1,
+        "purchaseQty": 1,
+        "unitPrice": 1000,
+        "subtotal": 1000
+      },
+      {
+        "materialId": "MI0004",
+        "materialCode": "0004",
+        "materialName": "AC电源",
+        "model": "24V",
+        "manufacturer": "航易科技",
+        "unit": "个",
+        "demandQty": 1,
+        "purchaseQty": 1,
+        "unitPrice": 1000,
+        "subtotal": 1000
+      },
+      {
+        "materialId": "MI0005",
+        "materialCode": "0005",
+        "materialName": "TF卡",
+        "model": "128G",
+        "manufacturer": "闪迪",
+        "unit": "个",
+        "demandQty": 1,
+        "purchaseQty": 1,
+        "unitPrice": 1000,
+        "subtotal": 1000
+      },
+      {
+        "materialId": "MI0006",
+        "materialCode": "0006",
+        "materialName": "TF卡",
+        "model": "512G",
+        "manufacturer": "闪迪",
+        "unit": "个",
+        "demandQty": 1,
+        "purchaseQty": 1,
+        "unitPrice": 1000,
+        "subtotal": 1000
+      },
+      {
+        "materialId": "MI0008",
+        "materialCode": "0008",
+        "materialName": "定位天线",
+        "model": "GSG6-15M-SMA",
+        "manufacturer": "航易科技",
+        "unit": "根",
+        "demandQty": 1,
+        "purchaseQty": 1,
+        "unitPrice": 1000,
+        "subtotal": 1000
+      }
+    ],
+    "totalAmount": 5000,
+    "status": "待入库",
+    "paymentMethod": "",
+    "paymentInfo": null,
+    "approveInfo": {
+      "approver": "刘总 / 杨总",
+      "approveTime": "2026-08-07 16:28:17",
+      "approveResult": "审批通过",
+      "approveRemark": "同意"
+    },
+    "createTime": "2026-08-07 16:28:17",
+    "updateTime": "2026-08-07 16:29:06",
+    "purchaseVouchers": [
+      {
+        "id": "Vmsioo7caab39x",
+        "type": "采购链接",
+        "value": "http://192.168.1.192:5173/purchase-demand",
+        "fileName": "",
+        "time": "2026-08-07 16:29:06"
+      }
+    ]
+  },
+  {
+    "orderNo": "CG0007",
+    "demandNo": "CGXQ0002",
+    "requestId": "CGSQ0002",
+    "supplierId": "GYS010",
+    "supplierName": "航易科技",
+    "purchaser": "当前采购员",
+    "items": [
+      {
+        "materialId": "MI0007",
+        "materialCode": "0007",
+        "materialName": "TF卡",
+        "model": "1T",
+        "manufacturer": "闪迪",
+        "unit": "个",
+        "demandQty": 1,
+        "purchaseQty": 1,
+        "unitPrice": 800,
+        "subtotal": 800
+      }
+    ],
+    "totalAmount": 800,
+    "status": "采购中",
+    "paymentMethod": "",
+    "paymentInfo": null,
+    "approveInfo": {
+      "approver": "刘总 / 杨总",
+      "approveTime": "2026-08-07 16:28:17",
+      "approveResult": "审批通过",
+      "approveRemark": "同意"
+    },
+    "createTime": "2026-08-07 16:28:17",
+    "updateTime": ""
   }
 ]

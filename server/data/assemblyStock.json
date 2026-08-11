@@ -220,5 +220,17 @@
     "materialCode": "0008",
     "materialName": "定位天线",
     "qty": -1
+  },
+  {
+    "orderNo": "202608071632159284-asm",
+    "materialCode": "0002",
+    "materialName": "AI盒子",
+    "qty": -1
+  },
+  {
+    "orderNo": "202608071632159284-asm",
+    "materialCode": "0001",
+    "materialName": "终端机箱",
+    "qty": -1
   }
 ]

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Table, Button, Modal, Form, Input, Select, Card, message, Space, Tag, InputNumber, Divider, Empty, Typography } from 'antd';
+import { Table, Button, Modal, Form, Input, Select, Card, message, Space, Tag, InputNumber, Divider, Empty, Typography, Radio, Cascader } from 'antd';
 import { PlusOutlined, SearchOutlined, AppstoreOutlined, InboxOutlined } from '@ant-design/icons';
 import { getData, setData, genId } from '../data/mockData';
 import dayjs from 'dayjs';
@@ -37,19 +37,23 @@ export default function QuotationTemplate() {
   const [items, setItems] = useState([]);
   const [materialList] = useState(getData('materialInfos') || []);
   const [templateCategory, setTemplateCategory] = useState('');
+  // 权限字段：全员可见 / 部分人员可见（可见人员从用户列表选择）
+  const users = getData('users') || [];
+  const [visibleScope, setVisibleScope] = useState('all');
+  const [visibleUsers, setVisibleUsers] = useState([]);
 
   const save = (d) => { setList(d); setData('quotationTemplates', d); };
 
   // 产品分类/产品版本选项（数据源：产品分类页面的 productCategories，一级=产品类别，二级=产品版本）
   const productCats = getData('productCategories') || [];
-  const catIdToName = (id) => { const c = productCats.find(x => x.id === id); return c ? c.name : ''; };
-  // 产品分类选项（一级：产品类别）
+  // 产品分类选项（一级：产品类别，用于列表筛选）
   const categoryOptions = productCats.filter(c => !c.parentId).map(c => c.name);
-  // 产品版本选项（二级：选中产品类别下的产品版本）
-  const versionsOf = (l1Name) => productCats
-    .filter(c => c.parentId && catIdToName(c.parentId) === l1Name)
-    .map(c => c.name);
-  const [selCategory, setSelCategory] = useState('');
+  // 级联选项：产品分类（一级）→ 产品版本（二级）
+  const cascaderOptions = productCats.filter(c => !c.parentId).map(c => ({
+    value: c.name,
+    label: c.name,
+    children: productCats.filter(x => x.parentId === c.id).map(x => ({ value: x.name, label: x.name })),
+  }));
 
   // 报价模板类别选项（从产品组成表获取）
   const productCompositions = getData('productCompositions') || [];
@@ -102,8 +106,10 @@ export default function QuotationTemplate() {
     setEditing(null);
     setItems([]);
     setTemplateCategory('');
-    setSelCategory('');
+    setVisibleScope('all');
+    setVisibleUsers([]);
     form.resetFields();
+    form.setFieldsValue({ category: undefined, version: undefined });
     setModalOpen(true);
   };
 
@@ -112,8 +118,13 @@ export default function QuotationTemplate() {
     setEditing(record);
     setItems(record.items || []);
     setTemplateCategory(record.templateCategory || '');
-    setSelCategory(record.category || '');
-    form.setFieldsValue(record);
+    setVisibleScope(record.visibleScope || 'all');
+    setVisibleUsers(record.visibleUsers || []);
+    form.setFieldsValue({
+      ...record,
+      // 分类/版本合并为级联值回显
+      catVer: record.version ? [record.category, record.version] : (record.category ? [record.category] : []),
+    });
     setModalOpen(true);
   };
 
@@ -130,12 +141,25 @@ export default function QuotationTemplate() {
         message.warning('请选择报价模板类别');
         return;
       }
+      if (visibleScope === 'partial' && visibleUsers.length === 0) {
+        message.warning('请选择可见人员');
+        return;
+      }
       const now = dayjs().format('YYYY-MM-DD HH:mm:ss');
+      // 只保留已选用（数量>0）的物料，未选用物料不保存在模板中
+      const keptItems = items.filter(i => (i.quantity || 0) > 0);
+      // 级联选择值拆分为 产品分类 + 产品版本
+      const { catVer, ...rest } = v;
+      const [category, version] = catVer || [];
       const record = {
         id: editing ? editing.id : genId('QT'),
-        ...v,
+        ...rest,
+        category: category || '',
+        version: version || '',
         templateCategory,
-        items,
+        visibleScope,
+        visibleUsers,
+        items: keptItems,
         updater: '当前操作员',
         updateTime: now,
       };
@@ -182,6 +206,18 @@ export default function QuotationTemplate() {
   ];
 
   const getItemIdx = (id) => items.findIndex(i => i.id === id);
+
+  // 权限展示辅助：用户 id -> 姓名（账号）
+  const userNameOf = (id) => {
+    const u = users.find(x => x.id === id);
+    return u ? `${u.name}（${u.account}）` : id;
+  };
+  const renderVisibleInfo = (scope, uids) => {
+    if (scope === 'partial' && uids && uids.length > 0) {
+      return `部分人员可见：${uids.map(userNameOf).join('、')}`;
+    }
+    return '全员可见';
+  };
 
   const buildItemColumns = (isKitSection) => [
     { title: '序号', width: 50, render: (_, __, i) => i + 1 },
@@ -287,7 +323,7 @@ export default function QuotationTemplate() {
         <Form form={form} layout="vertical">
           {/* 基本信息 */}
           <SectionTitle icon={<AppstoreOutlined />}>基本信息</SectionTitle>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px 24px', marginBottom: 20, paddingLeft: 11 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px 24px', marginBottom: 20, paddingLeft: 11 }}>
             <Form.Item name="name" label="产品名称" rules={[{ required: true, message: '请输入' }]} style={{ marginBottom: 0 }}>
               <Input />
             </Form.Item>
@@ -310,21 +346,14 @@ export default function QuotationTemplate() {
                 options={templateCategoryOptions.map(c => ({ value: c, label: c }))}
               />
             </Form.Item>
-            <Form.Item name="category" label="产品分类" rules={[{ required: true, message: '请选择' }]} style={{ marginBottom: 0 }}>
-              <Select
-                placeholder="请选择产品分类"
-                showSearch
-                optionFilterProp="label"
-                onChange={(v) => { setSelCategory(v); form.setFieldsValue({ version: undefined }); }}
-                options={categoryOptions.map(c => ({ value: c, label: c }))}
-              />
-            </Form.Item>
-            <Form.Item name="version" label="产品版本" style={{ marginBottom: 0 }}>
-              <Select
-                placeholder={selCategory ? '请选择产品版本' : '请先选择产品分类'}
-                disabled={!selCategory}
-                allowClear
-                options={versionsOf(selCategory).map(v => ({ value: v, label: v }))}
+            <Form.Item name="catVer" label="产品分类/版本" rules={[{ required: true, message: '请选择' }]} style={{ marginBottom: 0 }}>
+              <Cascader
+                placeholder="请选择产品分类及版本"
+                options={cascaderOptions}
+                onChange={(val) => {
+                  const [c, v] = val || [];
+                  form.setFieldsValue({ category: c || '', version: v || '' });
+                }}
               />
             </Form.Item>
             <Form.Item name="deviceModel" label="设备型号" rules={[{ required: true, message: '请选择' }]} style={{ marginBottom: 0 }}>
@@ -333,6 +362,25 @@ export default function QuotationTemplate() {
             <Form.Item name="status" label="状态" initialValue="启用" style={{ marginBottom: 0 }}>
               <Select options={STATUSES.map(s => ({ value: s, label: s }))} />
             </Form.Item>
+            <Form.Item label="权限" style={{ marginBottom: 0 }}>
+              <Radio.Group value={visibleScope} onChange={e => setVisibleScope(e.target.value)}>
+                <Radio value="all">全员可见</Radio>
+                <Radio value="partial">部分人员可见</Radio>
+              </Radio.Group>
+            </Form.Item>
+            {visibleScope === 'partial' && (
+              <Form.Item label={<span><span style={{ color: '#ff4d4f' }}>*</span> 可见人员</span>} style={{ marginBottom: 0, gridColumn: '1 / -1' }}>
+                <Select
+                  mode="multiple"
+                  placeholder="请选择可见人员"
+                  value={visibleUsers}
+                  onChange={setVisibleUsers}
+                  options={users.map(u => ({ value: u.id, label: `${u.name}（${u.account}）` }))}
+                  optionFilterProp="label"
+                  showSearch
+                />
+              </Form.Item>
+            )}
           </div>
 
           <Divider style={{ margin: '0 0 20px 0', borderColor: '#f0f0f0' }} />
@@ -401,6 +449,7 @@ export default function QuotationTemplate() {
             <div><strong>报价模板类别：</strong>{templateCategory || '-'}</div>
             <div><strong>产品分类：</strong>{form.getFieldValue('category') || '-'}</div>
             <div><strong>产品版本：</strong>{form.getFieldValue('version') || '-'}</div>
+            <div><strong>权限：</strong>{renderVisibleInfo(visibleScope, visibleUsers)}</div>
           </div>
 
           {/* 套装必选 */}
@@ -460,13 +509,13 @@ export default function QuotationTemplate() {
         {viewRecord && (
           <div>
             <SectionTitle icon={<AppstoreOutlined />}>基本信息</SectionTitle>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px 24px', marginBottom: 20, paddingLeft: 11 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px 24px', marginBottom: 20, paddingLeft: 11 }}>
               <div><strong>产品名称：</strong>{viewRecord.name}</div>
               <div><strong>设备型号：</strong>{viewRecord.deviceModel || '-'}</div>
               <div><strong>报价模板类别：</strong>{viewRecord.templateCategory || '-'}</div>
-              <div><strong>产品分类：</strong>{viewRecord.category}</div>
-              <div><strong>产品版本：</strong>{viewRecord.version || '-'}</div>
+              <div><strong>产品分类/版本：</strong>{viewRecord.category}{viewRecord.version ? ` / ${viewRecord.version}` : ''}</div>
               <div><strong>状态：</strong><Tag color={viewRecord.status === '启用' ? 'green' : 'red'}>{viewRecord.status || '-'}</Tag></div>
+              <div><strong>权限：</strong>{renderVisibleInfo(viewRecord.visibleScope, viewRecord.visibleUsers)}</div>
             </div>
 
             <Divider style={{ margin: '0 0 20px 0', borderColor: '#f0f0f0' }} />

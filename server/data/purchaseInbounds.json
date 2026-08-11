@@ -208,5 +208,96 @@
         "status": "匹配成功"
       }
     ]
+  },
+  {
+    "inboundNo": "CGRK20260807001",
+    "orderNo": "CG0006",
+    "demandNo": "CGXQ0002",
+    "requestId": "CGSQ0002",
+    "supplierName": "海康威视",
+    "items": [
+      {
+        "id": "IRmsioo7cc7nphu",
+        "materialId": "MI0003",
+        "materialCode": "0003",
+        "materialName": "DC电源",
+        "model": "24V",
+        "unitPrice": 1000,
+        "expectedQty": 1,
+        "actualQty": 0,
+        "inboundQty": 1,
+        "returnedQty": 0
+      },
+      {
+        "id": "IRmsioo7cch27lh",
+        "materialId": "MI0004",
+        "materialCode": "0004",
+        "materialName": "AC电源",
+        "model": "24V",
+        "unitPrice": 1000,
+        "expectedQty": 1,
+        "actualQty": 0,
+        "inboundQty": 0,
+        "returnedQty": 0
+      },
+      {
+        "id": "IRmsioo7cc47yt8",
+        "materialId": "MI0005",
+        "materialCode": "0005",
+        "materialName": "TF卡",
+        "model": "128G",
+        "unitPrice": 1000,
+        "expectedQty": 1,
+        "actualQty": 0,
+        "inboundQty": 0,
+        "returnedQty": 0
+      },
+      {
+        "id": "IRmsioo7ccsc8x7",
+        "materialId": "MI0006",
+        "materialCode": "0006",
+        "materialName": "TF卡",
+        "model": "512G",
+        "unitPrice": 1000,
+        "expectedQty": 1,
+        "actualQty": 0,
+        "inboundQty": 0,
+        "returnedQty": 0
+      },
+      {
+        "id": "IRmsioo7cc6agbr",
+        "materialId": "MI0008",
+        "materialCode": "0008",
+        "materialName": "定位天线",
+        "model": "GSG6-15M-SMA",
+        "unitPrice": 1000,
+        "expectedQty": 1,
+        "actualQty": 0,
+        "inboundQty": 0,
+        "returnedQty": 0
+      }
+    ],
+    "totalInboundQty": 1,
+    "totalQty": 0,
+    "inboundDate": "2026-08-07",
+    "warehouse": "黄埔大道仓库",
+    "handler": "钟玲",
+    "status": "部分入库",
+    "creator": "当前用户",
+    "createTime": "2026-08-07 16:29:06",
+    "updateTime": "2026-08-07 16:29:53",
+    "scanDetails": [
+      {
+        "id": "SDmsiop7583jrn5",
+        "materialCode": "0003",
+        "materialName": "DC电源",
+        "barcode": "CG0006",
+        "model": "24V",
+        "supplierName": "海康威视",
+        "unitPrice": 1000,
+        "warehouse": "黄埔大道仓库",
+        "scanTime": "2026-08-07 16:29:53"
+      }
+    ]
   }
 ]

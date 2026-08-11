@@ -197,8 +197,8 @@ export default function OtherIO() {
           <div style={{ display: 'flex', gap: 8, marginLeft: 'auto' }}>
             <Button type="primary" icon={<SearchOutlined />}>查询</Button>
             <Button onClick={() => { setOrderNoFilter(''); setDirectionFilter(''); setDateRange(null); }}>重置</Button>
-            <Button type="primary" icon={<PlusOutlined />} onClick={() => handleAdd('入库')}>+物料入库</Button>
-            <Button type="primary" danger icon={<PlusOutlined />} onClick={() => handleAdd('出库')}>+物料出库</Button>
+            <Button type="primary" icon={<PlusOutlined />} onClick={() => handleAdd('入库')}>物料入库</Button>
+            <Button type="primary" danger icon={<PlusOutlined />} onClick={() => handleAdd('出库')}>物料出库</Button>
           </div>
         </div>
       </Card>
@@ -251,7 +251,7 @@ export default function OtherIO() {
 
         <div style={{ marginBottom: 8 }}>
           <span style={{ color: 'red' }}>*</span>详细物料：
-          <Button type="primary" size="small" icon={<PlusOutlined />} onClick={handleOpenSelect} style={{ marginLeft: 12 }}>+选择</Button>
+          <Button type="primary" size="small" icon={<PlusOutlined />} onClick={handleOpenSelect} style={{ marginLeft: 12 }}>选择</Button>
         </div>
         <Table
           columns={[

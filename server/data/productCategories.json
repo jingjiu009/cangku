@@ -86,5 +86,13 @@
     "sort": 2,
     "updater": "当前操作员",
     "updateTime": "2026-08-06 09:02:22"
+  },
+  {
+    "id": "PCmsinatz1os099",
+    "parentId": null,
+    "name": "值班室监控系统",
+    "sort": 5,
+    "updater": "当前操作员",
+    "updateTime": "2026-08-07 15:50:43"
   }
 ]

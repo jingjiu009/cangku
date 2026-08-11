@@ -168,5 +168,60 @@
     "approver": "杨总",
     "approveTime": "2026-08-04 16:09:08",
     "approveRemark": "同意"
+  },
+  {
+    "id": "APmsiom3maribjm",
+    "approvalNo": "CG20260807162728",
+    "bizType": "采购审批",
+    "bizId": "CGXQ0002",
+    "summary": "买110个物资0807",
+    "applicant": "当前用户",
+    "submitTime": "2026-08-07 16:27:28",
+    "status": "已通过",
+    "approveLevel": "总经办审批",
+    "countersignFlow": [
+      {
+        "name": "流程发起",
+        "status": "发起",
+        "time": "2026-08-07 16:27:28",
+        "user": "发起人：当前用户"
+      },
+      {
+        "name": "询价比价",
+        "status": "完成",
+        "time": "2026-08-07 16:27:28",
+        "user": "采购员：当前采购员"
+      },
+      {
+        "name": "总经理审批",
+        "status": "完成",
+        "time": "2026-08-07 16:28:06",
+        "user": "审批人：刘总",
+        "comment": "意见：同意"
+      },
+      {
+        "name": "总经办审批",
+        "status": "完成",
+        "time": "2026-08-07 16:28:17",
+        "user": "审批人：杨总",
+        "comment": "意见：同意"
+      }
+    ],
+    "approver": "杨总",
+    "approveTime": "2026-08-07 16:28:17",
+    "approveRemark": "同意"
+  },
+  {
+    "id": "APmsmzqgkquh371",
+    "approvalNo": "SP20260810872",
+    "bizType": "销售报价审批",
+    "bizId": "SQmsmzosblae2bb",
+    "summary": "中远海运-测试",
+    "applicant": "当前用户",
+    "submitTime": "2026-08-10 16:49:52",
+    "status": "待审批",
+    "approver": "",
+    "approveTime": "",
+    "approveRemark": ""
   }
 ]

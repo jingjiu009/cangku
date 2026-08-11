@@ -3,6 +3,7 @@ import { Table, Card, Input, Button, Select, DatePicker, Tag, Modal, Form, Input
 import { SearchOutlined, PlusOutlined, UploadOutlined, AppstoreOutlined, RightOutlined, DownOutlined } from '@ant-design/icons';
 import { getData, setData, genId } from '../data/mockData';
 import dayjs from 'dayjs';
+import SalesApplyModal from './SalesApply';
 
 const { RangePicker } = DatePicker;
 const STATUSES = ['草稿', '会签中', '会签完成，待提交', '待总经理审批', '待总经办审批', '已通过', '已驳回', '已作废'];
@@ -77,11 +78,16 @@ export default function SalesQuotation() {
   };
   const handleVoid = (r) => { save(list.map(x => x.id === r.id ? { ...x, status: '已作废' } : x)); message.success('已作废'); };
 
+  // 组件销售弹窗（产品销售申请）
+  const [salesApplyOpen, setSalesApplyOpen] = useState(false);
+
   // ===== 编辑弹窗 =====
   const [editOpen, setEditOpen] = useState(false);
   const [editData, setEditData] = useState(null);
   const [editForm] = Form.useForm();
   const [isView, setIsView] = useState(false);
+  // 监听施工方式（安装费列支仅在航易安装时显示）
+  const watchedMethod = Form.useWatch('constructionMethod', editForm);
 
   // 报价模板选择弹窗
   const [templateModalOpen, setTemplateModalOpen] = useState(false);
@@ -106,7 +112,7 @@ export default function SalesQuotation() {
   const openEdit = (record) => {
     setIsView(false);
     const data = record ? JSON.parse(JSON.stringify(record)) : {
-      id: genId('SQ'), quotationNo: genQuotationNo(), customerName: '', constructionMethod: '航易安装', status: '草稿',
+      id: genId('SQ'), quotationNo: genQuotationNo(), customerName: '', constructionMethod: '航易安装', installFeeScope: '', status: '草稿',
       updater: '当前用户', updateTime: dayjs().format('YYYY-MM-DD HH:mm:ss'),
       projectName: '', customerContact: '', customerPhone: '', salesCompany: '广州航易科技',
       stageProduct: false, stageConstruction: false, stageAcceptance: false, stageDrawing: false,
@@ -120,7 +126,7 @@ export default function SalesQuotation() {
     setEditData(data);
     editForm.setFieldsValue({
       projectName: data.projectName, customerName: data.customerName, customerContact: data.customerContact, customerPhone: data.customerPhone,
-      salesCompany: data.salesCompany, constructionMethod: data.constructionMethod,
+      salesCompany: data.salesCompany, constructionMethod: data.constructionMethod, installFeeScope: data.installFeeScope,
       contractProvider: data.contractProvider, contractLegal: data.contractLegal,
     });
     setEditOpen(true);
@@ -141,11 +147,13 @@ export default function SalesQuotation() {
       install += parseFloat(v.installFee || 0) || 0;
       material += parseFloat(v.materialFee || 0) || 0;
     });
-    const total = equipment + install + material;
+    // 安装费列支为公司包时，安装费报价不计入总报价/毛利
+    const installInQuote = data.installFeeScope === '公司包' ? 0 : install;
+    const total = equipment + installInQuote + material;
     const discountRate = (data.discount || 10) / 10;
     const actual = Math.round(total * discountRate) - (data.businessFee || 0);
     data.totalEquipment = equipment;
-    data.totalInstall = install;
+    data.totalInstall = installInQuote;
     data.totalMaterial = material;
     data.totalPrice = total;
     data.actualPrice = actual > 0 ? actual : 0;
@@ -157,8 +165,8 @@ export default function SalesQuotation() {
   const grossRateOf = (gross, sale) => (sale > 0 ? Math.round((gross / sale) * 10000) / 100 : 0);
   // 单船出厂价合计 = Σ(配件出厂价 × 数量)
   const vesselFactoryTotal = (v) => (v.accessories || []).reduce((s, a) => s + ((Number(a.factoryPrice) || 0) * (a.qty || 0)), 0);
-  // 单船实施成本预估 = 安装成本预估 + 耗材成本预估 + 图纸送审费
-  const vesselImplementEst = (v) => (parseFloat(v.installCostEstimate) || 0) + (parseFloat(v.materialCostEstimate) || 0) + (parseFloat(v.drawingFee) || 0);
+  // 单船实施成本预估 = 安装成本预估 + 耗材成本预估 + 图纸送审费（公司包时安装成本不计入毛利）
+  const vesselImplementEst = (v) => ((editData?.installFeeScope === '公司包') ? 0 : (parseFloat(v.installCostEstimate) || 0)) + (parseFloat(v.materialCostEstimate) || 0) + (parseFloat(v.drawingFee) || 0);
 
   const handleSaveDraft = () => {
     const vals = editForm.getFieldsValue();
@@ -254,8 +262,8 @@ export default function SalesQuotation() {
     if (!templateSelectedKey) { message.warning('请选择一个报价模板'); return; }
     const template = quotationTemplates.find(t => t.id === templateSelectedKey);
     if (!template) return;
-    // 只带入必选（套装）设备
-    const requiredItems = (template.items || []).filter(i => i.isKit).map(i => ({
+    // 只带入必选（套装）设备（模板仅保存已选用物料，兼容旧数据按数量>0过滤）
+    const requiredItems = (template.items || []).filter(i => i.isKit && (i.quantity || 0) > 0).map(i => ({
       id: genId('A'),
       name: i.materialName,
       materialCode: i.materialCode || '',
@@ -282,7 +290,7 @@ export default function SalesQuotation() {
     if (!vessel?.productName) { message.warning('请先选择报价模板'); return; }
     const template = quotationTemplates.find(t => t.name === vessel.productName);
     if (!template) { message.warning('未找到对应报价模板'); return; }
-    const optionalList = (template.items || []).filter(i => !i.isKit).map(i => ({
+    const optionalList = (template.items || []).filter(i => !i.isKit && (i.quantity || 0) > 0).map(i => ({
       id: i.id,
       materialName: i.materialName,
       materialCode: i.materialCode || '',
@@ -392,7 +400,8 @@ export default function SalesQuotation() {
       {/* 操作按钮 + 表格 */}
       <Card>
         <div style={{ marginBottom: 16, display: 'flex', gap: 12 }}>
-          <Button type="primary" icon={<PlusOutlined />} onClick={() => openEdit(null)}>+整套销售</Button>
+          <Button type="primary" icon={<PlusOutlined />} onClick={() => openEdit(null)}>整套销售</Button>
+          <Button icon={<PlusOutlined />} onClick={() => setSalesApplyOpen(true)}>组件销售</Button>
         </div>
         <Table columns={columns} dataSource={filtered} rowKey="id" pagination={{ pageSize: 10, showTotal: t => `共 ${t} 条` }} scroll={{ x: 1400 }} />
       </Card>
@@ -416,6 +425,9 @@ export default function SalesQuotation() {
                   <Form.Item name="customerName" label="*客户单位" style={{ marginBottom: 0 }} labelCol={{ flex: '100px' }}><Select showSearch allowClear placeholder="请选择或输入" optionFilterProp="children">{customerOptions.map(c => <Select.Option key={c} value={c}>{c}</Select.Option>)}</Select></Form.Item>
                   <Form.Item name="customerPhone" label="客户联系电话" style={{ marginBottom: 0 }} labelCol={{ flex: '100px' }}><Input placeholder="请输入" /></Form.Item>
                   <Form.Item name="constructionMethod" label="*施工方式" style={{ marginBottom: 0 }} labelCol={{ flex: '100px' }}><Select><Select.Option value="航易安装">航易安装</Select.Option><Select.Option value="客户自装">客户自装</Select.Option></Select></Form.Item>
+                  {watchedMethod === '航易安装' && (
+                    <Form.Item name="installFeeScope" label="安装费列支" tooltip={<span>公司包：实施安装的盈亏由公司承担，不计入项目毛利和销售提成。<br />本项目包：实施安装的盈亏由本项目承担，计入项目毛利和销售提成。</span>} style={{ marginBottom: 0 }} labelCol={{ flex: '100px' }}><Select placeholder="请选择" allowClear><Select.Option value="公司包">公司包</Select.Option><Select.Option value="本项目包">本项目包</Select.Option></Select></Form.Item>
+                  )}
                   <Form.Item name="salesCompany" label="销售公司" style={{ marginBottom: 0 }} labelCol={{ flex: '100px' }}><Select><Select.Option value="广州航易科技">广州航易科技</Select.Option><Select.Option value="贵港公司">贵港公司</Select.Option></Select></Form.Item>
                 </div>
               </Form>
@@ -591,7 +603,7 @@ export default function SalesQuotation() {
                   </div>
                 </Card>
               ))}
-              {!isView && <Button type="dashed" block icon={<PlusOutlined />} onClick={addVessel}>+添加船舶</Button>}
+              {!isView && <Button type="dashed" block icon={<PlusOutlined />} onClick={addVessel}>添加船舶</Button>}
             </div>
           </div>
 
@@ -601,7 +613,7 @@ export default function SalesQuotation() {
             <div style={{ marginBottom: 16 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
                 <span style={{ fontSize: 14, fontWeight: 600 }}>项目合同</span>
-                {!isView && <Button size="small" type="primary" icon={<PlusOutlined />} onClick={addContract}>+创建</Button>}
+                {!isView && <Button size="small" type="primary" icon={<PlusOutlined />} onClick={addContract}>创建</Button>}
               </div>
               {(editData.contracts || []).map(c => (
                 <div key={c.id} style={{ padding: '8px 12px', background: '#fafafa', borderRadius: 6, marginBottom: 8, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -668,6 +680,9 @@ export default function SalesQuotation() {
           </div>
         </div>
       </Modal>}
+
+      {/* 组件销售弹窗 */}
+      <SalesApplyModal open={salesApplyOpen} onClose={() => setSalesApplyOpen(false)} />
 
       {/* 报价模板选择弹窗 */}
       <Modal

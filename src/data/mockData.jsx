@@ -35,6 +35,8 @@ const TABLE_MAP = {
   approvalPool: 'approvalPool',
   commissionRecords: 'commissionRecords',
   assemblyStock: 'assemblyStock',
+  salesApplies: 'salesApplies',
+  users: 'users',
 };
 
 // 从后端获取所有数据，存入 localStorage 缓存

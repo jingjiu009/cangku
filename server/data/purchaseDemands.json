@@ -406,5 +406,323 @@
     ],
     "approveRemark": "同意",
     "approveTime": "2026-08-04 16:09:08"
+  },
+  {
+    "id": "DEMANDmsiol3ppf405d",
+    "demandNo": "CGXQ0002",
+    "requestId": "CGSQ0002",
+    "requestTitle": "买110个物资0807",
+    "requester": "当前用户",
+    "arrivalDate": "2026-08-15",
+    "status": "采购中",
+    "materials": [
+      {
+        "id": "MRmsiol08bd8ui6",
+        "materialId": "MI0003",
+        "materialCode": "0003",
+        "materialName": "DC电源",
+        "model": "24V",
+        "manufacturer": "航易科技",
+        "unit": "个",
+        "demandQty": 1,
+        "fastestArrivalDays": "3",
+        "quotes": [
+          {
+            "id": "Qmsiolp02meza9",
+            "supplierId": "GYS011",
+            "supplierName": "海康威视",
+            "unitPrice": 1000,
+            "deliveryDays": "3",
+            "quoteValidUntil": "2026-09-30",
+            "minOrder": 0,
+            "remark": ""
+          },
+          {
+            "id": "Qmsiolp02cs5t6",
+            "supplierId": "GYS012",
+            "supplierName": "闪迪",
+            "unitPrice": 900,
+            "deliveryDays": "7",
+            "quoteValidUntil": "2026-09-30",
+            "minOrder": 0,
+            "remark": ""
+          },
+          {
+            "id": "Qmsiolp020zbc5",
+            "supplierId": "GYS010",
+            "supplierName": "航易科技",
+            "unitPrice": 800,
+            "deliveryDays": "1",
+            "quoteValidUntil": "2026-09-30",
+            "minOrder": 0,
+            "remark": ""
+          }
+        ],
+        "finalSupplierId": "GYS011",
+        "selectedSupplierId": "GYS011"
+      },
+      {
+        "id": "MRmsiol08bbksr2",
+        "materialId": "MI0004",
+        "materialCode": "0004",
+        "materialName": "AC电源",
+        "model": "24V",
+        "manufacturer": "航易科技",
+        "unit": "个",
+        "demandQty": 1,
+        "fastestArrivalDays": "3",
+        "quotes": [
+          {
+            "id": "Qmsiolp02dy62t",
+            "supplierId": "GYS011",
+            "supplierName": "海康威视",
+            "unitPrice": 1000,
+            "deliveryDays": "3",
+            "quoteValidUntil": "2026-09-30",
+            "minOrder": 0,
+            "remark": ""
+          },
+          {
+            "id": "Qmsiolp02xlbp5",
+            "supplierId": "GYS012",
+            "supplierName": "闪迪",
+            "unitPrice": 900,
+            "deliveryDays": "7",
+            "quoteValidUntil": "2026-09-30",
+            "minOrder": 0,
+            "remark": ""
+          },
+          {
+            "id": "Qmsiolp02itnyi",
+            "supplierId": "GYS010",
+            "supplierName": "航易科技",
+            "unitPrice": 800,
+            "deliveryDays": "1",
+            "quoteValidUntil": "2026-09-30",
+            "minOrder": 0,
+            "remark": ""
+          }
+        ],
+        "finalSupplierId": "GYS011",
+        "selectedSupplierId": "GYS011"
+      },
+      {
+        "id": "MRmsiol08bp0zgx",
+        "materialId": "MI0005",
+        "materialCode": "0005",
+        "materialName": "TF卡",
+        "model": "128G",
+        "manufacturer": "闪迪",
+        "unit": "个",
+        "demandQty": 1,
+        "fastestArrivalDays": "3",
+        "quotes": [
+          {
+            "id": "Qmsiolp02gjm4b",
+            "supplierId": "GYS011",
+            "supplierName": "海康威视",
+            "unitPrice": 1000,
+            "deliveryDays": "3",
+            "quoteValidUntil": "2026-09-30",
+            "minOrder": 0,
+            "remark": ""
+          },
+          {
+            "id": "Qmsiolp028terb",
+            "supplierId": "GYS012",
+            "supplierName": "闪迪",
+            "unitPrice": 900,
+            "deliveryDays": "7",
+            "quoteValidUntil": "2026-09-30",
+            "minOrder": 0,
+            "remark": ""
+          },
+          {
+            "id": "Qmsiolp029f16r",
+            "supplierId": "GYS010",
+            "supplierName": "航易科技",
+            "unitPrice": 800,
+            "deliveryDays": "1",
+            "quoteValidUntil": "2026-09-30",
+            "minOrder": 0,
+            "remark": ""
+          }
+        ],
+        "finalSupplierId": "GYS011",
+        "selectedSupplierId": "GYS011"
+      },
+      {
+        "id": "MRmsiol08bl16yo",
+        "materialId": "MI0006",
+        "materialCode": "0006",
+        "materialName": "TF卡",
+        "model": "512G",
+        "manufacturer": "闪迪",
+        "unit": "个",
+        "demandQty": 1,
+        "fastestArrivalDays": "3",
+        "quotes": [
+          {
+            "id": "Qmsiolp02t2nwq",
+            "supplierId": "GYS011",
+            "supplierName": "海康威视",
+            "unitPrice": 1000,
+            "deliveryDays": "3",
+            "quoteValidUntil": "2026-09-30",
+            "minOrder": 0,
+            "remark": ""
+          },
+          {
+            "id": "Qmsiolp02hjwlf",
+            "supplierId": "GYS012",
+            "supplierName": "闪迪",
+            "unitPrice": 900,
+            "deliveryDays": "7",
+            "quoteValidUntil": "2026-09-30",
+            "minOrder": 0,
+            "remark": ""
+          },
+          {
+            "id": "Qmsiolp02r5dlj",
+            "supplierId": "GYS010",
+            "supplierName": "航易科技",
+            "unitPrice": 800,
+            "deliveryDays": "1",
+            "quoteValidUntil": "2026-09-30",
+            "minOrder": 0,
+            "remark": ""
+          }
+        ],
+        "finalSupplierId": "GYS011",
+        "selectedSupplierId": "GYS011"
+      },
+      {
+        "id": "MRmsiol08bai6t6",
+        "materialId": "MI0007",
+        "materialCode": "0007",
+        "materialName": "TF卡",
+        "model": "1T",
+        "manufacturer": "闪迪",
+        "unit": "个",
+        "demandQty": 1,
+        "fastestArrivalDays": "3",
+        "quotes": [
+          {
+            "id": "Qmsiolp02ex7sh",
+            "supplierId": "GYS011",
+            "supplierName": "海康威视",
+            "unitPrice": 1000,
+            "deliveryDays": "3",
+            "quoteValidUntil": "2026-09-30",
+            "minOrder": 0,
+            "remark": ""
+          },
+          {
+            "id": "Qmsiolp0287jwl",
+            "supplierId": "GYS012",
+            "supplierName": "闪迪",
+            "unitPrice": 900,
+            "deliveryDays": "7",
+            "quoteValidUntil": "2026-09-30",
+            "minOrder": 0,
+            "remark": ""
+          },
+          {
+            "id": "Qmsiolp02zpmih",
+            "supplierId": "GYS010",
+            "supplierName": "航易科技",
+            "unitPrice": 800,
+            "deliveryDays": "1",
+            "quoteValidUntil": "2026-09-30",
+            "minOrder": 0,
+            "remark": ""
+          }
+        ],
+        "finalSupplierId": "GYS010",
+        "selectedSupplierId": "GYS010"
+      },
+      {
+        "id": "MRmsiol08bu7mef",
+        "materialId": "MI0008",
+        "materialCode": "0008",
+        "materialName": "定位天线",
+        "model": "GSG6-15M-SMA",
+        "manufacturer": "航易科技",
+        "unit": "根",
+        "demandQty": 1,
+        "fastestArrivalDays": "3",
+        "quotes": [
+          {
+            "id": "Qmsiolp02nu263",
+            "supplierId": "GYS011",
+            "supplierName": "海康威视",
+            "unitPrice": 1000,
+            "deliveryDays": "3",
+            "quoteValidUntil": "2026-09-30",
+            "minOrder": 0,
+            "remark": ""
+          },
+          {
+            "id": "Qmsiolp02gzzpd",
+            "supplierId": "GYS012",
+            "supplierName": "闪迪",
+            "unitPrice": 900,
+            "deliveryDays": "7",
+            "quoteValidUntil": "2026-09-30",
+            "minOrder": 0,
+            "remark": ""
+          },
+          {
+            "id": "Qmsiolp02r3rid",
+            "supplierId": "GYS010",
+            "supplierName": "航易科技",
+            "unitPrice": 800,
+            "deliveryDays": "1",
+            "quoteValidUntil": "2026-09-30",
+            "minOrder": 0,
+            "remark": ""
+          }
+        ],
+        "finalSupplierId": "GYS011",
+        "selectedSupplierId": "GYS011"
+      }
+    ],
+    "childOrders": [
+      {
+        "orderNo": "CG0006",
+        "supplierName": "海康威视",
+        "materialCount": 5,
+        "totalAmount": 5000,
+        "orderStatus": "采购中"
+      },
+      {
+        "orderNo": "CG0007",
+        "supplierName": "航易科技",
+        "materialCount": 1,
+        "totalAmount": 800,
+        "orderStatus": "采购中"
+      }
+    ],
+    "remark": "",
+    "createTime": "2026-08-07 16:26:42",
+    "updateTime": "2026-08-07 16:28:17",
+    "approveRecords": [
+      {
+        "level": "总经理审批",
+        "approver": "刘总",
+        "result": "通过",
+        "time": "2026-08-07 16:28:06",
+        "remark": "同意"
+      },
+      {
+        "level": "总经办审批",
+        "approver": "杨总",
+        "result": "通过",
+        "time": "2026-08-07 16:28:17",
+        "remark": "同意"
+      }
+    ],
+    "approveRemark": "同意",
+    "approveTime": "2026-08-07 16:28:17"
   }
 ]

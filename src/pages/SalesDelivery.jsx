@@ -190,7 +190,7 @@ export default function SalesDelivery() {
 
       {/* 操作按钮 */}
       <div style={{ marginBottom: 16 }}>
-        <Button type="primary" icon={<PlusOutlined />} onClick={openAdd}>+销售发货</Button>
+        <Button type="primary" icon={<PlusOutlined />} onClick={openAdd}>销售发货</Button>
       </div>
 
       {/* 表格 */}

@@ -320,5 +320,19 @@
       "0001000102",
       "0008000102"
     ]
+  },
+  {
+    "id": "IOmsiop759rwsuz",
+    "materialName": "DC电源",
+    "materialCode": "0003",
+    "model": "24V",
+    "quantity": 1,
+    "direction": "入库",
+    "type": "采购入库",
+    "warehouseName": "黄埔大道仓库",
+    "relatedNo": "CG0006",
+    "handler": "钟玲",
+    "time": "2026-08-07 16:29:53",
+    "remark": "采购入库 - CGRK20260807001"
   }
 ]

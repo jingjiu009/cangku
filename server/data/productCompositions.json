@@ -1,8 +1,8 @@
 [
   {
     "id": "PC001",
-    "productName": "视频类",
     "category": "视频类",
+    "productName": "视频类",
     "items": [
       {
         "id": "PCI001",
@@ -39,15 +39,6 @@
         "manufacturer": "",
         "isKit": true,
         "defaultQty": 2
-      },
-      {
-        "id": "PCI005",
-        "materialName": "不锈钢防爆摄像机",
-        "materialCode": "SLD-EX300",
-        "model": "SLD-EX300口-123",
-        "manufacturer": "",
-        "isKit": true,
-        "defaultQty": 1
       },
       {
         "id": "PCI006",
@@ -111,8 +102,34 @@
         "manufacturer": "",
         "isKit": false,
         "defaultQty": 1
+      },
+      {
+        "id": "PCImsindp1zaj510",
+        "materialName": "TF卡",
+        "materialCode": "0005",
+        "model": "128G",
+        "manufacturer": "闪迪",
+        "isKit": true
+      },
+      {
+        "id": "PCImsindp1zig1fo",
+        "materialName": "TF卡",
+        "materialCode": "0006",
+        "model": "512G",
+        "manufacturer": "闪迪",
+        "isKit": true
+      },
+      {
+        "id": "PCImsindp1z6pmi6",
+        "materialName": "TF卡",
+        "materialCode": "0007",
+        "model": "1T",
+        "manufacturer": "闪迪",
+        "isKit": true
       }
-    ]
+    ],
+    "updater": "超级管理员",
+    "updateTime": "2026-08-07 15:53:01"
   },
   {
     "id": "PC002",
@@ -156,292 +173,5 @@
         "defaultQty": 1
       }
     ]
-  },
-  {
-    "id": "PC003",
-    "productName": "货仓监控",
-    "category": "货仓监控",
-    "items": [
-      {
-        "id": "PCI017",
-        "materialName": "终端主机",
-        "materialCode": "0001",
-        "model": "CGY-货仓",
-        "manufacturer": "航易科技",
-        "isKit": true,
-        "defaultQty": 1
-      },
-      {
-        "id": "PCI018",
-        "materialName": "货舱监控摄像机",
-        "materialCode": "0023",
-        "model": "DS-2CD2245CV8-L",
-        "manufacturer": "海康威视",
-        "isKit": true,
-        "defaultQty": 4
-      },
-      {
-        "id": "PCI019",
-        "materialName": "硬盘录像机",
-        "materialCode": "0027",
-        "model": "DS-7816N-Q1",
-        "manufacturer": "海康威视",
-        "isKit": true,
-        "defaultQty": 1
-      },
-      {
-        "id": "PCI020",
-        "materialName": "硬盘",
-        "materialCode": "0031",
-        "model": "4T",
-        "manufacturer": "",
-        "isKit": true,
-        "defaultQty": 1
-      },
-      {
-        "id": "PCI021",
-        "materialName": "显示器",
-        "materialCode": "0033",
-        "model": "22寸",
-        "manufacturer": "",
-        "isKit": true,
-        "defaultQty": 1
-      },
-      {
-        "id": "PCI022",
-        "materialName": "信号放大器",
-        "materialCode": "0017",
-        "model": "延伸报警器",
-        "manufacturer": "",
-        "isKit": false,
-        "defaultQty": 1
-      },
-      {
-        "id": "PCI023",
-        "materialName": "交换机POE",
-        "materialCode": "0015",
-        "model": "USR-ISG1008P",
-        "manufacturer": "",
-        "isKit": false,
-        "defaultQty": 1
-      }
-    ]
-  },
-  {
-    "id": "PCmsgthhksxuocd",
-    "category": "视频类",
-    "productName": "视频类",
-    "items": [
-      {
-        "id": "PCImsgtg4xjto2tw",
-        "materialName": "终端机箱",
-        "materialCode": "0001",
-        "model": "1T算力",
-        "manufacturer": "航易科技",
-        "isKit": true
-      },
-      {
-        "id": "PCImsgtg4xj5qpkc",
-        "materialName": "AI盒子",
-        "materialCode": "0002",
-        "model": "1T算力",
-        "manufacturer": "航易科技",
-        "isKit": true
-      },
-      {
-        "id": "PCImsgtg4xj7vyve",
-        "materialName": "DC电源",
-        "materialCode": "0003",
-        "model": "24V",
-        "manufacturer": "航易科技",
-        "isKit": true
-      },
-      {
-        "id": "PCImsgtgsw6a4bq4",
-        "materialName": "TF卡",
-        "materialCode": "0005",
-        "model": "128G",
-        "manufacturer": "闪迪",
-        "isKit": false
-      },
-      {
-        "id": "PCImsgtgsw6lvzav",
-        "materialName": "TF卡",
-        "materialCode": "0006",
-        "model": "512G",
-        "manufacturer": "闪迪",
-        "isKit": false
-      },
-      {
-        "id": "PCImsgtgsw6dy8tb",
-        "materialName": "TF卡",
-        "materialCode": "0007",
-        "model": "1T",
-        "manufacturer": "闪迪",
-        "isKit": false
-      },
-      {
-        "id": "PCImsgtgsw61vgts",
-        "materialName": "喇叭",
-        "materialCode": "0012",
-        "model": "G-4K",
-        "manufacturer": "",
-        "isKit": false
-      },
-      {
-        "id": "PCImsgtgsw6qcf0e",
-        "materialName": "人机交互单元",
-        "materialCode": "0013",
-        "model": "7寸",
-        "manufacturer": "",
-        "isKit": false
-      },
-      {
-        "id": "PCImsgtgsw7sfuj3",
-        "materialName": "人机交互单元",
-        "materialCode": "0014",
-        "model": "15.6寸",
-        "manufacturer": "",
-        "isKit": false
-      },
-      {
-        "id": "PCImsgtgsw7gl6qj",
-        "materialName": "延伸报警器",
-        "materialCode": "0017",
-        "model": "",
-        "manufacturer": "",
-        "isKit": false
-      },
-      {
-        "id": "PCImsgtgsw765d8x",
-        "materialName": "皮带测温摄像机",
-        "materialCode": "0021",
-        "model": "",
-        "manufacturer": "",
-        "isKit": false
-      },
-      {
-        "id": "PCImsgtgsw7okjcj",
-        "materialName": "鱼眼摄像机",
-        "materialCode": "0022",
-        "model": "DS-2CD3325-I 2.8mm",
-        "manufacturer": "",
-        "isKit": false
-      },
-      {
-        "id": "PCImsgtgsw76z05l",
-        "materialName": "室外防水摄像机",
-        "materialCode": "0023",
-        "model": "DS-2CD2245CV8-L",
-        "manufacturer": "",
-        "isKit": false
-      },
-      {
-        "id": "PCImsgtgsw78lcm0",
-        "materialName": "防爆摄像机",
-        "materialCode": "0024",
-        "model": "DS-2XE3025FWD-CX 4mm",
-        "manufacturer": "",
-        "isKit": false
-      },
-      {
-        "id": "PCImsgtgsw7ixq3k",
-        "materialName": "防爆摄像机",
-        "materialCode": "0025",
-        "model": "DS-2XE86045FPWD-CXS",
-        "manufacturer": "",
-        "isKit": false
-      },
-      {
-        "id": "PCImsgtgsw73syij",
-        "materialName": "不锈钢防爆摄像机",
-        "materialCode": "0026",
-        "model": "",
-        "manufacturer": "",
-        "isKit": false
-      },
-      {
-        "id": "PCImsgtgsw7ewd94",
-        "materialName": "硬盘录像机",
-        "materialCode": "0027",
-        "model": "DS-7816N-Q1",
-        "manufacturer": "",
-        "isKit": false
-      },
-      {
-        "id": "PCImsgtgsw7vs1ks",
-        "materialName": "硬盘录像机",
-        "materialCode": "0028",
-        "model": "DS-7816N-Q2",
-        "manufacturer": "",
-        "isKit": false
-      },
-      {
-        "id": "PCImsgtgsw7ya0fg",
-        "materialName": "录像机屏幕键盘鼠标",
-        "materialCode": "0029",
-        "model": "",
-        "manufacturer": "",
-        "isKit": false
-      },
-      {
-        "id": "PCImsgtgsw7krq15",
-        "materialName": "硬盘",
-        "materialCode": "0030",
-        "model": "2T",
-        "manufacturer": "",
-        "isKit": false
-      },
-      {
-        "id": "PCImsgtgsw7yv2ds",
-        "materialName": "硬盘",
-        "materialCode": "0031",
-        "model": "4T",
-        "manufacturer": "",
-        "isKit": false
-      },
-      {
-        "id": "PCImsgtgsw7k8xhi",
-        "materialName": "硬盘",
-        "materialCode": "0032",
-        "model": "8T",
-        "manufacturer": "",
-        "isKit": false
-      },
-      {
-        "id": "PCImsgthejrux5um",
-        "materialName": "定位天线",
-        "materialCode": "0008",
-        "model": "GSG6-15M-SMA",
-        "manufacturer": "航易科技",
-        "isKit": true
-      },
-      {
-        "id": "PCImsgthejra29yv",
-        "materialName": "通讯天线",
-        "materialCode": "0009",
-        "model": "GPRS-15M-SMA",
-        "manufacturer": "航易科技",
-        "isKit": true
-      },
-      {
-        "id": "PCImsgthejrjb1e4",
-        "materialName": "交换机POE",
-        "materialCode": "0015",
-        "model": "USR-ISG1008P",
-        "manufacturer": "",
-        "isKit": true
-      },
-      {
-        "id": "PCImsgthejrkftkp",
-        "materialName": "北斗定位模块",
-        "materialCode": "0018",
-        "model": "",
-        "manufacturer": "",
-        "isKit": true
-      }
-    ],
-    "updater": "超级管理员",
-    "updateTime": "2026-08-06 09:08:19"
   }
 ]

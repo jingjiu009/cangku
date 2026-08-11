@@ -116,7 +116,7 @@ export default function ProductClassify() {
 
       {/* 工具栏 */}
       <div style={{ marginBottom: 16 }}>
-        <Button type="primary" icon={<PlusOutlined />} onClick={() => openModal()}>+新增产品类别</Button>
+        <Button type="primary" icon={<PlusOutlined />} onClick={() => openModal()}>新增产品类别</Button>
       </div>
 
       {/* 分类树形表格 */}

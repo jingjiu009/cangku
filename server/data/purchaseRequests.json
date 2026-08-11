@@ -101,5 +101,86 @@
     "creator": "当前用户",
     "createTime": "2026-08-04 08:45:05",
     "updateTime": "2026-08-04 08:45:05"
+  },
+  {
+    "requestNo": "CGSQ0002",
+    "title": "买110个物资0807",
+    "requester": "当前用户",
+    "arrivalDate": "2026-08-15",
+    "purpose": "生产需求",
+    "remark": "",
+    "materials": [
+      {
+        "id": "MRmsiol08bd8ui6",
+        "materialId": "MI0003",
+        "materialCode": "0003",
+        "materialName": "DC电源",
+        "model": "24V",
+        "manufacturer": "航易科技",
+        "unit": "个",
+        "demandQty": 1,
+        "fastestArrivalDays": "3"
+      },
+      {
+        "id": "MRmsiol08bbksr2",
+        "materialId": "MI0004",
+        "materialCode": "0004",
+        "materialName": "AC电源",
+        "model": "24V",
+        "manufacturer": "航易科技",
+        "unit": "个",
+        "demandQty": 1,
+        "fastestArrivalDays": "3"
+      },
+      {
+        "id": "MRmsiol08bp0zgx",
+        "materialId": "MI0005",
+        "materialCode": "0005",
+        "materialName": "TF卡",
+        "model": "128G",
+        "manufacturer": "闪迪",
+        "unit": "个",
+        "demandQty": 1,
+        "fastestArrivalDays": "3"
+      },
+      {
+        "id": "MRmsiol08bl16yo",
+        "materialId": "MI0006",
+        "materialCode": "0006",
+        "materialName": "TF卡",
+        "model": "512G",
+        "manufacturer": "闪迪",
+        "unit": "个",
+        "demandQty": 1,
+        "fastestArrivalDays": "3"
+      },
+      {
+        "id": "MRmsiol08bai6t6",
+        "materialId": "MI0007",
+        "materialCode": "0007",
+        "materialName": "TF卡",
+        "model": "1T",
+        "manufacturer": "闪迪",
+        "unit": "个",
+        "demandQty": 1,
+        "fastestArrivalDays": "3"
+      },
+      {
+        "id": "MRmsiol08bu7mef",
+        "materialId": "MI0008",
+        "materialCode": "0008",
+        "materialName": "定位天线",
+        "model": "GSG6-15M-SMA",
+        "manufacturer": "航易科技",
+        "unit": "根",
+        "demandQty": 1,
+        "fastestArrivalDays": "3"
+      }
+    ],
+    "status": "待处理",
+    "submitTime": "2026-08-07 16:26:42",
+    "creator": "当前用户",
+    "createTime": "2026-08-07 16:26:42",
+    "updateTime": "2026-08-07 16:26:42"
   }
 ]

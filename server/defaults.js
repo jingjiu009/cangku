@@ -10,7 +10,7 @@ export const TABLES = [
   'purchaseRequests', 'purchaseDemands', 'paymentTemplates',
   'salesQuotations', 'productCompositions',
     'productCategories', 'productModels',
-  'approvalPool', 'commissionRecords', 'manuals',
+  'approvalPool', 'commissionRecords', 'manuals', 'users',
 ];
 
 export const DEFAULTS = {
@@ -284,4 +284,14 @@ export const DEFAULTS = {
   ],
   commissionRecords: [],
   manuals: [],
+  users: [
+    { id: 'U001', name: '张龙飞', account: 'zhanglongfei' },
+    { id: 'U002', name: '卫晓彤', account: 'weixiaotong' },
+    { id: 'U003', name: '吴红柳', account: 'wuhongliu' },
+    { id: 'U004', name: '罗永福', account: 'luoyongfu' },
+    { id: 'U005', name: '钟玲', account: 'zhongling' },
+    { id: 'U006', name: '冯工', account: 'fenggong' },
+    { id: 'U007', name: '杨波', account: 'yangbo' },
+    { id: 'U008', name: '吴经理', account: 'wujingli' },
+  ],
 };
