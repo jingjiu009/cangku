@@ -4,9 +4,11 @@ import { PlusOutlined, SearchOutlined } from '@ant-design/icons';
 import { getData, setData, genId } from '../data/mockData';
 import dayjs from 'dayjs';
 import MaterialCartModal from '../components/MaterialCartModal';
+import { calcStockMap } from '../utils/stockUtils';
 
-const STATUS_OPTIONS = ['草稿', '待处理', '已作废', '已入库'];
-const STATUS_COLOR = { '草稿': 'default', '待处理': 'processing', '已作废': 'default', '已入库': 'success' };
+// 采购申请全流程状态（与列表「申请状态」列口径一致）：
+// 待提交(草稿) → 待询价 → 总经理审批中 → 总经办审批中 → 采购中 → 已入库；已作废为终态
+const STATUS_OPTIONS = ['待提交', '待询价', '总经理审批中', '总经办审批中', '采购中', '已入库', '已作废'];
 
 // 物料采购状态（按询价单状态映射，兼容旧状态名）
 const PURCHASE_STATUS_MAP = {
@@ -28,6 +30,8 @@ export default function PurchaseRequest() {
   const [list, setList] = useState(getData('purchaseRequests') || []);
   const materialInfos = (getData('materialInfos') || []).filter(m => m.status === '启用');
   const categories = getData('materialCategories') || [];
+  // 当前库存（物料编码 → 库存数），用于需求人/采购员判断是否需采购
+  const stockMap = calcStockMap(getData('materialInfos') || []);
 
   // 数据兼容：历史'已撤回'状态 → '草稿'（幂等）
   useEffect(() => {
@@ -44,6 +48,18 @@ export default function PurchaseRequest() {
   const [titleFilter, setTitleFilter] = useState('');
   const [requesterFilter, setRequesterFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+
+  // 物料采购状态（按申请编号反查询价单）：草稿=待提交，已作废=已作废，
+  // 其余按关联询价单状态映射（待询价 → 审批 → 采购中 → 已入库）
+  const getMaterialPurchaseStatus = (request) => {
+    if (request.status === '草稿') return { label: '待提交', color: 'default' };
+    if (request.status === '已作废') return { label: '已作废', color: 'default' };
+    const demands = getData('purchaseDemands') || [];
+    const related = demands.filter(d => d.requestId === request.requestNo && d.status !== '已作废');
+    const target = related.length > 0 ? related[related.length - 1] : null;
+    if (!target) return { label: '待询价', color: 'default' };
+    return PURCHASE_STATUS_MAP[target.status] || { label: target.status, color: 'default' };
+  };
 
   // 弹窗
   const [modalOpen, setModalOpen] = useState(false);
@@ -62,7 +78,9 @@ export default function PurchaseRequest() {
   const filteredList = list.filter(o => {
     const matchTitle = !titleFilter || o.title.includes(titleFilter);
     const matchRequester = !requesterFilter || o.requester.includes(requesterFilter);
-    const matchStatus = statusFilter === 'all' || o.status === statusFilter;
+    // 状态筛选与列表「申请状态」列口径一致（按展示状态匹配）
+    const st = getMaterialPurchaseStatus(o);
+    const matchStatus = statusFilter === 'all' || st?.label === statusFilter;
     return matchTitle && matchRequester && matchStatus;
   });
 
@@ -264,17 +282,7 @@ export default function PurchaseRequest() {
     message.success('已撤回，状态变为草稿，可编辑后重新提交');
   };
 
-  // 物料采购状态（按申请编号反查询价单）
-  const getMaterialPurchaseStatus = (request) => {
-    // 草稿：尚未提交采购，显示待提交；已作废：不展示采购状态
-    if (request.status === '草稿') return { label: '待提交', color: 'default' };
-    if (request.status === '已作废') return null;
-    const demands = getData('purchaseDemands') || [];
-    const related = demands.filter(d => d.requestId === request.requestNo && d.status !== '已作废');
-    const target = related.length > 0 ? related[related.length - 1] : null;
-    if (!target) return { label: '待询价', color: 'default' };
-    return PURCHASE_STATUS_MAP[target.status] || { label: target.status, color: 'default' };
-  };
+
 
   // 表格列
   const columns = [
@@ -317,7 +325,7 @@ export default function PurchaseRequest() {
         <Space wrap>
           <Input placeholder="需求申请标题" value={titleFilter} onChange={e => setTitleFilter(e.target.value)} style={{ width: 180 }} allowClear />
           <Input placeholder="需求人" value={requesterFilter} onChange={e => setRequesterFilter(e.target.value)} style={{ width: 120 }} allowClear />
-          <Select value={statusFilter} onChange={setStatusFilter} style={{ width: 120 }}>
+          <Select value={statusFilter} onChange={setStatusFilter} style={{ width: 150 }}>
             <Select.Option value="all">全部状态</Select.Option>
             {STATUS_OPTIONS.map(s => <Select.Option key={s} value={s}>{s}</Select.Option>)}
           </Select>
@@ -406,6 +414,10 @@ export default function PurchaseRequest() {
                     ),
                   },
                   {
+                    title: '当前库存', width: 90,
+                    render: (_, record) => <span style={{ fontWeight: 500 }}>{stockMap[record.materialCode] ?? 0}</span>,
+                  },
+                  {
                     title: '最快到货周期', width: 100,
                     render: (_, record) => record.fastestArrivalDays ? `${record.fastestArrivalDays}天` : <span style={{ color: '#bbb' }}>-</span>,
                   },
@@ -453,12 +465,38 @@ export default function PurchaseRequest() {
               <div><b>备注：</b>{currentRecord.remark || '-'}</div>
             </div>
             <Divider />
+            {(() => {
+              // 关联询价单的审批记录（驳回后重新提交，记录会累积）
+              const demands = (getData('purchaseDemands') || []).filter(d => d.requestId === currentRecord.requestNo);
+              const records = demands.flatMap(d => (d.approveRecords || []));
+              if (records.length === 0) return null;
+              return (
+                <>
+                  <div style={{ fontWeight: 600, marginBottom: 8 }}>审批记录</div>
+                  <Table
+                    size="small"
+                    pagination={false}
+                    dataSource={records}
+                    rowKey={(_, i) => i}
+                    columns={[
+                      { title: '审批节点', dataIndex: 'level', width: 130, render: v => <Tag color={v === '总经理审批' ? 'orange' : 'purple'}>{v === '总经理审批' ? '总经理（刘总）' : '总经办（杨总）'}</Tag> },
+                      { title: '审批人', dataIndex: 'approver', width: 90 },
+                      { title: '结果', dataIndex: 'result', width: 80, render: v => <Tag color={v === '通过' ? 'green' : 'red'}>{v}</Tag> },
+                      { title: '时间', dataIndex: 'time', width: 160 },
+                      { title: '意见', dataIndex: 'remark', render: v => v || '-' },
+                    ]}
+                  />
+                  <Divider />
+                </>
+              );
+            })()}
             <div style={{ fontWeight: 600, marginBottom: 8 }}>物料明细</div>
             <Table
               size="small"
               pagination={false}
               dataSource={currentRecord.materials || []}
               rowKey="id"
+              scroll={{ x: 1000 }}
               columns={[
                 { title: '序号', width: 50, render: (_, __, i) => i + 1 },
                 { title: '物料编码', dataIndex: 'materialCode' },
@@ -467,6 +505,10 @@ export default function PurchaseRequest() {
                 { title: '生产厂家', dataIndex: 'manufacturer' },
                 { title: '单位', dataIndex: 'unit' },
                 { title: '需求数量', dataIndex: 'demandQty' },
+                {
+                  title: '当前库存', width: 90,
+                  render: (_, record) => <span style={{ fontWeight: 500 }}>{stockMap[record.materialCode] ?? 0}</span>,
+                },
                 { title: '最快到货周期', dataIndex: 'fastestArrivalDays', render: v => v ? `${v}天` : '-' },
                 {
                   title: '采购状态', width: 110,

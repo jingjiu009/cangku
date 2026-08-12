@@ -299,5 +299,140 @@
         "scanTime": "2026-08-07 16:29:53"
       }
     ]
+  },
+  {
+    "inboundNo": "CGRK20260812001",
+    "orderNo": "CG0001",
+    "demandNo": "CGXQ0001",
+    "requestId": "CGSQ0001",
+    "supplierName": "海康威视",
+    "items": [
+      {
+        "id": "IRmsphww3fpf43w",
+        "materialId": "MI0001",
+        "materialCode": "0001",
+        "materialName": "终端机箱",
+        "model": "1T算力",
+        "unitPrice": 1000,
+        "expectedQty": 5,
+        "actualQty": 0,
+        "inboundQty": 5,
+        "returnedQty": 0
+      },
+      {
+        "id": "IRmsphww3f8gf1n",
+        "materialId": "MI0004",
+        "materialCode": "0004",
+        "materialName": "AC电源",
+        "model": "24V",
+        "unitPrice": 1000,
+        "expectedQty": 5,
+        "actualQty": 0,
+        "inboundQty": 0,
+        "returnedQty": 0
+      },
+      {
+        "id": "IRmsphww3fqhrlx",
+        "materialId": "MI0005",
+        "materialCode": "0005",
+        "materialName": "TF卡",
+        "model": "128G",
+        "unitPrice": 1000,
+        "expectedQty": 5,
+        "actualQty": 0,
+        "inboundQty": 0,
+        "returnedQty": 0
+      },
+      {
+        "id": "IRmsphww3f59bvf",
+        "materialId": "MI0007",
+        "materialCode": "0007",
+        "materialName": "TF卡",
+        "model": "1T",
+        "unitPrice": 1000,
+        "expectedQty": 5,
+        "actualQty": 0,
+        "inboundQty": 0,
+        "returnedQty": 0
+      },
+      {
+        "id": "IRmsphww3f8jh8v",
+        "materialId": "MI0008",
+        "materialCode": "0008",
+        "materialName": "定位天线",
+        "model": "GSG6-15M-SMA",
+        "unitPrice": 1000,
+        "expectedQty": 5,
+        "actualQty": 0,
+        "inboundQty": 0,
+        "returnedQty": 0
+      }
+    ],
+    "totalInboundQty": 5,
+    "totalQty": 0,
+    "inboundDate": "2026-08-12",
+    "warehouse": "黄埔大道仓库",
+    "handler": "当前用户",
+    "status": "部分入库",
+    "creator": "当前用户",
+    "createTime": "2026-08-12 10:54:17",
+    "updateTime": "2026-08-12 11:10:46",
+    "scanDetails": [
+      {
+        "id": "SDmspid2herj1y8",
+        "materialCode": "0001",
+        "materialName": "终端机箱",
+        "barcode": "6544541545",
+        "model": "1T算力",
+        "supplierName": "海康威视",
+        "unitPrice": 1000,
+        "warehouse": "黄埔大道仓库",
+        "scanTime": "2026-08-12 11:06:52"
+      },
+      {
+        "id": "SDmspid2he4vofy",
+        "materialCode": "0001",
+        "materialName": "终端机箱",
+        "barcode": "4854545",
+        "model": "1T算力",
+        "supplierName": "海康威视",
+        "unitPrice": 1000,
+        "warehouse": "黄埔大道仓库",
+        "scanTime": "2026-08-12 11:06:52"
+      },
+      {
+        "id": "SDmspii343q392v",
+        "materialCode": "0001",
+        "materialName": "终端机箱",
+        "barcode": "4639843",
+        "model": "1T算力",
+        "supplierName": "海康威视",
+        "unitPrice": 1000,
+        "warehouse": "",
+        "scanTime": "2026-08-12 11:10:46"
+      },
+      {
+        "id": "SDmspii343h8tbv",
+        "materialCode": "0001",
+        "materialName": "终端机箱",
+        "barcode": "8964896",
+        "model": "1T算力",
+        "supplierName": "海康威视",
+        "unitPrice": 1000,
+        "warehouse": "",
+        "scanTime": "2026-08-12 11:10:46"
+      },
+      {
+        "id": "SDmspii3434fkr9",
+        "materialCode": "0001",
+        "materialName": "终端机箱",
+        "barcode": "869869868",
+        "model": "1T算力",
+        "supplierName": "海康威视",
+        "unitPrice": 1000,
+        "warehouse": "",
+        "scanTime": "2026-08-12 11:10:46"
+      }
+    ]
   }
 ]

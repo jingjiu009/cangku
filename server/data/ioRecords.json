@@ -334,5 +334,33 @@
     "handler": "钟玲",
     "time": "2026-08-07 16:29:53",
     "remark": "采购入库 - CGRK20260807001"
+  },
+  {
+    "id": "IOmspid2hfa024t",
+    "materialName": "终端机箱",
+    "materialCode": "0001",
+    "model": "1T算力",
+    "quantity": 2,
+    "direction": "入库",
+    "type": "采购入库",
+    "warehouseName": "黄埔大道仓库",
+    "relatedNo": "CG0001",
+    "handler": "钟玲",
+    "time": "2026-08-12 11:06:52",
+    "remark": "采购入库 - CGRK20260812001"
+  },
+  {
+    "id": "IOmspii344sw3r9",
+    "materialName": "终端机箱",
+    "materialCode": "0001",
+    "model": "1T算力",
+    "quantity": 3,
+    "direction": "入库",
+    "type": "采购入库",
+    "warehouseName": "",
+    "relatedNo": "CG0001",
+    "handler": "当前用户",
+    "time": "2026-08-12 11:10:46",
+    "remark": "采购入库 - CGRK20260812001"
   }
 ]

@@ -30,7 +30,7 @@ export default function PurchaseInbound() {
       return {
         inboundNo, orderNo: order.orderNo, demandNo: order.demandNo || '',
         requestId: order.requestId || '', supplierName: order.supplierName || '',
-        items: (order.items || []).map(item => ({
+        items: (order.items || []).filter(it => !it.voided).map(item => ({
           id: genId('IR'), materialId: item.materialId || '',
           materialCode: item.materialCode || '', materialName: item.materialName || '',
           model: item.model || '', unitPrice: item.unitPrice || 0,

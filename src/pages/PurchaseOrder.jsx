@@ -6,6 +6,10 @@ import dayjs from 'dayjs';
 
 const ORDER_STATUS = ['采购中', '待入库', '部分入库', '全部入库', '已作废'];
 const STATUS_COLOR = { '采购中': 'cyan', '待入库': 'processing', '部分入库': 'warning', '全部入库': 'success', '已作废': 'default' };
+// 已作废物料行的展示样式（删除线 + 灰色）
+const VOID_STYLE = { textDecoration: 'line-through', color: '#bfbfbf' };
+// 计算订单未作废行的合计金额
+const activeTotal = (order) => (order?.items || []).filter(it => !it.voided).reduce((s, it) => s + (it.subtotal || 0), 0);
 
 export default function PurchaseOrder() {
   const [list, setList] = useState(getData('purchaseOrders') || []);
@@ -69,7 +73,7 @@ export default function PurchaseOrder() {
       demandNo: order.demandNo || '',
       requestId: order.requestId || '',
       supplierName: order.supplierName || '',
-      items: (order.items || []).map(item => ({
+      items: (order.items || []).filter(it => !it.voided).map(item => ({
         id: genId('IR'),
         materialId: item.materialId || '',
         materialCode: item.materialCode || '',
@@ -103,7 +107,7 @@ export default function PurchaseOrder() {
 
   const openUploadModal = (order) => {
     setUploadOrder(order);
-    setUploadForm({ platform: '', orderNo: '', amount: order.totalAmount || 0, imageUrl: '', remark: '' });
+    setUploadForm({ platform: '', orderNo: '', amount: activeTotal(order), imageUrl: '', remark: '' });
     setUploadOpen(true);
   };
 
@@ -118,6 +122,39 @@ export default function PurchaseOrder() {
   const openTemplateModal = () => { setTempTemplate(paymentTemplates[0] || { printTitle: '采购付款单', showTaxNo: true, showSeal: true, footerNote: '' }); setTemplateOpen(true); };
   const saveTemplateSettings = () => { setTemplateSettings(tempTemplate); saveTemplate(tempTemplate); message.success('模板已保存'); setTemplateOpen(false); };
   const openViewModal = (order) => { setViewOrder(order); setViewOpen(true); };
+
+  // 物料行级作废（可选作废原因；全部行作废时整单置为已作废，作废不可恢复）
+  const handleVoidItem = (order, item) => {
+    let reason = '';
+    Modal.confirm({
+      title: '确认作废',
+      content: (
+        <div>
+          <div style={{ marginBottom: 12 }}>确定要作废物料「{item.materialName}」（{item.purchaseQty} 件）吗？作废后不可恢复。</div>
+          <Input placeholder="作废原因（可选）" onChange={e => { reason = e.target.value; }} allowClear />
+        </div>
+      ),
+      okText: '确认作废',
+      okButtonProps: { danger: true },
+      cancelText: '取消',
+      onOk: () => {
+        const now = dayjs().format('YYYY-MM-DD HH:mm:ss');
+        const ordersData = getData('purchaseOrders') || [];
+        const updated = ordersData.map(o => {
+          if (o.orderNo !== order.orderNo) return o;
+          const items = (o.items || []).map(it =>
+            (it.materialId === item.materialId || it.materialCode === item.materialCode)
+              ? { ...it, voided: true, voidReason: reason.trim(), voidTime: now }
+              : it
+          );
+          const allVoided = items.length > 0 && items.every(it => it.voided);
+          return { ...o, items, ...(allVoided ? { status: '已作废', updateTime: now } : { updateTime: now }) };
+        });
+        save(updated);
+        message.success('物料已作废');
+      },
+    });
+  };
 
   const supplier = printOrder ? suppliers.find(s => s.name === printOrder.supplierName) : null;
 
@@ -172,29 +209,32 @@ export default function PurchaseOrder() {
   const itemColumns = [
     { title: '订单编号', dataIndex: 'orderNo', width: 150, render: v => <Tag color="blue">{v}</Tag> },
     { title: '供应商名称', dataIndex: 'supplierName', width: 160, render: v => <span style={{ fontWeight: 500 }}>{v}</span> },
-    { title: '物料名称', dataIndex: 'materialName', width: 160 },
-    { title: '物料编码', dataIndex: 'materialCode', width: 120 },
-    { title: '规格型号', dataIndex: 'model', width: 120, render: v => v || '-' },
-    { title: '数量', dataIndex: 'purchaseQty', width: 70, render: v => v || '-' },
-    { title: '单价', dataIndex: 'unitPrice', width: 100, render: v => '¥' + (v?.toFixed(2) || '0.00') },
-    { title: '金额', dataIndex: 'subtotal', width: 100, render: v => '¥' + (v?.toFixed(2) || '0.00') },
-    { title: '状态', width: 90, render: (_, r) => <Tag color={STATUS_COLOR[r.orderStatus] || 'default'}>{r.orderStatus}</Tag> },
+    { title: '物料名称', dataIndex: 'materialName', width: 160, render: (v, r) => <span style={r.voided ? VOID_STYLE : undefined}>{v}</span> },
+    { title: '物料编码', dataIndex: 'materialCode', width: 120, render: (v, r) => <span style={r.voided ? VOID_STYLE : undefined}>{v}</span> },
+    { title: '规格型号', dataIndex: 'model', width: 120, render: (v, r) => v ? <span style={r.voided ? VOID_STYLE : undefined}>{v}</span> : '-' },
+    { title: '数量', dataIndex: 'purchaseQty', width: 70, render: (v, r) => <span style={r.voided ? VOID_STYLE : undefined}>{v || '-'}</span> },
+    { title: '单价', dataIndex: 'unitPrice', width: 100, render: (v, r) => <span style={r.voided ? VOID_STYLE : undefined}>{'¥' + (v?.toFixed(2) || '0.00')}</span> },
+    { title: '金额', dataIndex: 'subtotal', width: 100, render: (v, r) => <span style={r.voided ? VOID_STYLE : undefined}>{'¥' + (v?.toFixed(2) || '0.00')}</span> },
+    { title: '状态', width: 90, render: (_, r) => r.voided ? <Tag color="red">已作废</Tag> : <Tag color={STATUS_COLOR[r.orderStatus] || 'default'}>{r.orderStatus}</Tag> },
     { title: '操作', width: 250, fixed: 'right', render: (_, record) => {
       const o = record.order;
       return (
         <Space>
-          {['采购中'].includes(o.status) && <><Button type="link" size="small" icon={<PrinterOutlined />} onClick={() => openPrintModal(o)}>打印付款单</Button><Button type="link" size="small" icon={<UploadOutlined />} onClick={() => openUploadModal(o)}>上传凭证</Button></>}
+          {['采购中'].includes(o.status) && !record.voided && <><Button type="link" size="small" icon={<PrinterOutlined />} onClick={() => openPrintModal(o)}>打印付款单</Button><Button type="link" size="small" icon={<UploadOutlined />} onClick={() => openUploadModal(o)}>上传凭证</Button></>}
           {['待入库', '部分入库', '全部入库'].includes(o.status) && <Button type="link" size="small" icon={<EyeOutlined />} onClick={() => openViewModal(o)}>查看详情</Button>}
-          {['采购中'].includes(o.status) && <Button type="link" size="small" danger onClick={() => { save(list.map(x => x.orderNo === o.orderNo ? { ...x, status: '已作废', updateTime: dayjs().format('YYYY-MM-DD HH:mm:ss') } : x)); message.success('已作废'); }}>作废</Button>}
+          {['采购中'].includes(o.status) && !record.voided && <Button type="link" size="small" danger onClick={() => handleVoidItem(o, record)}>作废</Button>}
         </Space>
       );
     }},
   ];
 
-  // 物料摘要渲染
+  // 物料摘要渲染（排除已作废行）
   const renderMaterialSummary = (orders) => {
-    const items = orders.flatMap(o => o.items || []);
-    if (items.length === 0) return '-';
+    const items = orders.flatMap(o => (o.items || []).filter(it => !it.voided));
+    if (items.length === 0) {
+      const hasVoided = orders.some(o => (o.items || []).some(it => it.voided));
+      return hasVoided ? <span style={{ color: '#bfbfbf' }}>已全部作废</span> : '-';
+    }
     const shown = items.slice(0, 3);
     const rest = items.length - 3;
     return (
@@ -300,8 +340,8 @@ export default function PurchaseOrder() {
             </div>
             <table style={{ width: '100%', borderCollapse: 'collapse', margin: '16px 0' }}>
               <thead><tr style={{ background: '#f5f5f5' }}><th style={{ border: '1px solid #333', padding: '8px' }}>序号</th><th style={{ border: '1px solid #333', padding: '8px' }}>物料名称</th><th style={{ border: '1px solid #333', padding: '8px' }}>规格型号</th><th style={{ border: '1px solid #333', padding: '8px' }}>数量</th><th style={{ border: '1px solid #333', padding: '8px' }}>单价</th><th style={{ border: '1px solid #333', padding: '8px' }}>金额</th></tr></thead>
-              <tbody>{(printOrder.items || []).map((item, idx) => (<tr key={idx}><td style={{ border: '1px solid #333', padding: '8px', textAlign: 'center' }}>{idx + 1}</td><td style={{ border: '1px solid #333', padding: '8px' }}>{item.materialName}</td><td style={{ border: '1px solid #333', padding: '8px' }}>{item.model}</td><td style={{ border: '1px solid #333', padding: '8px', textAlign: 'center' }}>{item.purchaseQty}</td><td style={{ border: '1px solid #333', padding: '8px', textAlign: 'right' }}>¥{item.unitPrice?.toFixed(2)}</td><td style={{ border: '1px solid #333', padding: '8px', textAlign: 'right' }}>¥{item.subtotal?.toFixed(2)}</td></tr>))}</tbody>
-              <tfoot><tr><td colSpan={5} style={{ border: '1px solid #333', padding: '8px', textAlign: 'right', fontWeight: 'bold' }}>合计：</td><td style={{ border: '1px solid #333', padding: '8px', textAlign: 'right', fontWeight: 'bold' }}>¥{printOrder.totalAmount?.toFixed(2)}</td></tr></tfoot>
+              <tbody>{(printOrder.items || []).filter(it => !it.voided).map((item, idx) => (<tr key={idx}><td style={{ border: '1px solid #333', padding: '8px', textAlign: 'center' }}>{idx + 1}</td><td style={{ border: '1px solid #333', padding: '8px' }}>{item.materialName}</td><td style={{ border: '1px solid #333', padding: '8px' }}>{item.model}</td><td style={{ border: '1px solid #333', padding: '8px', textAlign: 'center' }}>{item.purchaseQty}</td><td style={{ border: '1px solid #333', padding: '8px', textAlign: 'right' }}>¥{item.unitPrice?.toFixed(2)}</td><td style={{ border: '1px solid #333', padding: '8px', textAlign: 'right' }}>¥{item.subtotal?.toFixed(2)}</td></tr>))}</tbody>
+              <tfoot><tr><td colSpan={5} style={{ border: '1px solid #333', padding: '8px', textAlign: 'right', fontWeight: 'bold' }}>合计：</td><td style={{ border: '1px solid #333', padding: '8px', textAlign: 'right', fontWeight: 'bold' }}>¥{activeTotal(printOrder).toFixed(2)}</td></tr></tfoot>
             </table>
             <div style={{ marginBottom: 8 }}><b>付款用途：</b>采购物料付款</div>
             {printOrder.approveInfo && (
@@ -368,12 +408,13 @@ export default function PurchaseOrder() {
           <Table size="small" pagination={false} dataSource={viewOrder.items || []} rowKey="materialId"
             columns={[
               { title: '序号', width: 50, render: (_, __, i) => i + 1 },
-              { title: '物料编码', dataIndex: 'materialCode' },
-              { title: '物料名称', dataIndex: 'materialName' },
-              { title: '规格型号', dataIndex: 'model' },
-              { title: '采购数量', dataIndex: 'purchaseQty' },
-              { title: '单价', dataIndex: 'unitPrice', render: v => '¥' + (v?.toFixed(2) || '0.00') },
-              { title: '金额', dataIndex: 'subtotal', render: v => '¥' + (v?.toFixed(2) || '0.00') },
+              { title: '物料编码', dataIndex: 'materialCode', render: (v, r) => <span style={r.voided ? VOID_STYLE : undefined}>{v}</span> },
+              { title: '物料名称', dataIndex: 'materialName', render: (v, r) => <span style={r.voided ? VOID_STYLE : undefined}>{v}</span> },
+              { title: '规格型号', dataIndex: 'model', render: (v, r) => <span style={r.voided ? VOID_STYLE : undefined}>{v}</span> },
+              { title: '采购数量', dataIndex: 'purchaseQty', render: (v, r) => <span style={r.voided ? VOID_STYLE : undefined}>{v}</span> },
+              { title: '单价', dataIndex: 'unitPrice', render: (v, r) => <span style={r.voided ? VOID_STYLE : undefined}>{'¥' + (v?.toFixed(2) || '0.00')}</span> },
+              { title: '金额', dataIndex: 'subtotal', render: (v, r) => <span style={r.voided ? VOID_STYLE : undefined}>{'¥' + (v?.toFixed(2) || '0.00')}</span> },
+              { title: '状态', width: 90, render: (_, r) => r.voided ? <Tag color="red">已作废</Tag> : null },
             ]}
           />
         </div>)}

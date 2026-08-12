@@ -223,5 +223,167 @@
     "approver": "",
     "approveTime": "",
     "approveRemark": ""
+  },
+  {
+    "id": "APmspg2e5tirf63",
+    "approvalNo": "CG20260812100235",
+    "bizType": "采购审批",
+    "bizId": "CGXQ0003",
+    "summary": "采购测试物料",
+    "applicant": "当前用户",
+    "submitTime": "2026-08-12 10:02:35",
+    "status": "已通过",
+    "approveLevel": "总经办审批",
+    "countersignFlow": [
+      {
+        "name": "流程发起",
+        "status": "发起",
+        "time": "2026-08-12 10:02:35",
+        "user": "发起人：当前用户"
+      },
+      {
+        "name": "询价比价",
+        "status": "完成",
+        "time": "2026-08-12 10:02:35",
+        "user": "采购员：当前采购员"
+      },
+      {
+        "name": "总经理审批",
+        "status": "完成",
+        "time": "2026-08-12 10:48:33",
+        "user": "审批人：刘总",
+        "comment": "意见：同意"
+      },
+      {
+        "name": "总经办审批",
+        "status": "完成",
+        "time": "2026-08-12 10:48:40",
+        "user": "审批人：杨总",
+        "comment": "意见：同意"
+      }
+    ],
+    "approver": "杨总",
+    "approveTime": "2026-08-12 10:48:40",
+    "approveRemark": "同意"
+  },
+  {
+    "id": "APmspg2nspn35sx",
+    "approvalNo": "CG20260812100247",
+    "bizType": "采购审批",
+    "bizId": "CGXQ0004",
+    "summary": "调试",
+    "applicant": "当前用户",
+    "submitTime": "2026-08-12 10:02:47",
+    "status": "已驳回",
+    "approveLevel": "总经理审批",
+    "countersignFlow": [
+      {
+        "name": "流程发起",
+        "status": "发起",
+        "time": "2026-08-12 10:02:47",
+        "user": "发起人：当前用户"
+      },
+      {
+        "name": "询价比价",
+        "status": "完成",
+        "time": "2026-08-12 10:02:47",
+        "user": "采购员：当前采购员"
+      },
+      {
+        "name": "总经理审批",
+        "status": "驳回",
+        "time": "2026-08-12 10:44:44",
+        "user": "审批人：刘总",
+        "comment": "意见：1"
+      },
+      {
+        "name": "总经办审批",
+        "status": "待处理"
+      }
+    ],
+    "approver": "刘总",
+    "approveTime": "2026-08-12 10:44:44",
+    "approveRemark": "1"
+  },
+  {
+    "id": "APmsph9sr7dhme0",
+    "approvalNo": "CG20260812103620",
+    "bizType": "采购审批",
+    "bizId": "CGXQ0005",
+    "summary": "测试",
+    "applicant": "当前用户",
+    "submitTime": "2026-08-12 10:36:20",
+    "status": "已驳回",
+    "approveLevel": "总经办审批",
+    "countersignFlow": [
+      {
+        "name": "流程发起",
+        "status": "发起",
+        "time": "2026-08-12 10:36:20",
+        "user": "发起人：当前用户"
+      },
+      {
+        "name": "询价比价",
+        "status": "完成",
+        "time": "2026-08-12 10:36:20",
+        "user": "采购员：当前采购员"
+      },
+      {
+        "name": "总经理审批",
+        "status": "完成",
+        "time": "2026-08-12 10:38:56",
+        "user": "审批人：刘总",
+        "comment": "意见：同意"
+      },
+      {
+        "name": "总经办审批",
+        "status": "驳回",
+        "time": "2026-08-12 10:39:28",
+        "user": "审批人：杨总",
+        "comment": "意见：同意"
+      }
+    ],
+    "approver": "杨总",
+    "approveTime": "2026-08-12 10:39:28",
+    "approveRemark": "同意"
+  },
+  {
+    "id": "APmspq0pfzt52w9",
+    "approvalNo": "CG20260812144112",
+    "bizType": "采购审批",
+    "bizId": "CGXQ0005",
+    "summary": "调试",
+    "applicant": "当前用户",
+    "submitTime": "2026-08-12 14:41:12",
+    "status": "已驳回",
+    "approveLevel": "总经理审批",
+    "countersignFlow": [
+      {
+        "name": "流程发起",
+        "status": "发起",
+        "time": "2026-08-12 14:41:12",
+        "user": "发起人：当前用户"
+      },
+      {
+        "name": "询价比价",
+        "status": "完成",
+        "time": "2026-08-12 14:41:12",
+        "user": "采购员：当前采购员"
+      },
+      {
+        "name": "总经理审批",
+        "status": "驳回",
+        "time": "2026-08-12 14:41:56",
+        "user": "审批人：刘总",
+        "comment": "意见：不同意采购"
+      },
+      {
+        "name": "总经办审批",
+        "status": "待处理"
+      }
+    ],
+    "approver": "刘总",
+    "approveTime": "2026-08-12 14:41:56",
+    "approveRemark": "不同意采购"
   }
 ]

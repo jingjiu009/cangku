@@ -3,12 +3,15 @@ import { Table, Button, Modal, Form, Select, InputNumber, Input, Card, message, 
 import { SearchOutlined, AuditOutlined, EyeOutlined, SettingOutlined, CheckCircleOutlined, UploadOutlined, PrinterOutlined } from '@ant-design/icons';
 import { getData, setData, genId } from '../data/mockData';
 import dayjs from 'dayjs';
+import { calcStockMap } from '../utils/stockUtils';
 import PurchasePayOps, { autoGenerateInbound } from './PurchasePayOps';
 import InboundOps from './InboundOps';
 
 const DEMAND_STATUS = ['待询价', '总经理审批', '总经办审批', '采购中', '采购入库', '已作废'];
 const STATUS_COLOR = { '待询价': 'default', '总经理审批': 'orange', '总经办审批': 'purple', '采购中': 'cyan', '采购入库': 'success', '已作废': 'default' };
 const ORDER_STATUS_COLOR = { '采购中': 'cyan', '待入库': 'processing', '部分入库': 'warning', '全部入库': 'success', '已作废': 'default' };
+// 已作废物料行的展示样式（删除线 + 灰色）
+const VOID_STYLE = { textDecoration: 'line-through', color: '#bfbfbf' };
 // 旧状态 → 新状态（数据兼容，幂等）
 const OLD_STATUS_MAP = { '待比价': '待询价', '询价中': '待询价', '待审批': '总经理审批', '审批驳回': '待询价', '已拆单': '采购中', '待采购': '采购中', '已闭环': '采购入库' };
 
@@ -17,6 +20,8 @@ export default function PurchaseDemand() {
   const [orders, setOrders] = useState(getData('purchaseOrders') || []);
   const suppliers = (getData('suppliers') || []).filter(s => s.status === '正常');
   const materialInfos = getData('materialInfos') || [];
+  // 当前库存（物料编码 → 库存数），用于采购员比价/查看时判断是否需采购
+  const stockMap = calcStockMap(materialInfos);
 
   // 搜索
   const [supplierFilter, setSupplierFilter] = useState('');
@@ -110,12 +115,11 @@ export default function PurchaseDemand() {
               supplierName: s.name,
               unitPrice: s.quote ? Number(s.quote) : 0,
               deliveryDays: s.deliveryDays || '',
-              quoteValidUntil: s.quoteValidUntil || '',
               minOrder: 0,
               remark: '',
             };
           })
-        : [{ id: genId('Q'), supplierId: '', supplierName: '', unitPrice: 0, deliveryDays: '', quoteValidUntil: '', minOrder: 0, remark: '' }];
+        : [{ id: genId('Q'), supplierId: '', supplierName: '', unitPrice: 0, deliveryDays: '', minOrder: 0, remark: '' }];
       return { ...m, quotes };
     });
     setCompareMaterials(mats);
@@ -253,7 +257,7 @@ export default function PurchaseDemand() {
       if (d.status !== '采购中' || !d.childOrders || d.childOrders.length === 0) return d;
       const allDone = d.childOrders.every(co => {
         const po = ordersData.find(o => o.orderNo === co.orderNo);
-        return po && po.status === '全部入库';
+        return po && (po.status === '全部入库' || po.status === '已作废');
       });
       if (allDone) {
         changed = true;
@@ -268,20 +272,42 @@ export default function PurchaseDemand() {
     }
   };
 
-  // 作废子订单
-  const handleVoidOrder = (order) => {
+  // 物料行级作废（可选作废原因；全部行作废时整单置为已作废，作废不可恢复）
+  const handleVoidItem = (order, item) => {
+    let reason = '';
     Modal.confirm({
       title: '确认作废',
-      content: `确定要作废订单「${order.orderNo}」吗？`,
+      content: (
+        <div>
+          <div style={{ marginBottom: 12 }}>确定要作废物料「{item.materialName}」（{item.purchaseQty} 件）吗？作废后不可恢复。</div>
+          <Input placeholder="作废原因（可选）" onChange={e => { reason = e.target.value; }} allowClear />
+        </div>
+      ),
+      okText: '确认作废',
+      okButtonProps: { danger: true },
+      cancelText: '取消',
       onOk: () => {
         const now = dayjs().format('YYYY-MM-DD HH:mm:ss');
         const ordersData = getData('purchaseOrders') || [];
-        setData('purchaseOrders', ordersData.map(o => o.orderNo === order.orderNo ? { ...o, status: '已作废', updateTime: now } : o));
-        setOrders(getData('purchaseOrders') || []);
-        message.success('已作废');
+        const updated = ordersData.map(o => {
+          if (o.orderNo !== order.orderNo) return o;
+          const items = (o.items || []).map(it =>
+            (it.materialId === item.materialId || it.materialCode === item.materialCode)
+              ? { ...it, voided: true, voidReason: reason.trim(), voidTime: now }
+              : it
+          );
+          const allVoided = items.length > 0 && items.every(it => it.voided);
+          return { ...o, items, ...(allVoided ? { status: '已作废', updateTime: now } : { updateTime: now }) };
+        });
+        setData('purchaseOrders', updated);
+        setOrders(updated);
+        message.success('物料已作废');
       },
     });
   };
+
+  // 订单未作废行的合计金额
+  const activeTotal = (order) => (order?.items || []).filter(it => !it.voided).reduce((s, it) => s + (it.subtotal || 0), 0);
 
   // ===== 采购凭证（子订单维度） =====
   const openVoucherModal = (order) => {
@@ -361,7 +387,7 @@ export default function PurchaseDemand() {
     },
   ];
 
-  // 子节点操作列（采购中：打印+上传凭证+作废；待入库/部分入库：入库办理+入库明细；全部入库：入库明细）
+  // 子节点操作列（采购中：打印+上传凭证+行级作废；待入库/部分入库：入库办理+入库明细；全部入库：入库明细）
   const renderChildOps = (co) => {
     const po = co.order;
     if (!po) return null;
@@ -369,10 +395,10 @@ export default function PurchaseDemand() {
     if (st === '已作废') return null;
     return (
       <Space size={0}>
-        {['采购中'].includes(st) && (<>
+        {['采购中'].includes(st) && !co.voided && (<>
           <Button type="link" size="small" icon={<PrinterOutlined />} onClick={() => openOps(po, 'print')}>打印支付证明单</Button>
           <Button type="link" size="small" icon={<UploadOutlined />} onClick={() => openVoucherModal(po)}>上传采购凭证</Button>
-          <Button type="link" size="small" danger onClick={() => handleVoidOrder(po)}>作废</Button>
+          <Button type="link" size="small" danger onClick={() => handleVoidItem(po, co)}>作废</Button>
         </>)}
         {['待入库', '部分入库'].includes(st) && (<>
           <Button type="link" size="small" onClick={() => openOps(po, 'scan', co.materialCode)}>入库办理</Button>
@@ -397,12 +423,15 @@ export default function PurchaseDemand() {
           rowKey: `${co.orderNo}_${it.materialId || it.materialCode || it.materialName}`,
           orderNo: co.orderNo,
           supplierName: co.supplierName,
+          materialId: it.materialId,
           materialName: it.materialName,
           materialCode: it.materialCode,
           model: it.model,
           purchaseQty: it.purchaseQty ?? it.demandQty,
           unitPrice: it.unitPrice,
           subtotal: it.subtotal ?? ((it.purchaseQty ?? it.demandQty) * it.unitPrice),
+          voided: it.voided,
+          voidReason: it.voidReason,
           orderStatus: co.orderStatus,
           order: co.order,
         });
@@ -418,13 +447,13 @@ export default function PurchaseDemand() {
     const expandedColumns = [
       { title: '订单编号', dataIndex: 'orderNo', width: 130, render: v => <Tag color="blue">{v}</Tag> },
       { title: '供应商名称', dataIndex: 'supplierName', width: 150, render: v => <span style={{ fontWeight: 500 }}>{v}</span> },
-      { title: '物料名称', dataIndex: 'materialName', width: 150 },
-      { title: '物料编码', dataIndex: 'materialCode', width: 100 },
-      { title: '规格型号', dataIndex: 'model', width: 150, render: v => v || '-' },
-      { title: '数量', dataIndex: 'purchaseQty', width: 70, render: v => v || '-' },
-      { title: '单价', dataIndex: 'unitPrice', width: 90, render: v => '¥' + (v?.toFixed(2) || '0.00') },
-      { title: '金额', dataIndex: 'subtotal', width: 90, render: v => '¥' + (v?.toFixed(2) || '0.00') },
-      { title: '状态', width: 90, render: (_, r) => <Tag color={ORDER_STATUS_COLOR[r.orderStatus] || 'default'}>{r.orderStatus}</Tag> },
+      { title: '物料名称', dataIndex: 'materialName', width: 150, render: (v, r) => <span style={r.voided ? VOID_STYLE : undefined}>{v}</span> },
+      { title: '物料编码', dataIndex: 'materialCode', width: 100, render: (v, r) => <span style={r.voided ? VOID_STYLE : undefined}>{v}</span> },
+      { title: '规格型号', dataIndex: 'model', width: 150, render: (v, r) => v ? <span style={r.voided ? VOID_STYLE : undefined}>{v}</span> : '-' },
+      { title: '数量', dataIndex: 'purchaseQty', width: 70, render: (v, r) => <span style={r.voided ? VOID_STYLE : undefined}>{v || '-'}</span> },
+      { title: '单价', dataIndex: 'unitPrice', width: 90, render: (v, r) => <span style={r.voided ? VOID_STYLE : undefined}>{'¥' + (v?.toFixed(2) || '0.00')}</span> },
+      { title: '金额', dataIndex: 'subtotal', width: 90, render: (v, r) => <span style={r.voided ? VOID_STYLE : undefined}>{'¥' + (v?.toFixed(2) || '0.00')}</span> },
+      { title: '状态', width: 90, render: (_, r) => r.voided ? <Tag color="red">已作废</Tag> : <Tag color={ORDER_STATUS_COLOR[r.orderStatus] || 'default'}>{r.orderStatus}</Tag> },
       { title: '操作', width: 280, fixed: 'right', render: (_, r) => renderChildOps(r) },
     ];
     return (
@@ -504,6 +533,7 @@ export default function PurchaseDemand() {
                   <Space>
                     <Tag color="blue">{mat.materialName}</Tag>
                     <span style={{ color: '#666', fontSize: 12 }}>需求数量: {mat.demandQty}</span>
+                    <span style={{ color: '#666', fontSize: 12 }}>当前库存: {stockMap[mat.materialCode] ?? 0}</span>
                     <span style={{ color: '#666', fontSize: 12 }}>规格: {mat.model}</span>
                   </Space>
                 </div>
@@ -525,7 +555,6 @@ export default function PurchaseDemand() {
                       />
                     )},
                     { title: '到货周期', width: 80, render: (_, r) => r.deliveryDays ? `${r.deliveryDays}天` : <span style={{ color: '#bbb' }}>-</span> },
-                    { title: '报价有效期', width: 100, render: (_, r) => r.quoteValidUntil || <span style={{ color: '#bbb' }}>-</span> },
                     { title: '操作', width: 60, render: (_, r, qi) => (
                       <Button type="link" size="small" danger disabled={(mat.quotes || []).length <= 1} onClick={() => removeQuote(matIdx, qi)}>删除</Button>
                     )},
@@ -562,7 +591,7 @@ export default function PurchaseDemand() {
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12, marginBottom: 16, padding: '12px 16px', background: '#fafbfc', borderRadius: 8 }}>
               <div><b>订单编号：</b>{voucherOrder.orderNo}</div>
               <div><b>供应商：</b>{voucherOrder.supplierName}</div>
-              <div><b>订单金额：</b>¥{Number(voucherOrder.totalAmount || 0).toFixed(2)}</div>
+              <div><b>订单金额：</b>¥{Number(activeTotal(voucherOrder)).toFixed(2)}</div>
             </div>
 
             {/* 已上传凭证 */}
@@ -717,6 +746,7 @@ export default function PurchaseDemand() {
                 <div style={{ marginBottom: 8 }}>
                   <Tag color="blue">{mat.materialName}</Tag>
                   <span style={{ color: '#666', fontSize: 12 }}>需求数量: {mat.demandQty}</span>
+                  <span style={{ color: '#666', fontSize: 12, marginLeft: 8 }}>当前库存: {stockMap[mat.materialCode] ?? 0}</span>
                   {isApproved && mat.finalSupplierId && (
                     <span style={{ color: '#52c41a', fontSize: 12, marginLeft: 8 }}>
                       成交供应商: {finalName || '-'}
@@ -733,7 +763,6 @@ export default function PurchaseDemand() {
                       { title: '供应商', dataIndex: 'supplierName' },
                       { title: '报价', dataIndex: 'unitPrice', render: v => `¥${v}` },
                       { title: '到货周期', dataIndex: 'deliveryDays', render: v => v ? `${v}天` : '-' },
-                      { title: '报价有效期', dataIndex: 'quoteValidUntil', render: v => v || '-' },
                       { title: '备注', dataIndex: 'remark' },
                     ]}
                   />

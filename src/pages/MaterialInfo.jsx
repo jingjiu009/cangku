@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Table, Button, Modal, Form, Select, Input, InputNumber, Card, message, Space, Tag, Divider, Row, Col, DatePicker, Tree } from 'antd';
+import { Table, Button, Modal, Form, Select, Input, InputNumber, Card, message, Space, Tag, Divider, Row, Col, Tree } from 'antd';
 import { PlusOutlined, SearchOutlined, DeleteOutlined, ShopOutlined, UserAddOutlined, FolderOutlined, MenuFoldOutlined, MenuUnfoldOutlined } from '@ant-design/icons';
 import { getData, setData, genId } from '../data/mockData';
 import { calcStockMap } from '../utils/stockUtils';
@@ -170,6 +170,7 @@ export default function MaterialInfo() {
       const newRecord = {
         id: editing ? editing.id : genId('MI'),
         ...v,
+        warningQty: v.warningQty || 0, // 库存预警数量，0 表示不启用预警
         code,
         suppliers,
         updater: '当前操作员',
@@ -414,6 +415,11 @@ export default function MaterialInfo() {
                 </Form.Item>
               </Col>
               <Col span={8}>
+                <Form.Item name="warningQty" label={<span style={{ fontWeight: 500 }}>预警数量</span>} tooltip="库存数小于等于预警数量时触发库存预警，填 0 表示不启用">
+                  <InputNumber min={0} placeholder="0 = 不启用预警" style={{ width: '100%' }} />
+                </Form.Item>
+              </Col>
+              <Col span={8}>
                 <Form.Item name="code" label={<span style={{ fontWeight: 500 }}>物料编码</span>} style={{ display: 'none' }}>
                   <Input disabled placeholder="系统自动生成" style={{ background: '#f9f9f9' }} />
                 </Form.Item>
@@ -527,17 +533,6 @@ export default function MaterialInfo() {
                       </Form.Item>
                     </Col>
                     <Col span={8}>
-                      <Form.Item label="报价有效期" style={{ marginBottom: 4 }}>
-                        <DatePicker
-                          value={s.quoteValidUntil ? dayjs(s.quoteValidUntil) : null}
-                          onChange={(_, dateStr) => updateSupplier(idx, 'quoteValidUntil', dateStr)}
-                          format="YYYY-MM-DD"
-                          placeholder="选择日期"
-                          style={{ width: '100%' }}
-                        />
-                      </Form.Item>
-                    </Col>
-                    <Col span={8}>
                       <Form.Item label="采购网址" style={{ marginBottom: 4 }}>
                         <Input value={s.purchaseUrl} onChange={e => updateSupplier(idx, 'purchaseUrl', e.target.value)} placeholder="如 https://www.example.com" />
                       </Form.Item>
@@ -641,7 +636,6 @@ export default function MaterialInfo() {
                     <div><b>地址：</b>{s.address || '-'}</div>
                     <div><b>报价：</b>{s.quote || '-'}</div>
                     <div><b>到货周期：</b>{s.deliveryDays ? `${s.deliveryDays}天` : '-'}</div>
-                    <div><b>报价有效期：</b>{s.quoteValidUntil || '-'}</div>
                     <div><b>采购网址：</b>{s.purchaseUrl || '-'}</div>
                   </div>
                 </div>

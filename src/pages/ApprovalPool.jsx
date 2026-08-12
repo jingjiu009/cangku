@@ -3,6 +3,7 @@ import { Table, Card, Input, Button, Select, Tag, Modal, Space, message, Tabs, D
 import { SearchOutlined, AuditOutlined, CheckCircleOutlined, CloseCircleOutlined, QuestionCircleOutlined } from '@ant-design/icons';
 import { getData, setData, genId } from '../data/mockData';
 import dayjs from 'dayjs';
+import { calcStockMap } from '../utils/stockUtils';
 
 const STATUS_COLORS = { '待审批': 'processing', '已通过': 'success', '已驳回': 'error' };
 const BIZ_TYPES = ['销售报价审批', '销售实施审批', '采购审批'];
@@ -68,6 +69,8 @@ const defaultCountersign = (rec) => {
 export default function ApprovalPool() {
   const [list, setList] = useState(getData('approvalPool') || []);
   const save = (d) => { setList(d); setData('approvalPool', d); };
+  // 当前库存（物料编码 → 库存数），用于审批人判断是否需采购
+  const stockMap = calcStockMap(getData('materialInfos') || []);
 
   // ===== 页签与筛选 =====
   const [activeTab, setActiveTab] = useState('pending');
@@ -826,6 +829,7 @@ export default function ApprovalPool() {
                           <div>
                             <Tag color="blue">{mat.materialName}</Tag>
                             <span style={{ color: '#666', fontSize: 12 }}>需求数量: {mat.demandQty}</span>
+                            <span style={{ color: '#666', fontSize: 12, marginLeft: 8 }}>当前库存: {stockMap[mat.materialCode] ?? 0}</span>
                             {mat.model && <span style={{ color: '#666', fontSize: 12, marginLeft: 8 }}>规格: {mat.model}</span>}
                           </div>
                         </div>
@@ -848,7 +852,6 @@ export default function ApprovalPool() {
                             { title: '供应商', dataIndex: 'supplierName' },
                             { title: '报价', dataIndex: 'unitPrice', render: v => `¥${v}` },
                             { title: '到货周期', dataIndex: 'deliveryDays', render: v => v ? `${v}天` : '-' },
-                            { title: '报价有效期', dataIndex: 'quoteValidUntil', render: v => v || '-' },
                             { title: '备注', dataIndex: 'remark' },
                           ]}
                         />

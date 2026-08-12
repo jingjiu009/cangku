@@ -6,22 +6,12 @@
     "attribute": "零配件",
     "model": "1T算力",
     "version": "V1.0",
-    "unit": "个",
     "status": "启用",
+    "warningQty": 0,
     "code": "0001",
     "manufacturer": "",
     "manufacturerShort": "航易科技",
     "suppliers": [
-      {
-        "id": "S001",
-        "name": "海康威视",
-        "contact": "李四",
-        "phone": "15893635227",
-        "address": "广州黄埔香雪大道11号",
-        "quote": "1000",
-        "deliveryDays": "3",
-        "quoteValidUntil": "2026-09-30"
-      },
       {
         "id": "S002",
         "name": "闪迪",
@@ -33,19 +23,18 @@
         "quoteValidUntil": "2026-09-30"
       },
       {
-        "id": "S003",
-        "name": "航易科技",
-        "contact": "罗永福",
-        "phone": "15569698888",
-        "address": "黄埔大道88号",
-        "quote": "800",
-        "deliveryDays": "1",
-        "quoteValidUntil": "2026-09-30"
+        "id": "Smspg512g3yvfb",
+        "name": "深圳市闪迪科技有限公司",
+        "contact": "王五",
+        "phone": "15893635227",
+        "address": "深圳南山创业园",
+        "quote": "",
+        "purchaseUrl": "",
+        "deliveryDays": "7"
       }
     ],
     "updater": "当前操作员",
-    "updateTime": "2026-07-31 11:07:55",
-    "fileList": []
+    "updateTime": "2026-08-12 10:05:01"
   },
   {
     "id": "MI0002",

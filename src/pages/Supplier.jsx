@@ -43,7 +43,6 @@ export default function Supplier() {
           status: m.status,
           quote: sup.quote,
           deliveryDays: sup.deliveryDays,
-          quoteValidUntil: sup.quoteValidUntil,
         };
       });
   }, [detailRecord]);
@@ -366,14 +365,6 @@ export default function Supplier() {
                     { title: '物料属性', dataIndex: 'attribute', width: 90, render: v => <Tag>{v}</Tag> },
                     { title: '报价（元）', dataIndex: 'quote', width: 100 },
                     { title: '到货周期（天）', dataIndex: 'deliveryDays', width: 110 },
-                    {
-                      title: '报价有效期', dataIndex: 'quoteValidUntil', width: 120,
-                      render: v => {
-                        if (!v) return '-';
-                        const expired = dayjs(v).isBefore(dayjs(), 'day');
-                        return expired ? <span style={{ color: '#ff4d4f' }}>{v}（已过期）</span> : v;
-                      },
-                    },
                     { title: '物料状态', dataIndex: 'status', width: 90, render: v => <Tag color={v === '启用' ? 'green' : 'default'}>{v}</Tag> },
                   ]}
                 />

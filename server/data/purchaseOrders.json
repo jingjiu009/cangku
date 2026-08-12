@@ -69,7 +69,7 @@
       }
     ],
     "totalAmount": 25000,
-    "status": "采购中",
+    "status": "待入库",
     "paymentMethod": "",
     "paymentInfo": null,
     "approveInfo": {
@@ -79,7 +79,16 @@
       "approveRemark": "同意"
     },
     "createTime": "2026-08-04 16:09:08",
-    "updateTime": ""
+    "updateTime": "2026-08-12 10:54:17",
+    "purchaseVouchers": [
+      {
+        "id": "Vmsphwtxll61ug",
+        "type": "采购链接",
+        "value": "http://192.168.1.13:5173/purchase-demand",
+        "fileName": "",
+        "time": "2026-08-12 10:54:15"
+      }
+    ]
   },
   {
     "orderNo": "CG0002",
@@ -123,7 +132,10 @@
         "demandQty": 5,
         "purchaseQty": 5,
         "unitPrice": 800,
-        "subtotal": 4000
+        "subtotal": 4000,
+        "voided": true,
+        "voidReason": "",
+        "voidTime": "2026-08-12 09:53:53"
       }
     ],
     "totalAmount": 12000,
@@ -137,7 +149,7 @@
       "approveRemark": "同意"
     },
     "createTime": "2026-08-04 16:09:08",
-    "updateTime": ""
+    "updateTime": "2026-08-12 09:53:53"
   },
   {
     "orderNo": "CG0003",
@@ -349,6 +361,64 @@
       "approveRemark": "同意"
     },
     "createTime": "2026-08-07 16:28:17",
+    "updateTime": ""
+  },
+  {
+    "orderNo": "CG0008",
+    "demandNo": "CGXQ0003",
+    "requestId": "CGSQ0003",
+    "supplierId": "GYS011",
+    "supplierName": "海康威视",
+    "purchaser": "当前采购员",
+    "items": [
+      {
+        "materialId": "MI0001",
+        "materialCode": "0001",
+        "materialName": "终端机箱",
+        "model": "1T算力",
+        "manufacturer": "航易科技",
+        "unit": "个",
+        "demandQty": 1,
+        "purchaseQty": 1,
+        "unitPrice": 1000,
+        "subtotal": 1000
+      },
+      {
+        "materialId": "MI0002",
+        "materialCode": "0002",
+        "materialName": "AI盒子",
+        "model": "1T算力",
+        "manufacturer": "航易科技",
+        "unit": "个",
+        "demandQty": 1,
+        "purchaseQty": 1,
+        "unitPrice": 1000,
+        "subtotal": 1000
+      },
+      {
+        "materialId": "MI0003",
+        "materialCode": "0003",
+        "materialName": "DC电源",
+        "model": "24V",
+        "manufacturer": "航易科技",
+        "unit": "个",
+        "demandQty": 1,
+        "purchaseQty": 1,
+        "unitPrice": 1000,
+        "subtotal": 1000
+      }
+    ],
+    "totalAmount": 3000,
+    "status": "采购中",
+    "paymentMethod": "",
+    "paymentInfo": null,
+    "approveInfo": {
+      "approver": "刘总 / 杨总",
+      "approveTime": "2026-08-12 10:48:40",
+      "approveResult": "审批通过",
+      "approveRemark": "同意"
+    },
+    "createTime": "2026-08-12 10:48:40",
     "updateTime": ""
   }
 ]

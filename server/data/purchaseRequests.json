@@ -182,5 +182,300 @@
     "creator": "当前用户",
     "createTime": "2026-08-07 16:26:42",
     "updateTime": "2026-08-07 16:26:42"
+  },
+  {
+    "requestNo": "CGSQ0003",
+    "title": "采购测试物料",
+    "requester": "当前用户",
+    "arrivalDate": "2026-08-12",
+    "purpose": "生产需求",
+    "remark": "",
+    "materials": [
+      {
+        "id": "MRmspfnyspr4846",
+        "materialId": "MI0001",
+        "materialCode": "0001",
+        "materialName": "终端机箱",
+        "model": "1T算力",
+        "manufacturer": "航易科技",
+        "unit": "个",
+        "demandQty": 1,
+        "fastestArrivalDays": "3"
+      },
+      {
+        "id": "MRmspfnysp7bkwl",
+        "materialId": "MI0002",
+        "materialCode": "0002",
+        "materialName": "AI盒子",
+        "model": "1T算力",
+        "manufacturer": "航易科技",
+        "unit": "个",
+        "demandQty": 1,
+        "fastestArrivalDays": "3"
+      },
+      {
+        "id": "MRmspfnyspg36ut",
+        "materialId": "MI0003",
+        "materialCode": "0003",
+        "materialName": "DC电源",
+        "model": "24V",
+        "manufacturer": "航易科技",
+        "unit": "个",
+        "demandQty": 1,
+        "fastestArrivalDays": "3"
+      }
+    ],
+    "status": "待处理",
+    "submitTime": "2026-08-12 09:51:24",
+    "creator": "当前用户",
+    "createTime": "2026-08-12 09:51:24",
+    "updateTime": "2026-08-12 09:51:24"
+  },
+  {
+    "requestNo": "CGSQ0004",
+    "title": "调试",
+    "requester": "当前用户",
+    "arrivalDate": "2026-08-13",
+    "purpose": "",
+    "remark": "",
+    "materials": [
+      {
+        "id": "MRmspfwzsh6ar6m",
+        "materialId": "MI0002",
+        "materialCode": "0002",
+        "materialName": "AI盒子",
+        "model": "1T算力",
+        "manufacturer": "航易科技",
+        "unit": "个",
+        "demandQty": 1,
+        "fastestArrivalDays": "3"
+      },
+      {
+        "id": "MRmspfx6agse7nn",
+        "materialId": "MI0005",
+        "materialCode": "0005",
+        "materialName": "TF卡",
+        "model": "128G",
+        "manufacturer": "闪迪",
+        "unit": "个",
+        "demandQty": 1,
+        "fastestArrivalDays": "3"
+      },
+      {
+        "id": "MRmspfx6agc0tlz",
+        "materialId": "MI0006",
+        "materialCode": "0006",
+        "materialName": "TF卡",
+        "model": "512G",
+        "manufacturer": "闪迪",
+        "unit": "个",
+        "demandQty": 1,
+        "fastestArrivalDays": "3"
+      },
+      {
+        "id": "MRmspfx6agcrtup",
+        "materialId": "MI0007",
+        "materialCode": "0007",
+        "materialName": "TF卡",
+        "model": "1T",
+        "manufacturer": "闪迪",
+        "unit": "个",
+        "demandQty": 1,
+        "fastestArrivalDays": "3"
+      },
+      {
+        "id": "MRmspfx6agwog38",
+        "materialId": "MI0009",
+        "materialCode": "0009",
+        "materialName": "通讯天线",
+        "model": "GPRS-15M-SMA",
+        "manufacturer": "航易科技",
+        "unit": "根",
+        "demandQty": 1,
+        "fastestArrivalDays": "3"
+      },
+      {
+        "id": "MRmspfx6ag6n4xo",
+        "materialId": "MI0010",
+        "materialCode": "0010",
+        "materialName": "通讯天线",
+        "model": "4G通信阀",
+        "manufacturer": "航易科技",
+        "unit": "根",
+        "demandQty": 1,
+        "fastestArrivalDays": "3"
+      },
+      {
+        "id": "MRmspfx6agqdfsx",
+        "materialId": "MI0008",
+        "materialCode": "0008",
+        "materialName": "定位天线",
+        "model": "GSG6-15M-SMA",
+        "manufacturer": "航易科技",
+        "unit": "根",
+        "demandQty": 1,
+        "fastestArrivalDays": "3"
+      },
+      {
+        "id": "MRmspfxizsw1e7k",
+        "materialId": "MI0027",
+        "materialCode": "0027",
+        "materialName": "硬盘录像机",
+        "model": "DS-7816N-Q1",
+        "manufacturer": "",
+        "unit": "台",
+        "demandQty": 1,
+        "fastestArrivalDays": "3"
+      },
+      {
+        "id": "MRmspfxizsho497",
+        "materialId": "MI0028",
+        "materialCode": "0028",
+        "materialName": "硬盘录像机",
+        "model": "DS-7816N-Q2",
+        "manufacturer": "",
+        "unit": "台",
+        "demandQty": 1,
+        "fastestArrivalDays": "3"
+      }
+    ],
+    "status": "待处理",
+    "submitTime": "2026-08-12 14:41:05",
+    "creator": "当前用户",
+    "createTime": "2026-08-12 09:59:05",
+    "updateTime": "2026-08-12 14:41:05"
+  },
+  {
+    "requestNo": "CGSQ0005",
+    "title": "测试",
+    "requester": "当前用户",
+    "arrivalDate": "2026-08-21",
+    "purpose": "生产需求",
+    "remark": "",
+    "materials": [
+      {
+        "id": "MRmspgy0u2ijiq8",
+        "materialId": "MI0001",
+        "materialCode": "0001",
+        "materialName": "终端机箱",
+        "model": "1T算力",
+        "manufacturer": "航易科技",
+        "unit": "",
+        "demandQty": 3,
+        "fastestArrivalDays": "7"
+      },
+      {
+        "id": "MRmspgy0u2jzxf6",
+        "materialId": "MI0002",
+        "materialCode": "0002",
+        "materialName": "AI盒子",
+        "model": "1T算力",
+        "manufacturer": "航易科技",
+        "unit": "个",
+        "demandQty": 4,
+        "fastestArrivalDays": "3"
+      },
+      {
+        "id": "MRmspgy0u2bzd7r",
+        "materialId": "MI0003",
+        "materialCode": "0003",
+        "materialName": "DC电源",
+        "model": "24V",
+        "manufacturer": "航易科技",
+        "unit": "个",
+        "demandQty": 4,
+        "fastestArrivalDays": "3"
+      },
+      {
+        "id": "MRmspgy0u2jgqa8",
+        "materialId": "MI0004",
+        "materialCode": "0004",
+        "materialName": "AC电源",
+        "model": "24V",
+        "manufacturer": "航易科技",
+        "unit": "个",
+        "demandQty": 4,
+        "fastestArrivalDays": "3"
+      },
+      {
+        "id": "MRmspgy0u2arlqf",
+        "materialId": "MI0005",
+        "materialCode": "0005",
+        "materialName": "TF卡",
+        "model": "128G",
+        "manufacturer": "闪迪",
+        "unit": "个",
+        "demandQty": 3,
+        "fastestArrivalDays": "3"
+      }
+    ],
+    "status": "已作废",
+    "submitTime": "2026-08-12 10:27:14",
+    "creator": "当前用户",
+    "createTime": "2026-08-12 10:27:14",
+    "updateTime": "2026-08-12 10:43:20"
+  },
+  {
+    "requestNo": "CGSQ0006",
+    "title": "5463",
+    "requester": "当前用户",
+    "arrivalDate": "2026-08-04",
+    "purpose": "生产需求",
+    "remark": "",
+    "materials": [
+      {
+        "id": "MRmspiwld7vhq55",
+        "materialId": "MI0001",
+        "materialCode": "0001",
+        "materialName": "终端机箱",
+        "model": "1T算力",
+        "manufacturer": "航易科技",
+        "unit": "",
+        "demandQty": 1,
+        "fastestArrivalDays": "7"
+      }
+    ],
+    "status": "待处理",
+    "submitTime": "2026-08-12 11:22:04",
+    "creator": "当前用户",
+    "createTime": "2026-08-12 11:22:04",
+    "updateTime": "2026-08-12 11:22:04"
+  },
+  {
+    "requestNo": "CGSQ0007",
+    "title": "采购一批物料",
+    "requester": "当前用户",
+    "arrivalDate": "2026-08-31",
+    "purpose": "生产需求",
+    "remark": "",
+    "materials": [
+      {
+        "id": "MRmspq8ulpr45kb",
+        "materialId": "MI0001",
+        "materialCode": "0001",
+        "materialName": "终端机箱",
+        "model": "1T算力",
+        "manufacturer": "航易科技",
+        "unit": "",
+        "demandQty": 1,
+        "fastestArrivalDays": "7"
+      },
+      {
+        "id": "MRmspq8ulpq71xo",
+        "materialId": "MI0002",
+        "materialCode": "0002",
+        "materialName": "AI盒子",
+        "model": "1T算力",
+        "manufacturer": "航易科技",
+        "unit": "个",
+        "demandQty": 1,
+        "fastestArrivalDays": "3"
+      }
+    ],
+    "status": "待处理",
+    "submitTime": "2026-08-12 14:47:44",
+    "creator": "当前用户",
+    "createTime": "2026-08-12 14:47:44",
+    "updateTime": "2026-08-12 14:47:44"
   }
 ]

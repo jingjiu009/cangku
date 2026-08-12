@@ -17,7 +17,7 @@ export const autoGenerateInbound = (order) => {
     demandNo: order.demandNo || '',
     requestId: order.requestId || '',
     supplierName: order.supplierName || '',
-    items: (order.items || []).map(item => ({
+    items: (order.items || []).filter(it => !it.voided).map(item => ({
       id: genId('IR'),
       materialId: item.materialId || '',
       materialCode: item.materialCode || '',
@@ -62,7 +62,7 @@ export default function PurchasePayOps({ order, mode, open, onClose, onPaid }) {
   useEffect(() => {
     if (!open) return;
     if (mode === 'upload' && order) {
-      setUploadForm({ platform: '', orderNo: '', amount: order.totalAmount || 0, imageUrl: '', remark: '' });
+      setUploadForm({ platform: '', orderNo: '', amount: (order.items || []).filter(it => !it.voided).reduce((s, it) => s + (it.subtotal || 0), 0), imageUrl: '', remark: '' });
     }
     if (mode === 'template') {
       setTempTemplate(getData('paymentTemplates')[0] || defaultTemplate);
@@ -121,8 +121,8 @@ export default function PurchasePayOps({ order, mode, open, onClose, onPaid }) {
             </div>
             <table style={{ width: '100%', borderCollapse: 'collapse', margin: '16px 0' }}>
               <thead><tr style={{ background: '#f5f5f5' }}><th style={{ border: '1px solid #333', padding: '8px' }}>序号</th><th style={{ border: '1px solid #333', padding: '8px' }}>物料名称</th><th style={{ border: '1px solid #333', padding: '8px' }}>规格型号</th><th style={{ border: '1px solid #333', padding: '8px' }}>数量</th><th style={{ border: '1px solid #333', padding: '8px' }}>单价</th><th style={{ border: '1px solid #333', padding: '8px' }}>金额</th></tr></thead>
-              <tbody>{(order.items || []).map((item, idx) => (<tr key={idx}><td style={{ border: '1px solid #333', padding: '8px', textAlign: 'center' }}>{idx + 1}</td><td style={{ border: '1px solid #333', padding: '8px' }}>{item.materialName}</td><td style={{ border: '1px solid #333', padding: '8px' }}>{item.model}</td><td style={{ border: '1px solid #333', padding: '8px', textAlign: 'center' }}>{item.purchaseQty}</td><td style={{ border: '1px solid #333', padding: '8px', textAlign: 'right' }}>¥{item.unitPrice?.toFixed(2)}</td><td style={{ border: '1px solid #333', padding: '8px', textAlign: 'right' }}>¥{item.subtotal?.toFixed(2)}</td></tr>))}</tbody>
-              <tfoot><tr><td colSpan={5} style={{ border: '1px solid #333', padding: '8px', textAlign: 'right', fontWeight: 'bold' }}>合计：</td><td style={{ border: '1px solid #333', padding: '8px', textAlign: 'right', fontWeight: 'bold' }}>¥{order.totalAmount?.toFixed(2)}</td></tr></tfoot>
+              <tbody>{(order.items || []).filter(it => !it.voided).map((item, idx) => (<tr key={idx}><td style={{ border: '1px solid #333', padding: '8px', textAlign: 'center' }}>{idx + 1}</td><td style={{ border: '1px solid #333', padding: '8px' }}>{item.materialName}</td><td style={{ border: '1px solid #333', padding: '8px' }}>{item.model}</td><td style={{ border: '1px solid #333', padding: '8px', textAlign: 'center' }}>{item.purchaseQty}</td><td style={{ border: '1px solid #333', padding: '8px', textAlign: 'right' }}>¥{item.unitPrice?.toFixed(2)}</td><td style={{ border: '1px solid #333', padding: '8px', textAlign: 'right' }}>¥{item.subtotal?.toFixed(2)}</td></tr>))}</tbody>
+              <tfoot><tr><td colSpan={5} style={{ border: '1px solid #333', padding: '8px', textAlign: 'right', fontWeight: 'bold' }}>合计：</td><td style={{ border: '1px solid #333', padding: '8px', textAlign: 'right', fontWeight: 'bold' }}>¥{(order.items || []).filter(it => !it.voided).reduce((s, it) => s + (it.subtotal || 0), 0).toFixed(2)}</td></tr></tfoot>
             </table>
             <div style={{ marginBottom: 8 }}><b>付款用途：</b>采购物料付款</div>
             {order.approveInfo && (

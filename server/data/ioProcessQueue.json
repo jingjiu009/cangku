@@ -785,5 +785,130 @@
         ]
       }
     ]
+  },
+  {
+    "id": "IQmspqb56re90fc",
+    "orderNo": "202608121449193113",
+    "direction": "出库",
+    "type": "装配领用出库",
+    "source": "装配申领",
+    "quantity": 12,
+    "applicant": "装配人员",
+    "applyTime": "2026-08-12 14:49:19",
+    "status": "待处理",
+    "items": [
+      {
+        "id": "CGY-6068",
+        "materialName": "终端主机",
+        "materialCode": "CGY-6068",
+        "attribute": "配件",
+        "unit": "个",
+        "model": "CGY-6068",
+        "manufacturer": "航易科技",
+        "qty": 1,
+        "requestQty": 1,
+        "outboundQty": 0
+      },
+      {
+        "id": "0021",
+        "materialName": "疲劳监测摄像机",
+        "materialCode": "0021",
+        "attribute": "零配件",
+        "unit": "台",
+        "model": "皮带测温摄像机",
+        "manufacturer": "-",
+        "qty": 1,
+        "requestQty": 1,
+        "outboundQty": 0
+      },
+      {
+        "id": "0022",
+        "materialName": "室内摄像机",
+        "materialCode": "0022",
+        "attribute": "零配件",
+        "unit": "台",
+        "model": "DS-2CD3325-I 2.8mm",
+        "manufacturer": "-",
+        "qty": 3,
+        "requestQty": 3,
+        "outboundQty": 0
+      },
+      {
+        "id": "0023",
+        "materialName": "室外防水摄像机",
+        "materialCode": "0023",
+        "attribute": "零配件",
+        "unit": "台",
+        "model": "DS-2CD2245CV8-L",
+        "manufacturer": "-",
+        "qty": 2,
+        "requestQty": 2,
+        "outboundQty": 0
+      },
+      {
+        "id": "SLD-EX300",
+        "materialName": "不锈钢防爆摄像机",
+        "materialCode": "SLD-EX300",
+        "attribute": "零配件",
+        "unit": "台",
+        "model": "SLD-EX300口-123",
+        "manufacturer": "-",
+        "qty": 1,
+        "requestQty": 1,
+        "outboundQty": 0
+      },
+      {
+        "id": "0027",
+        "materialName": "硬盘录像机",
+        "materialCode": "0027",
+        "attribute": "零配件",
+        "unit": "台",
+        "model": "DS-7816N-Q1",
+        "manufacturer": "海康威视",
+        "qty": 1,
+        "requestQty": 1,
+        "outboundQty": 0
+      },
+      {
+        "id": "0029",
+        "materialName": "录像机屏幕键盘鼠标",
+        "materialCode": "0029",
+        "attribute": "零配件",
+        "unit": "套",
+        "model": "AOC",
+        "manufacturer": "AOC",
+        "qty": 1,
+        "requestQty": 1,
+        "outboundQty": 0
+      },
+      {
+        "id": "0031",
+        "materialName": "硬盘",
+        "materialCode": "0031",
+        "attribute": "零配件",
+        "unit": "块",
+        "model": "4T",
+        "manufacturer": "-",
+        "qty": 1,
+        "requestQty": 1,
+        "outboundQty": 0
+      },
+      {
+        "id": "0033",
+        "materialName": "显示器",
+        "materialCode": "0033",
+        "attribute": "零配件",
+        "unit": "台",
+        "model": "22寸",
+        "manufacturer": "-",
+        "qty": 1,
+        "requestQty": 1,
+        "outboundQty": 0
+      }
+    ],
+    "implementationName": "全流程测试项目-0802",
+    "vesselNames": [
+      "0802船试测"
+    ]
   }
 ]

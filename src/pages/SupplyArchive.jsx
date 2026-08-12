@@ -1,8 +1,7 @@
 import { useState } from 'react';
-import { Table, Button, Modal, Form, Select, InputNumber, DatePicker, Input, Card, message, Space, Tag, Popconfirm } from 'antd';
+import { Table, Button, Modal, Form, Select, InputNumber, Input, Card, message, Space, Tag, Popconfirm } from 'antd';
 import { EditOutlined, DeleteOutlined, SearchOutlined } from '@ant-design/icons';
 import { getData, setData } from '../data/mockData';
-import dayjs from 'dayjs';
 
 export default function SupplyArchive() {
   const [list, setList] = useState(getData('supplyArchives'));
@@ -22,7 +21,7 @@ export default function SupplyArchive() {
 
   const handleEdit = (r) => {
     setEditing(r);
-    form.setFieldsValue({ ...r, dateRange: r.startDate && r.endDate ? [dayjs(r.startDate), dayjs(r.endDate)] : [] });
+    form.setFieldsValue({ ...r });
     setModalOpen(true);
   };
   const handleDelete = (idx) => { save(list.filter((_, i) => i !== idx)); message.success('已删除'); };
@@ -33,12 +32,9 @@ export default function SupplyArchive() {
       const record = {
         ...v,
         supplierName: supplier?.name || '',
-        startDate: v.dateRange?.[0]?.format('YYYY-MM-DD') || '',
-        endDate: v.dateRange?.[1]?.format('YYYY-MM-DD') || '',
         updater: '当前用户',
         updateTime: new Date().toLocaleDateString(),
       };
-      delete record.dateRange;
       if (editing) {
         const idx = list.findIndex(x => x.materialId === editing.materialId && x.supplierId === editing.supplierId);
         const newList = [...list]; newList[idx] = { ...editing, ...record };
@@ -48,8 +44,6 @@ export default function SupplyArchive() {
     });
   };
 
-  const isExpired = (endDate) => endDate && dayjs(endDate).isBefore(dayjs());
-
   const columns = [
     { title: '物料编码', dataIndex: 'materialId', width: 100 },
     { title: '物料名称', width: 130, render: (_, r) => materials.find(m => m.id === r.materialId)?.name || r.materialId },
@@ -58,7 +52,6 @@ export default function SupplyArchive() {
     { title: '最小起订量', dataIndex: 'minOrder', width: 100 },
     { title: '供货周期(天)', dataIndex: 'supplyDays', width: 100 },
     { title: '默认供应商', dataIndex: 'isDefault', width: 100, render: v => v ? <Tag color="blue">是</Tag> : '否' },
-    { title: '报价有效期', width: 200, render: (_, r) => <span style={{ color: isExpired(r.endDate) ? 'red' : '#333' }}>{r.startDate} ~ {r.endDate}{isExpired(r.endDate) && <Tag color="red" style={{ marginLeft: 4 }}>已过期</Tag>}</span> },
     { title: '质保(天)', dataIndex: 'warrantyDays', width: 80 },
     {
       title: '操作', width: 130, render: (_, r, idx) => (
@@ -96,7 +89,6 @@ export default function SupplyArchive() {
             <Form.Item name="isDefault" label="默认供应商" initialValue={false}><Select style={{ width: 100 }} options={[{ value: true, label: '是' }, { value: false, label: '否' }]} /></Form.Item>
             <Form.Item name="warrantyDays" label="质保期限(天)"><InputNumber min={0} style={{ width: 120 }} /></Form.Item>
           </Space>
-          <Form.Item name="dateRange" label="报价生效日期区间"><DatePicker.RangePicker /></Form.Item>
           <Space size="large">
             <Form.Item name="packageSpec" label="包装规格"><Input style={{ width: 200 }} /></Form.Item>
             <Form.Item name="badPay" label="不良赔付约定"><Input style={{ width: 250 }} /></Form.Item>
