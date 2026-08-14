@@ -11,6 +11,7 @@ export const TABLES = [
   'salesQuotations', 'productCompositions',
     'productCategories', 'productModels',
   'approvalPool', 'commissionRecords', 'manuals', 'users',
+  'implementationEvaluations',
 ];
 
 export const DEFAULTS = {
@@ -294,4 +295,5 @@ export const DEFAULTS = {
     { id: 'U007', name: '杨波', account: 'yangbo' },
     { id: 'U008', name: '吴经理', account: 'wujingli' },
   ],
+  implementationEvaluations: [],
 };

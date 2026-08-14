@@ -141,20 +141,22 @@ export default function SalesQuotation() {
   });
 
   const calcTotals = (data) => {
-    let equipment = 0, install = 0, material = 0;
+    let equipment = 0, install = 0, material = 0, drawing = 0;
     (data.vessels || []).forEach(v => {
       (v.accessories || []).forEach(a => { equipment += (a.totalPrice || 0); });
       install += parseFloat(v.installFee || 0) || 0;
       material += parseFloat(v.materialFee || 0) || 0;
+      drawing += parseFloat(v.drawingFeeQuote || 0) || 0;
     });
     // 安装费列支为公司包时，安装费报价不计入总报价/毛利
     const installInQuote = data.installFeeScope === '公司包' ? 0 : install;
-    const total = equipment + installInQuote + material;
+    const total = equipment + installInQuote + material + drawing;
     const discountRate = (data.discount || 10) / 10;
     const actual = Math.round(total * discountRate) - (data.businessFee || 0);
     data.totalEquipment = equipment;
     data.totalInstall = installInQuote;
     data.totalMaterial = material;
+    data.totalDrawing = drawing;
     data.totalPrice = total;
     data.actualPrice = actual > 0 ? actual : 0;
   };
@@ -188,7 +190,42 @@ export default function SalesQuotation() {
     const existIdx = list.findIndex(x => x.id === updated.id);
     const newList = existIdx >= 0 ? [...list.slice(0, existIdx), updated, ...list.slice(existIdx + 1)] : [...list, updated];
     save(newList);
-    message.success('已提交施工部门会签');
+    // 提交施工部门会签 → 生成实施报价评估单（同一报价单不重复生成）
+    const evals = getData('implementationEvaluations') || [];
+    if (!evals.some(e => e.quotationId === updated.id)) {
+      const newEval = {
+        id: genId('EV'),
+        evaluationNo: 'PG' + dayjs().format('YYYYMMDD') + Math.floor(Math.random() * 1000).toString().padStart(3, '0'),
+        quotationId: updated.id,
+        quotationNo: updated.quotationNo || '',
+        customerName: updated.customerName || '',
+        projectName: updated.projectName || '',
+        constructionMethod: updated.constructionMethod || '',
+        updater: updated.updater || '',
+        createTime: now,
+        bizType: '项目销售',
+        countersignType: '施工部门会签',
+        stageProduct: updated.stageProduct || false,
+        stageConstruction: updated.stageConstruction || false,
+        stageAcceptance: updated.stageAcceptance || false,
+        stageDrawing: updated.stageDrawing || false,
+        status: '待评估',
+        evaluator: '',
+        evaluateTime: '',
+        vessels: (updated.vessels || []).map(v => ({
+          id: v.id,
+          vesselName: v.vesselName || '', vesselType: v.vesselType || '', route: v.route || '',
+          grossTonnage: v.grossTonnage || '', length: v.length || '', width: v.width || '', depth: v.depth || '', passengerSeats: v.passengerSeats || '',
+          installLocation: v.installLocation || '', installEnv: v.installEnv || '', shipyard: v.shipyard || '', ownerRequirement: v.ownerRequirement || '', ccsStandard: v.ccsStandard || '',
+          productName: v.productName || '', accessories: v.accessories || [],
+          installFee: parseFloat(v.installFee) || 0, materialFee: parseFloat(v.materialFee) || 0, drawingFeeQuote: parseFloat(v.drawingFeeQuote) || 0,
+          installCostEstimate: null, materialCostEstimate: null, drawingFee: null,
+          techDrawingFile: '', installPlanFile: '', installPlanDesc: '', acceptFile: '', remark: '',
+        })),
+      };
+      setData('implementationEvaluations', [...evals, newEval]);
+    }
+    message.success('已提交施工部门会签，已生成实施报价评估单');
     setEditOpen(false);
   };
 
@@ -226,7 +263,7 @@ export default function SalesQuotation() {
       id: genId('V'), vesselName: '', vesselType: '客船', route: '', grossTonnage: '', length: '', width: '', depth: '', passengerSeats: '',
       installLocation: '', installEnv: '', ownerRequirement: '', ccsStandard: '满足',
       productName: '', annualFee: '', annualFeeDesc: '',
-      accessories: [], installFee: '', materialFee: '', drawingFee: '',
+      accessories: [], installFee: '', materialFee: '', drawingFee: '', drawingFeeQuote: '',
     };
     updateEditData('vessels', [...(editData.vessels || []), newVessel]);
   };
@@ -586,7 +623,7 @@ export default function SalesQuotation() {
                   {/* 施工费用 */}
                   <div>
                     <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 12, color: '#555', paddingBottom: 6, borderBottom: '1px solid #f0f0f0' }}>施工费用</div>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: '8px 16px' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px 16px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                         <span style={{ flex: '0 0 100px', textAlign: 'right', paddingRight: 8, color: 'rgba(0,0,0,0.88)', whiteSpace: 'nowrap' }}>安装费：</span>
                         <Input value={vessel.installFee} onChange={e => updateVessel(vessel.id, 'installFee', e.target.value)} disabled={isView} placeholder="由安装人员评估补充" style={{ flex: 1, minWidth: 0 }} />
@@ -596,8 +633,8 @@ export default function SalesQuotation() {
                         <Input value={vessel.materialFee} onChange={e => updateVessel(vessel.id, 'materialFee', e.target.value)} disabled={isView} placeholder="由安装人员评估补充" style={{ flex: 1, minWidth: 0 }} />
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <span style={{ flex: '0 0 100px', textAlign: 'right', paddingRight: 8, color: 'rgba(0,0,0,0.88)', whiteSpace: 'nowrap' }}>图纸送审费：</span>
-                        <Input value={vessel.drawingFee} onChange={e => updateVessel(vessel.id, 'drawingFee', e.target.value)} disabled={isView} placeholder="由安装人员评估补充" style={{ flex: 1, minWidth: 0 }} />
+                        <span style={{ flex: '0 0 100px', textAlign: 'right', paddingRight: 8, color: 'rgba(0,0,0,0.88)', whiteSpace: 'nowrap' }}>图纸送审费报价：</span>
+                        <Input value={vessel.drawingFeeQuote} onChange={e => updateVessel(vessel.id, 'drawingFeeQuote', e.target.value)} disabled={isView} placeholder="由安装人员评估补充" style={{ flex: 1, minWidth: 0 }} />
                       </div>
                     </div>
                   </div>

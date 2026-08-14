@@ -7,7 +7,7 @@ import {
   SearchOutlined, BarChartOutlined, HomeOutlined,
   PartitionOutlined, StockOutlined, DollarOutlined, SendOutlined, CarOutlined,
   EditOutlined, CheckOutlined, FileProtectOutlined, SolutionOutlined,
-  AppstoreAddOutlined, AuditOutlined,
+  AppstoreAddOutlined, AuditOutlined, ToolOutlined,
 } from '@ant-design/icons';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { BookOutlined, UserOutlined } from '@ant-design/icons';
@@ -41,6 +41,7 @@ const menuItems = [
       { key: '/product-composition', icon: <SolutionOutlined />, label: '产品组成表' },
       { key: '/quotation-template', icon: <FileProtectOutlined />, label: '报价模板管理' },
       { key: '/sales-quotation', icon: <FileTextOutlined />, label: '销售报价' },
+      { key: '/implementation-evaluation', icon: <ToolOutlined />, label: '实施报价评估' },
       { key: '/approval-pool', icon: <AuditOutlined />, label: '审批池' },
       { key: '/sales-implementation', icon: <EditOutlined />, label: '销售实施申请单' },
       { key: '/equipment-mailing', icon: <SendOutlined />, label: '设备邮寄' },

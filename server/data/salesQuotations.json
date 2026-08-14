@@ -1068,9 +1068,9 @@
     "customerName": "中远海运",
     "constructionMethod": "航易安装",
     "installFeeScope": "公司包",
-    "status": "待总经理审批",
+    "status": "会签完成，待提交",
     "updater": "当前用户",
-    "updateTime": "2026-08-10 16:49:52",
+    "updateTime": "2026-08-13 17:18:22",
     "projectName": "测试",
     "customerContact": "张三",
     "customerPhone": "15521238995",
@@ -1148,7 +1148,9 @@
         ],
         "installFee": "1500",
         "materialFee": "1200",
-        "drawingFee": "120"
+        "drawingFee": 0,
+        "installCostEstimate": 500,
+        "materialCostEstimate": 500
       }
     ],
     "contracts": [],
@@ -1158,6 +1160,7 @@
     "totalInstall": 0,
     "totalMaterial": 1200,
     "totalPrice": 6900,
-    "actualPrice": 6210
+    "actualPrice": 6210,
+    "totalDrawing": 0
   }
 ]

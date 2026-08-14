@@ -212,19 +212,6 @@
     "approveRemark": "同意"
   },
   {
-    "id": "APmsmzqgkquh371",
-    "approvalNo": "SP20260810872",
-    "bizType": "销售报价审批",
-    "bizId": "SQmsmzosblae2bb",
-    "summary": "中远海运-测试",
-    "applicant": "当前用户",
-    "submitTime": "2026-08-10 16:49:52",
-    "status": "待审批",
-    "approver": "",
-    "approveTime": "",
-    "approveRemark": ""
-  },
-  {
     "id": "APmspg2e5tirf63",
     "approvalNo": "CG20260812100235",
     "bizType": "采购审批",

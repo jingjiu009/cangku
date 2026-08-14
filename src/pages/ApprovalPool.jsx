@@ -305,7 +305,7 @@ export default function ApprovalPool() {
             // 公司包：安装费报价与安装成本不计入毛利（与报价审批同口径）
             const isCompany = quote.installFeeScope === '公司包';
             const equip = (qv.accessories || []).reduce((s, a) => s + (a.totalPrice || 0), 0);
-            const vesselSale = Math.round((equip + (isCompany ? 0 : (parseFloat(qv.installFee) || 0)) + (parseFloat(qv.materialFee) || 0)) * discount) / 10;
+            const vesselSale = Math.round((equip + (isCompany ? 0 : (parseFloat(qv.installFee) || 0)) + (parseFloat(qv.materialFee) || 0) + (parseFloat(qv.drawingFeeQuote) || 0)) * discount) / 10;
             const factoryTotal = (qv.accessories || []).reduce((s, a) => s + ((a.factoryPrice || 0) * (a.qty || 0)), 0);
             const implementEst = (isCompany ? 0 : (parseFloat(qv.installCostEstimate) || 0)) + (parseFloat(qv.materialCostEstimate) || 0) + (parseFloat(qv.drawingFee) || 0);
             const gross = vesselSale - factoryTotal - implementEst;
@@ -389,6 +389,46 @@ export default function ApprovalPool() {
       <div style={{ display: 'grid', gridTemplateColumns: `repeat(${columns}, 1fr)`, gap: 6 }}>{children}</div>
     </div>
   );
+  // 竖向指标行：左标签右数值，highlight 用于突出核心指标（如销售毛利）
+  const metricRow = (label, value, color, tip, highlight) => {
+    const isPositive = color === '#389e0d';
+    return (
+      <div style={{
+        display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12,
+        padding: '6px 10px', borderRadius: 6,
+        background: highlight ? (isPositive ? '#f6ffed' : '#fff1f0') : '#fafafa',
+        border: highlight ? `1px solid ${isPositive ? '#b7eb8f' : '#ffa39e'}` : '1px solid #f0f0f0',
+      }}>
+        <span style={{ fontSize: 12, color: '#595959', fontWeight: 500, whiteSpace: 'nowrap' }}>
+          {label}
+          {tip && (
+            <Tooltip title={tip}>
+              <QuestionCircleOutlined style={{ fontSize: 11, color: '#bbb', cursor: 'help', marginLeft: 3 }} />
+            </Tooltip>
+          )}
+        </span>
+        <span style={{ flex: 1, textAlign: 'right', fontSize: highlight ? 17 : 15, fontWeight: 700, color: color || '#333', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{value}</span>
+      </div>
+    );
+  };
+  // 竖向指标分组容器：浅色底卡片 + 顶部标题行 + 内部指标行竖向堆叠（flexStyle 可覆盖默认 flex: 1）
+  const metricGroupV = (title, tip, color, children, rightExtra, flexStyle) => (
+    <div style={{ flex: flexStyle || 1, display: 'flex', flexDirection: 'column', gap: 6, background: `${color}0d`, borderRadius: 10, padding: '10px 12px', border: `1px solid ${color}26` }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 2 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+          <span style={{ width: 8, height: 8, borderRadius: 4, background: color, display: 'inline-block' }} />
+          <span style={{ fontSize: 13, fontWeight: 700, color: '#333' }}>{title}</span>
+          {tip && (
+            <Tooltip title={tip}>
+              <QuestionCircleOutlined style={{ fontSize: 12, color: '#bbb', cursor: 'help' }} />
+            </Tooltip>
+          )}
+        </div>
+        {rightExtra}
+      </div>
+      {children}
+    </div>
+  );
 
   const getQuoteDesc = (q) => {
     if (!q) return null;
@@ -443,11 +483,11 @@ export default function ApprovalPool() {
     const parts = getPartRows(q);
     // 出厂价合计 = Σ(配件出厂价 × 数量)
     const factoryTotal = parts.reduce((s, r) => s + r.costTotal, 0);
-    // 原价 = 设备费 + 安装费 + 耗材费（未打折；安装费列支为公司包时安装费不计入）
+    // 原价 = 设备费 + 安装费 + 耗材费 + 图纸送审费报价（未打折；安装费列支为公司包时安装费不计入，送审费不受包型影响）
     const originalPrice = (q.vessels || []).reduce((s, v) => {
       const equip = (v.accessories || []).reduce((x, a) => x + (a.totalPrice || 0), 0);
       const install = q.installFeeScope === '公司包' ? 0 : (parseFloat(v.installFee) || 0);
-      return s + equip + install + (parseFloat(v.materialFee) || 0);
+      return s + equip + install + (parseFloat(v.materialFee) || 0) + (parseFloat(v.drawingFeeQuote) || 0);
     }, 0);
     const discount = q.discount || 10; // 折扣（如 9 = 9折）
     // 报价合计 = 原价 × 折扣
@@ -459,6 +499,11 @@ export default function ApprovalPool() {
     const installEst = (q.vessels || []).reduce((s, v) => s + (q.installFeeScope === '公司包' ? 0 : (parseFloat(v.installCostEstimate) || 0)), 0);
     const materialEst = (q.vessels || []).reduce((s, v) => s + (parseFloat(v.materialCostEstimate) || 0), 0);
     const drawingFee = (q.vessels || []).reduce((s, v) => s + (parseFloat(v.drawingFee) || 0), 0);
+    // 图纸送审费报价合计（不受公司包影响，始终计入销售额）
+    const drawingQuoteTotal = (q.vessels || []).reduce((s, v) => s + (parseFloat(v.drawingFeeQuote) || 0), 0);
+    // 图纸送审费毛利 = 报价 − 成本
+    const drawingGross = drawingQuoteTotal - drawingFee;
+    const drawingGrossRate = drawingQuoteTotal > 0 ? Math.round((drawingGross / drawingQuoteTotal) * 10000) / 100 : 0;
     // 实施成本预估 = 安装成本预估 + 耗材成本预估 + 图纸送审费
     const implementEst = installEst + materialEst + drawingFee;
     // 项目成本合计 = 设备出厂价合计 + 项目实施成本
@@ -486,7 +531,7 @@ export default function ApprovalPool() {
     const installGrossRate = installQuoteTotal > 0 ? Math.round((installGross / installQuoteTotal) * 10000) / 100 : 0;
     const materialGross = materialQuoteTotal - materialEst;
     const materialGrossRate = materialQuoteTotal > 0 ? Math.round((materialGross / materialQuoteTotal) * 10000) / 100 : 0;
-    return { originalPrice, discount, quoteTotal, businessFee, saleAmount, factoryTotal, implementEst, costTotal, gross, grossRate, purchaseTotal, equipSaleTotal, purchaseGross, purchaseGrossRate, factoryGross, factoryGrossRate, installQuoteTotal, installEstTotal, materialQuoteTotal, materialEst, installGross, installGrossRate, materialGross, materialGrossRate, installFeeScope: q.installFeeScope };
+    return { originalPrice, discount, quoteTotal, businessFee, saleAmount, factoryTotal, implementEst, costTotal, gross, grossRate, purchaseTotal, equipSaleTotal, purchaseGross, purchaseGrossRate, factoryGross, factoryGrossRate, installQuoteTotal, installEstTotal, materialQuoteTotal, materialEst, drawingFee, drawingQuoteTotal, drawingGross, drawingGrossRate, installGross, installGrossRate, materialGross, materialGrossRate, installFeeScope: q.installFeeScope };
   };
 
   const vesselColumns = [
@@ -540,7 +585,8 @@ export default function ApprovalPool() {
         { key: 'ccs', label: 'CCS标准', children: v.ccsStandard || '-' },
         { key: 'ins', label: '安装成本预估', children: v.installCostEstimate ? `${fmtMoney(v.installCostEstimate)} 元` : '-' },
         { key: 'mat', label: '耗材成本预估', children: v.materialCostEstimate ? `${fmtMoney(v.materialCostEstimate)} 元` : '-' },
-        { key: 'draw', label: '图纸送审费', children: v.drawingFee ? `${fmtMoney(v.drawingFee)} 元` : '-' },
+        { key: 'drawq', label: '图纸费报价', children: v.drawingFeeQuote ? `${fmtMoney(v.drawingFeeQuote)} 元` : '-' },
+        { key: 'draw', label: '图纸费成本', children: v.drawingFee ? `${fmtMoney(v.drawingFee)} 元` : '-' },
       ]} />
       <div style={{ fontSize: 13, fontWeight: 600, margin: '12px 0 8px' }}>产品信息（配件明细）</div>
       <Table size="small" rowKey="key" pagination={false} dataSource={getPartRowsOf(v)} columns={partColumns} scroll={{ x: 1040 }} />
@@ -654,67 +700,52 @@ export default function ApprovalPool() {
               return (
                 <>
                   <div style={{ fontSize: 14, fontWeight: 600, margin: '16px 0 8px' }}>报价信息</div>
-                  {/* 第一组：销售总额（总） */}
-                  {metricGroup('销售总额', '原价 × 折扣 − 业务费', '#1677ff', (
-                    <>
-                      {metricCard('原价 / 折扣 / 折后价', (
-                        <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 6 }}>
-                          <span style={{ fontSize: 13, fontWeight: 600, color: '#999', textDecoration: 'line-through', fontVariantNumeric: 'tabular-nums' }}>{fmtMoney(m.originalPrice)}</span>
-                          <Tag color="orange" style={{ fontSize: 11, fontWeight: 600, margin: 0 }}>{m.discount}折</Tag>
-                          <span style={{ color: '#1677ff' }}>{fmtMoney(m.quoteTotal)} 元</span>
-                        </span>
-                      ), '#1677ff', '折后价 = 原价 × 折扣；公司包时原价不含安装费')}
-                      {metricCard('业务费', `${fmtMoney(m.businessFee)} 元`)}
-                      {metricCard('实际销售额', `${fmtMoney(m.saleAmount)} 元`, '#1677ff', '实际销售额 = 折后价 − 业务费')}
-                      {metricCard('销售毛利', `${fmtMoney(m.gross)} 元`, m.gross >= 0 ? '#389e0d' : '#cf1322', '销售毛利 = 实际销售额 − 出厂价合计 − 实施成本预估')}
-                      {metricCard('销售毛利率', `${m.grossRate}% ${m.grossRate >= 0 ? '↗' : '↘'}`, m.grossRate >= 0 ? '#389e0d' : '#cf1322', '销售毛利率 = 销售毛利 ÷ 实际销售额 × 100%')}
-                    </>
-                  ))}
-                  {/* 第二组：设备毛利（分） */}
-                  {metricGroup('设备毛利', '设备销售价 − 进货价 / 出厂价', '#52c41a', (
-                    <>
-                      {metricCard('设备销售价', `${fmtMoney(m.equipSaleTotal)} 元`, '#1677ff', '设备销售价 = 设备报价合计 × 折扣')}
-                      {metricCard('进货价', `${fmtMoney(m.purchaseTotal)} 元`, undefined, '进货价 = Σ(最新入库单价 × 数量)，无入库记录按 0 计')}
-                      {metricCard('出厂价', `${fmtMoney(m.factoryTotal)} 元`)}
-                      {metricCard('进货毛利', <span>{fmtMoney(m.purchaseGross)} 元<span style={{ marginLeft: 5, fontSize: 12, fontWeight: 600, color: '#fff', background: m.purchaseGrossRate >= 0 ? '#52c41a' : '#ff4d4f', borderRadius: 4, padding: '0 5px', fontVariantNumeric: 'tabular-nums' }}>{m.purchaseGrossRate}%</span></span>, m.purchaseGross >= 0 ? '#389e0d' : '#cf1322', '进货毛利 = 设备销售价 − 进货价')}
-                      {metricCard('出厂毛利', <span>{fmtMoney(m.factoryGross)} 元<span style={{ marginLeft: 5, fontSize: 12, fontWeight: 600, color: '#fff', background: m.factoryGrossRate >= 0 ? '#52c41a' : '#ff4d4f', borderRadius: 4, padding: '0 5px', fontVariantNumeric: 'tabular-nums' }}>{m.factoryGrossRate}%</span></span>, m.factoryGross >= 0 ? '#389e0d' : '#cf1322', '出厂毛利 = 设备销售价 − 出厂价')}
-                    </>
-                  ))}
-                  {/* 第三组：安装费 / 耗材费 两个大框 */}
-                  <div style={{ display: 'flex', gap: 10, marginBottom: 6 }}>
-                    <div style={{ flex: 1, background: '#fff7e6', borderRadius: 10, padding: '10px 14px', border: '1px solid #ffd591', borderLeft: '3px solid #fa8c16' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-                          <span style={{ fontSize: 13, fontWeight: 700, color: '#ad6800' }}>安装费</span>
-                          <Tooltip title="公司包时安装费报价与成本不计入项目毛利">
-                            <QuestionCircleOutlined style={{ fontSize: 12, color: '#bbb', cursor: 'help' }} />
-                          </Tooltip>
-                        </div>
-                        {q.installFeeScope ? (
-                          <span style={{ fontSize: 12, color: '#8c8c8c' }}>
-                            安装费列支：
-                            <Tooltip title={<span>公司包：实施安装的盈亏由公司承担，不计入项目毛利和销售提成。<br />本项目包：实施安装的盈亏由本项目承担，计入项目毛利和销售提成。</span>}>
-                              <Tag color={q.installFeeScope === '公司包' ? 'orange' : 'blue'} style={{ fontSize: 12, fontWeight: 600, padding: '0 8px', margin: '0 0 0 4px' }}>{q.installFeeScope}</Tag>
-                            </Tooltip>
+                  {/* 财务指标：三列竖向卡片（销售总额 / 设备费用 / 实施费用） */}
+                  <div style={{ display: 'flex', gap: 10, marginBottom: 6, alignItems: 'stretch' }}>
+                    {metricGroupV('销售总额', '原价 × 折扣 − 业务费', '#1677ff', (
+                      <>
+                        {metricRow('原价 / 折扣 / 折后价', (
+                          <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 6 }}>
+                            <span style={{ fontSize: 13, fontWeight: 600, color: '#999', textDecoration: 'line-through', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{fmtMoney(m.originalPrice)}</span>
+                            <Tag color="orange" style={{ fontSize: 11, fontWeight: 600, margin: 0 }}>{m.discount}折</Tag>
+                            <span style={{ color: '#1677ff', whiteSpace: 'nowrap' }}>{fmtMoney(m.quoteTotal)} 元</span>
                           </span>
-                        ) : null}
-                      </div>
+                        ), '#1677ff', '折后价 = 原价 × 折扣；公司包时原价不含安装费')}
+                        {metricRow('业务费', `${fmtMoney(m.businessFee)} 元`)}
+                        {metricRow('实际销售额', `${fmtMoney(m.saleAmount)} 元`, '#1677ff', '实际销售额 = 折后价 − 业务费')}
+                        {metricRow('销售毛利', `${fmtMoney(m.gross)} 元`, m.gross >= 0 ? '#389e0d' : '#cf1322', '销售毛利 = 实际销售额 − 出厂价合计 − 实施成本预估', true)}
+                        {metricRow('销售毛利率', `${m.grossRate}% ${m.grossRate >= 0 ? '↗' : '↘'}`, m.grossRate >= 0 ? '#389e0d' : '#cf1322', '销售毛利率 = 销售毛利 ÷ 实际销售额 × 100%', true)}
+                      </>
+                    ), null, '0 0 380px')}
+                    {metricGroupV('设备费用', '设备销售价 − 进货价 / 出厂价', '#52c41a', (
+                      <>
+                        {metricRow('设备销售价', `${fmtMoney(m.equipSaleTotal)} 元`, '#1677ff', '设备销售价 = 设备报价合计 × 折扣')}
+                        {metricRow('进货价', `${fmtMoney(m.purchaseTotal)} 元`, undefined, '进货价 = Σ(最新入库单价 × 数量)，无入库记录按 0 计')}
+                        {metricRow('出厂价', `${fmtMoney(m.factoryTotal)} 元`)}
+                        {metricRow('进货毛利', <span>{fmtMoney(m.purchaseGross)} 元<span style={{ marginLeft: 5, fontSize: 12, fontWeight: 600, color: '#fff', background: m.purchaseGrossRate >= 0 ? '#52c41a' : '#ff4d4f', borderRadius: 4, padding: '0 5px', fontVariantNumeric: 'tabular-nums' }}>{m.purchaseGrossRate}%</span></span>, m.purchaseGross >= 0 ? '#389e0d' : '#cf1322', '进货毛利 = 设备销售价 − 进货价')}
+                        {metricRow('出厂毛利', <span>{fmtMoney(m.factoryGross)} 元<span style={{ marginLeft: 5, fontSize: 12, fontWeight: 600, color: '#fff', background: m.factoryGrossRate >= 0 ? '#52c41a' : '#ff4d4f', borderRadius: 4, padding: '0 5px', fontVariantNumeric: 'tabular-nums' }}>{m.factoryGrossRate}%</span></span>, m.factoryGross >= 0 ? '#389e0d' : '#cf1322', '出厂毛利 = 设备销售价 − 出厂价')}
+                      </>
+                    ), null, '0 0 300px')}
+                    {metricGroupV('实施费用', '实施成本预估 = 安装成本 + 耗材成本 + 图纸费；公司包时安装成本不计入项目毛利', '#722ed1', (
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6 }}>
-                        {metricCard('安装费报价', `${fmtMoney(m.installQuoteTotal)} 元`)}
-                        {metricCard('安装费成本', `${fmtMoney(m.installEstTotal)} 元`)}
-                        {metricCard('安装毛利', <span>{fmtMoney(m.installGross)} 元<span style={{ marginLeft: 5, fontSize: 12, fontWeight: 600, color: '#fff', background: m.installGrossRate >= 0 ? '#52c41a' : '#ff4d4f', borderRadius: 4, padding: '0 5px', fontVariantNumeric: 'tabular-nums' }}>{m.installGrossRate}%</span></span>, m.installGross >= 0 ? '#389e0d' : '#cf1322', '安装毛利 = 安装费报价 − 安装费成本')}
+                        {metricRow('安装费报价', `${fmtMoney(m.installQuoteTotal)} 元`)}
+                        {metricRow('耗材费报价', `${fmtMoney(m.materialQuoteTotal)} 元`)}
+                        {metricRow('图纸费报价', `${fmtMoney(m.drawingQuoteTotal)} 元`)}
+                        {metricRow('安装成本', `${fmtMoney(m.installEstTotal)} 元`)}
+                        {metricRow('耗材成本', `${fmtMoney(m.materialEst)} 元`)}
+                        {metricRow('图纸费成本', `${fmtMoney(m.drawingFee)} 元`)}
+                        {metricRow('安装毛利', `${fmtMoney(m.installGross)} 元`, m.installGross >= 0 ? '#389e0d' : '#cf1322', '安装毛利 = 安装费报价 − 安装成本')}
+                        {metricRow('耗材毛利', `${fmtMoney(m.materialGross)} 元`, m.materialGross >= 0 ? '#389e0d' : '#cf1322', '耗材毛利 = 耗材费报价 − 耗材成本')}
+                        {metricRow('图纸费毛利', `${fmtMoney(m.drawingGross)} 元`, m.drawingGross >= 0 ? '#389e0d' : '#cf1322', '图纸费毛利 = 图纸费报价 − 图纸费成本')}
+                        {metricRow('安装毛利率', `${m.installGrossRate}%`, m.installGrossRate >= 0 ? '#389e0d' : '#cf1322', '安装毛利率 = 安装毛利 ÷ 安装费报价 × 100%')}
+                        {metricRow('耗材毛利率', `${m.materialGrossRate}%`, m.materialGrossRate >= 0 ? '#389e0d' : '#cf1322', '耗材毛利率 = 耗材毛利 ÷ 耗材费报价 × 100%')}
+                        {metricRow('图纸费毛利率', `${m.drawingGrossRate}%`, m.drawingGrossRate >= 0 ? '#389e0d' : '#cf1322', '图纸费毛利率 = 图纸费毛利 ÷ 图纸费报价 × 100%')}
                       </div>
-                    </div>
-                    <div style={{ flex: 1, background: '#e6fffb', borderRadius: 10, padding: '10px 14px', border: '1px solid #87e8de', borderLeft: '3px solid #13c2c2' }}>
-                      <div style={{ marginBottom: 8 }}>
-                        <span style={{ fontSize: 13, fontWeight: 700, color: '#08979c' }}>耗材费</span>
-                      </div>
-                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6 }}>
-                        {metricCard('耗材费报价', `${fmtMoney(m.materialQuoteTotal)} 元`)}
-                        {metricCard('耗材成本', `${fmtMoney(m.materialEst)} 元`)}
-                        {metricCard('耗材毛利', <span>{fmtMoney(m.materialGross)} 元<span style={{ marginLeft: 5, fontSize: 12, fontWeight: 600, color: '#fff', background: m.materialGrossRate >= 0 ? '#52c41a' : '#ff4d4f', borderRadius: 4, padding: '0 5px', fontVariantNumeric: 'tabular-nums' }}>{m.materialGrossRate}%</span></span>, m.materialGross >= 0 ? '#389e0d' : '#cf1322', '耗材毛利 = 耗材费报价 − 耗材成本')}
-                      </div>
-                    </div>
+                    ), q.installFeeScope ? (
+                      <Tooltip title={<span>公司包：实施安装的盈亏由公司承担，不计入项目毛利和销售提成。<br />本项目包：实施安装的盈亏由本项目承担，计入项目毛利和销售提成。</span>}>
+                        <Tag color={q.installFeeScope === '公司包' ? 'orange' : 'blue'} style={{ fontSize: 12, fontWeight: 600, padding: '0 8px', margin: 0 }}>{q.installFeeScope}</Tag>
+                      </Tooltip>
+                    ) : null)}
                   </div>
                   <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 8 }}>船舶清单</div>
                   <Table
@@ -741,7 +772,7 @@ export default function ApprovalPool() {
                 const equip = (qv.accessories || []).reduce((s, a) => s + (a.totalPrice || 0), 0);
                 const installFee = isCompanyScope ? 0 : (parseFloat(qv.installFee) || 0);
                 const installCost = isCompanyScope ? 0 : (parseFloat(qv.installCostEstimate) || 0);
-                const vesselSale = Math.round((equip + installFee + (parseFloat(qv.materialFee) || 0)) * discount) / 10;
+                const vesselSale = Math.round((equip + installFee + (parseFloat(qv.materialFee) || 0) + (parseFloat(qv.drawingFeeQuote) || 0)) * discount) / 10;
                 const factoryTotal = (qv.accessories || []).reduce((s, a) => s + ((a.factoryPrice || 0) * (a.qty || 0)), 0);
                 const implementEst = installCost + (parseFloat(qv.materialCostEstimate) || 0) + (parseFloat(qv.drawingFee) || 0);
                 return { vesselSale, factoryTotal, implementEst, gross: vesselSale - factoryTotal - implementEst };
@@ -776,7 +807,7 @@ export default function ApprovalPool() {
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 10, marginBottom: 16 }}>
                         {metricCard('实际销售额（所选船）', `${fmtMoney(totals.sale)} 元`, '#1677ff')}
                         {metricCard('出厂价合计', `${fmtMoney(totals.factory)} 元`)}
-                        {metricCard('实施成本预估', `${fmtMoney(totals.est)} 元`, undefined, '实施成本预估 = 安装成本预估 + 耗材成本预估 + 图纸送审费')}
+                        {metricCard('实施成本预估', `${fmtMoney(totals.est)} 元`, undefined, '实施成本预估 = 安装成本预估 + 耗材成本预估 + 图纸费')}
                         {metricCard('销售毛利合计', `${fmtMoney(totals.gross)} 元`, totals.gross >= 0 ? '#52c41a' : '#ff4d4f', '销售毛利 = 实际销售额 − 出厂价合计 − 实施成本预估')}
                       </div>
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 10, marginBottom: 16 }}>

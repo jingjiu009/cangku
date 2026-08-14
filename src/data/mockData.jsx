@@ -37,6 +37,7 @@ const TABLE_MAP = {
   assemblyStock: 'assemblyStock',
   salesApplies: 'salesApplies',
   users: 'users',
+  implementationEvaluations: 'implementationEvaluations',
 };
 
 // 从后端获取所有数据，存入 localStorage 缓存

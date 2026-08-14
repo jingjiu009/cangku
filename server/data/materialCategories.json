@@ -34,7 +34,7 @@
   {
     "id": "CAT005",
     "name": "通用物料",
-    "sort": 1,
+    "sort": 3,
     "updater": "当前操作员",
     "updateTime": "2026-07-28 17:28:39"
   },
@@ -49,7 +49,7 @@
   {
     "id": "CATmrydp1r3vchi6",
     "name": "视频监控物料",
-    "sort": 3,
+    "sort": 1,
     "updater": "当前操作员",
     "updateTime": "2026-07-28 17:30:21"
   },
