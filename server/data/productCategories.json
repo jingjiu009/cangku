@@ -1,35 +1,27 @@
 [
   {
     "id": "PCAT001",
-    "name": "驾驶台视频AI监控系统",
+    "name": "驾驶台监控系统",
     "parentId": null,
     "sort": 1,
     "updater": "当前操作员",
-    "updateTime": "2026-08-02 10:00:00"
+    "updateTime": "2026-08-19 11:36:33"
   },
   {
     "id": "PCAT002",
-    "name": "江船简易版",
+    "name": "驾驶台AI监控",
     "parentId": "PCAT001",
     "sort": 1,
     "updater": "当前操作员",
-    "updateTime": "2026-08-02 10:00:00"
-  },
-  {
-    "id": "PCAT003",
-    "name": "江船基础版",
-    "parentId": "PCAT001",
-    "sort": 2,
-    "updater": "当前操作员",
-    "updateTime": "2026-08-02 10:00:00"
+    "updateTime": "2026-08-19 11:46:56"
   },
   {
     "id": "PCAT004",
-    "name": "整船视频AI监控系统",
+    "name": "船舶智能监控系统",
     "parentId": null,
     "sort": 2,
     "updater": "当前操作员",
-    "updateTime": "2026-08-02 10:00:00"
+    "updateTime": "2026-08-19 11:36:11"
   },
   {
     "id": "PCAT005",
@@ -94,5 +86,21 @@
     "sort": 5,
     "updater": "当前操作员",
     "updateTime": "2026-08-07 15:50:43"
+  },
+  {
+    "id": "PCmszjjdft4q36a",
+    "parentId": "PCmsgt8u9gkaquf",
+    "name": "珠电版",
+    "sort": 3,
+    "updater": "当前操作员",
+    "updateTime": "2026-08-19 11:37:28"
+  },
+  {
+    "id": "PCmszjjjqhmn5ad",
+    "parentId": "PCmsgt8u9gkaquf",
+    "name": "海关版",
+    "sort": 4,
+    "updater": "当前操作员",
+    "updateTime": "2026-08-19 11:37:36"
   }
 ]

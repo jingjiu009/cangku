@@ -1,12 +1,16 @@
 [
   {
     "id": "QT001",
-    "name": "船舶智能监控系统套装(6068)",
-    "category": "驾驶台视频AI监控系统",
-    "version": "江船简易版",
+    "name": "船舶智能监控系统(6068)",
     "deviceModel": "6068",
     "status": "启用",
-    "templateCategory": "视频类",
+    "annualFeeFloor": 1200,
+    "annualFeeGuide": 1800,
+    "category": "船舶智能监控系统",
+    "version": "江船基础版",
+    "type": "general",
+    "visibleScope": "all",
+    "visibleUsers": [],
     "items": [
       {
         "id": "QI001",
@@ -115,55 +119,23 @@
         "factoryPrice": 600,
         "guidePrice": 750,
         "quantity": 1
-      },
-      {
-        "id": "QI010",
-        "materialName": "不间断电源",
-        "materialCode": "0003",
-        "model": "DC电源",
-        "manufacturer": "山特",
-        "isKit": false,
-        "purchasePrice": 1000,
-        "factoryPrice": 800,
-        "guidePrice": 1000,
-        "quantity": 0
-      },
-      {
-        "id": "QI011",
-        "materialName": "信号放大器",
-        "materialCode": "0017",
-        "model": "延伸报警器",
-        "manufacturer": "",
-        "isKit": false,
-        "purchasePrice": 1000,
-        "factoryPrice": 350,
-        "guidePrice": 450,
-        "quantity": 0
-      },
-      {
-        "id": "QI012",
-        "materialName": "耗材（6068）",
-        "materialCode": "",
-        "model": "",
-        "manufacturer": "",
-        "isKit": false,
-        "purchasePrice": 0,
-        "factoryPrice": 200,
-        "guidePrice": 300,
-        "quantity": 0
       }
     ],
     "updater": "当前操作员",
-    "updateTime": "2026-08-06 08:59:25"
+    "updateTime": "2026-08-19 14:32:39"
   },
   {
     "id": "QT002",
-    "name": "阳江市客户报价（高配版）",
-    "category": "驾驶台视频AI监控系统",
-    "version": "江船基础版",
+    "name": "船舶智能监控系统（3068）",
     "deviceModel": "3068",
     "status": "启用",
-    "templateCategory": "视频类",
+    "annualFeeFloor": 1200,
+    "annualFeeGuide": 1800,
+    "category": "船舶智能监控系统",
+    "version": "江船基础版",
+    "type": "general",
+    "visibleScope": "all",
+    "visibleUsers": [],
     "items": [
       {
         "id": "QI101",
@@ -250,18 +222,6 @@
         "quantity": 1
       },
       {
-        "id": "QI108",
-        "materialName": "硬盘",
-        "materialCode": "0031",
-        "model": "4T",
-        "manufacturer": "",
-        "isKit": true,
-        "purchasePrice": 1000,
-        "factoryPrice": 450,
-        "guidePrice": 550,
-        "quantity": 1
-      },
-      {
         "id": "QI109",
         "materialName": "显示器",
         "materialCode": "0033",
@@ -272,55 +232,23 @@
         "factoryPrice": 600,
         "guidePrice": 750,
         "quantity": 1
-      },
-      {
-        "id": "QI110",
-        "materialName": "不间断电源",
-        "materialCode": "0003",
-        "model": "DC电源",
-        "manufacturer": "山特",
-        "isKit": false,
-        "purchasePrice": 1000,
-        "factoryPrice": 800,
-        "guidePrice": 1000,
-        "quantity": 0
-      },
-      {
-        "id": "QI111",
-        "materialName": "信号放大器",
-        "materialCode": "0017",
-        "model": "延伸报警器",
-        "manufacturer": "",
-        "isKit": false,
-        "purchasePrice": 1000,
-        "factoryPrice": 350,
-        "guidePrice": 450,
-        "quantity": 0
-      },
-      {
-        "id": "QI112",
-        "materialName": "耗材（3068）",
-        "materialCode": "",
-        "model": "",
-        "manufacturer": "",
-        "isKit": false,
-        "purchasePrice": 0,
-        "factoryPrice": 180,
-        "guidePrice": 280,
-        "quantity": 0
       }
     ],
     "updater": "当前操作员",
-    "updateTime": "2026-08-06 08:59:39"
+    "updateTime": "2026-08-19 17:12:49"
   },
   {
     "id": "QT003",
-    "name": "船舶油耗监控套装(3068)",
-    "category": "油耗监控系统",
-    "version": "整船存油量监控",
+    "name": "船舶智能监控系统(3068-1T)",
     "deviceModel": "3068",
     "status": "启用",
-    "templateCategory": "油耗类",
+    "annualFeeFloor": 1200,
+    "annualFeeGuide": 1800,
+    "category": "船舶智能监控系统",
+    "version": "江船专业版",
+    "type": "general",
+    "visibleScope": "all",
+    "visibleUsers": [],
     "items": [
       {
         "id": "QI201",
@@ -332,18 +260,6 @@
         "purchasePrice": 1000,
         "factoryPrice": 2500,
         "guidePrice": 3200,
-        "quantity": 1
-      },
-      {
-        "id": "QI202",
-        "materialName": "液位计",
-        "materialCode": "0026",
-        "model": "不锈钢防爆摄像机",
-        "manufacturer": "",
-        "isKit": true,
-        "purchasePrice": 1000,
-        "factoryPrice": 1200,
-        "guidePrice": 1500,
         "quantity": 1
       },
       {
@@ -366,22 +282,96 @@
         "manufacturer": "",
         "isKit": false,
         "purchasePrice": 1000,
-        "factoryPrice": 350,
-        "guidePrice": 450,
+        "factoryPrice": 1650,
+        "guidePrice": 1800,
+        "quantity": 0
+      },
+      {
+        "id": "QImszjn0uximwjk",
+        "materialId": "MI0021",
+        "materialName": "皮带测温摄像机",
+        "materialCode": "0021",
+        "categoryName": "摄像头",
+        "model": "",
+        "manufacturer": "",
+        "isKit": true,
+        "purchasePrice": "1000",
+        "factoryPrice": 1200,
+        "guidePrice": 1800,
+        "quantity": 0
+      },
+      {
+        "id": "QImszjn0uyllv3g",
+        "materialId": "MI0023",
+        "materialName": "室外防水摄像机",
+        "materialCode": "0023",
+        "categoryName": "摄像头",
+        "model": "DS-2CD2245CV8-L",
+        "manufacturer": "",
+        "isKit": true,
+        "purchasePrice": "1000",
+        "factoryPrice": 1200,
+        "guidePrice": 1800,
+        "quantity": 0
+      },
+      {
+        "id": "QImszjn0uy6vblj",
+        "materialId": "MI0027",
+        "materialName": "硬盘录像机",
+        "materialCode": "0027",
+        "categoryName": "录像机",
+        "model": "DS-7816N-Q1",
+        "manufacturer": "",
+        "isKit": true,
+        "purchasePrice": "1000",
+        "factoryPrice": 1200,
+        "guidePrice": 1900,
+        "quantity": 0
+      },
+      {
+        "id": "QImszjn0uyr5sde",
+        "materialId": "MI0012",
+        "materialName": "喇叭",
+        "materialCode": "0012",
+        "categoryName": "喇叭",
+        "model": "G-4K",
+        "manufacturer": "",
+        "isKit": true,
+        "purchasePrice": "1000",
+        "factoryPrice": 1100,
+        "guidePrice": 1500,
+        "quantity": 0
+      },
+      {
+        "id": "QImszjn0uykrzi5",
+        "materialId": "MI0033",
+        "materialName": "显示器",
+        "materialCode": "0033",
+        "categoryName": "显示器",
+        "model": "22寸",
+        "manufacturer": "",
+        "isKit": true,
+        "purchasePrice": "1000",
+        "factoryPrice": 1100,
+        "guidePrice": 1600,
         "quantity": 0
       }
     ],
     "updater": "当前操作员",
-    "updateTime": "2026-08-06 09:01:17"
+    "updateTime": "2026-08-19 14:32:50"
   },
   {
     "id": "QT004",
-    "name": "阳江市客户报价（标准版）",
-    "category": "驾驶台视频AI监控系统",
-    "version": "江船简易版",
-    "deviceModel": "6068",
+    "name": "货舱监控系统（一体机）",
     "status": "启用",
-    "templateCategory": "视频类",
+    "deviceModel": "6068",
+    "annualFeeFloor": 1200,
+    "annualFeeGuide": 1800,
+    "category": "货舱视频监控系统",
+    "version": "单镜头一体机（AI版）",
+    "type": "general",
+    "visibleScope": "all",
+    "visibleUsers": [],
     "items": [
       {
         "id": "QImsgt2ronpp2ro",
@@ -541,16 +531,20 @@
       }
     ],
     "updater": "当前操作员",
-    "updateTime": "2026-08-06 09:03:39"
+    "updateTime": "2026-08-19 11:50:30"
   },
   {
     "id": "QT005",
-    "name": "货舱监控-珠电定制版",
-    "category": "货舱视频监控系统",
-    "version": "多镜头分体机（基础版）",
-    "deviceModel": "6168",
+    "name": "货舱监控系统（分体机）",
     "status": "启用",
-    "templateCategory": "视频类",
+    "deviceModel": "6168",
+    "annualFeeFloor": 1200,
+    "annualFeeGuide": 1800,
+    "category": "货舱视频监控系统",
+    "version": "珠电版",
+    "type": "general",
+    "visibleScope": "all",
+    "visibleUsers": [],
     "items": [
       {
         "id": "QI401",
@@ -698,30 +692,21 @@
       }
     ],
     "updater": "当前操作员",
-    "updateTime": "2026-08-06 09:03:53"
+    "updateTime": "2026-08-19 11:50:26"
   },
   {
     "id": "QTmsfti1g81gu2b",
-    "name": "5068终端主机",
-    "category": "驾驶台视频AI监控系统",
-    "version": "江船简易版",
+    "name": "船舶智能监控系统（5068）",
     "deviceModel": "5068",
     "status": "启用",
-    "templateCategory": "视频类",
+    "annualFeeFloor": 1200,
+    "annualFeeGuide": 1800,
+    "category": "船舶智能监控系统",
+    "version": "江船专业版",
+    "type": "general",
+    "visibleScope": "all",
+    "visibleUsers": [],
     "items": [
-      {
-        "id": "QImsfth45xnqgzv",
-        "materialId": "",
-        "materialName": "终端主机",
-        "materialCode": "CGY-6068",
-        "model": "CGY-6068",
-        "manufacturer": "航易科技",
-        "isKit": true,
-        "purchasePrice": 0,
-        "factoryPrice": 0,
-        "guidePrice": 0,
-        "quantity": 1
-      },
       {
         "id": "QImsfth45xupkry",
         "materialId": "MI0021",
@@ -731,8 +716,8 @@
         "manufacturer": "",
         "isKit": true,
         "purchasePrice": "1000",
-        "factoryPrice": 0,
-        "guidePrice": 0,
+        "factoryPrice": 1800,
+        "guidePrice": 2000,
         "quantity": 1
       },
       {
@@ -744,8 +729,8 @@
         "manufacturer": "",
         "isKit": true,
         "purchasePrice": "1000",
-        "factoryPrice": 0,
-        "guidePrice": 0,
+        "factoryPrice": 1800,
+        "guidePrice": 2000,
         "quantity": 1
       },
       {
@@ -757,8 +742,8 @@
         "manufacturer": "",
         "isKit": true,
         "purchasePrice": "1000",
-        "factoryPrice": 0,
-        "guidePrice": 0,
+        "factoryPrice": 1800,
+        "guidePrice": 2000,
         "quantity": 1
       },
       {
@@ -770,8 +755,8 @@
         "manufacturer": "",
         "isKit": true,
         "purchasePrice": 0,
-        "factoryPrice": 0,
-        "guidePrice": 0,
+        "factoryPrice": 1800,
+        "guidePrice": 2000,
         "quantity": 1
       },
       {
@@ -783,8 +768,8 @@
         "manufacturer": "海康威视",
         "isKit": true,
         "purchasePrice": "1000",
-        "factoryPrice": 0,
-        "guidePrice": 0,
+        "factoryPrice": 1800,
+        "guidePrice": 2000,
         "quantity": 0
       },
       {
@@ -796,8 +781,8 @@
         "manufacturer": "AOC",
         "isKit": true,
         "purchasePrice": "1000",
-        "factoryPrice": 0,
-        "guidePrice": 0,
+        "factoryPrice": 1800,
+        "guidePrice": 2000,
         "quantity": 0
       },
       {
@@ -809,8 +794,8 @@
         "manufacturer": "",
         "isKit": true,
         "purchasePrice": "1000",
-        "factoryPrice": 0,
-        "guidePrice": 0,
+        "factoryPrice": 1800,
+        "guidePrice": 2000,
         "quantity": 0
       },
       {
@@ -822,60 +807,68 @@
         "manufacturer": "",
         "isKit": true,
         "purchasePrice": "1000",
+        "factoryPrice": 1800,
+        "guidePrice": 2000,
+        "quantity": 0
+      },
+      {
+        "id": "QImszp8jbdjbxqw",
+        "materialId": "MImszog3k06oreb",
+        "materialName": "终端主机（5068）",
+        "materialCode": "0036",
+        "categoryName": "终端主机",
+        "model": "CGY-5068",
+        "manufacturer": "航易科技",
+        "isKit": true,
+        "purchasePrice": "5000",
+        "factoryPrice": 9000,
+        "guidePrice": 15000,
+        "quantity": 0
+      },
+      {
+        "id": "QImszvjs91y7yi2",
+        "materialId": "MImszppgfjp7w1e",
+        "materialName": "室内摄像机",
+        "materialCode": "0040",
+        "categoryName": "摄像机",
+        "model": "海康",
+        "manufacturer": "航易科技",
+        "isKit": true,
+        "purchasePrice": "600",
         "factoryPrice": 0,
         "guidePrice": 0,
         "quantity": 0
       },
       {
-        "id": "QImsfth45xmpumb",
-        "materialId": "MI0003",
-        "materialName": "不间断电源",
-        "materialCode": "0003",
-        "model": "DC电源",
-        "manufacturer": "山特",
-        "isKit": false,
-        "purchasePrice": "1000",
+        "id": "QImszvjs9174aoc",
+        "materialId": "MImszpw71b7bg6p",
+        "materialName": "室内摄像机",
+        "materialCode": "0042",
+        "categoryName": "摄像机",
+        "model": "天地伟业",
+        "manufacturer": "航易科技",
+        "isKit": true,
+        "purchasePrice": "400",
         "factoryPrice": 0,
         "guidePrice": 0,
-        "quantity": 1
-      },
-      {
-        "id": "QImsfth45x8ii9s",
-        "materialId": "MI0017",
-        "materialName": "信号放大器",
-        "materialCode": "0017",
-        "model": "延伸报警器",
-        "manufacturer": "",
-        "isKit": false,
-        "purchasePrice": "1000",
-        "factoryPrice": 0,
-        "guidePrice": 0,
-        "quantity": 1
-      },
-      {
-        "id": "QImsfth45xvjp02",
-        "materialId": "",
-        "materialName": "耗材（6068）",
-        "materialCode": "",
-        "model": "",
-        "manufacturer": "",
-        "isKit": false,
-        "purchasePrice": 0,
-        "factoryPrice": 0,
-        "guidePrice": 0,
-        "quantity": 1
+        "quantity": 0
       }
     ],
     "updater": "当前操作员",
-    "updateTime": "2026-08-06 09:03:16"
+    "updateTime": "2026-08-19 17:13:57"
   },
   {
     "id": "QTmsinexwxmbyfp",
     "name": "值班室监控系统",
-    "category": "值班室监控系统",
     "deviceModel": "值班室监控",
     "status": "启用",
-    "templateCategory": "视频类",
+    "annualFeeFloor": 1200,
+    "annualFeeGuide": 1800,
+    "category": "值班室监控系统",
+    "version": "",
+    "type": "general",
+    "visibleScope": "all",
+    "visibleUsers": [],
     "items": [
       {
         "id": "QImsindy9ra6kaz",
@@ -1061,133 +1054,16 @@
       }
     ],
     "updater": "当前操作员",
-    "updateTime": "2026-08-07 15:53:54"
-  },
-  {
-    "id": "QTmsip9z2su8a8k",
-    "name": "测试产品",
-    "category": "驾驶台视频AI监控系统",
-    "version": "江船简易版",
-    "deviceModel": "3068",
-    "status": "启用",
-    "templateCategory": "视频类",
-    "items": [
-      {
-        "id": "QImsip8z3no0pol",
-        "materialId": "",
-        "materialName": "终端主机",
-        "materialCode": "CGY-6068",
-        "model": "CGY-6068",
-        "manufacturer": "航易科技",
-        "isKit": true,
-        "purchasePrice": 0,
-        "factoryPrice": 0,
-        "guidePrice": 0,
-        "quantity": 1
-      },
-      {
-        "id": "QImsip8z3nrb9cq",
-        "materialId": "MI0021",
-        "materialName": "疲劳监测摄像机",
-        "materialCode": "0021",
-        "model": "皮带测温摄像机",
-        "manufacturer": "",
-        "isKit": true,
-        "purchasePrice": "1000",
-        "factoryPrice": 0,
-        "guidePrice": 0,
-        "quantity": 1
-      },
-      {
-        "id": "QImsip8z3nza3nb",
-        "materialId": "MI0022",
-        "materialName": "室内摄像机",
-        "materialCode": "0022",
-        "model": "DS-2CD3325-I 2.8mm",
-        "manufacturer": "",
-        "isKit": true,
-        "purchasePrice": "1000",
-        "factoryPrice": 0,
-        "guidePrice": 0,
-        "quantity": 1
-      },
-      {
-        "id": "QImsip8z3n3r3r0",
-        "materialId": "MI0023",
-        "materialName": "室外防水摄像机",
-        "materialCode": "0023",
-        "model": "DS-2CD2245CV8-L",
-        "manufacturer": "",
-        "isKit": true,
-        "purchasePrice": "1000",
-        "factoryPrice": 0,
-        "guidePrice": 0,
-        "quantity": 1
-      },
-      {
-        "id": "QImsip8z3nfpocb",
-        "materialId": "MI0027",
-        "materialName": "硬盘录像机",
-        "materialCode": "0027",
-        "model": "DS-7816N-Q1",
-        "manufacturer": "海康威视",
-        "isKit": true,
-        "purchasePrice": "1000",
-        "factoryPrice": 0,
-        "guidePrice": 0,
-        "quantity": 1
-      },
-      {
-        "id": "QImsip8z3nnmreg",
-        "materialId": "MI0003",
-        "materialName": "不间断电源",
-        "materialCode": "0003",
-        "model": "DC电源",
-        "manufacturer": "山特",
-        "isKit": false,
-        "purchasePrice": "1000",
-        "factoryPrice": 0,
-        "guidePrice": 0,
-        "quantity": 1
-      },
-      {
-        "id": "QImsip8z3nrgius",
-        "materialId": "MI0017",
-        "materialName": "信号放大器",
-        "materialCode": "0017",
-        "model": "延伸报警器",
-        "manufacturer": "",
-        "isKit": false,
-        "purchasePrice": "1000",
-        "factoryPrice": 0,
-        "guidePrice": 0,
-        "quantity": 1
-      },
-      {
-        "id": "QImsip8z3n9k76i",
-        "materialId": "MI0005",
-        "materialName": "TF卡",
-        "materialCode": "0005",
-        "model": "128G",
-        "manufacturer": "闪迪",
-        "isKit": true,
-        "purchasePrice": "1000",
-        "factoryPrice": 0,
-        "guidePrice": 0,
-        "quantity": 1
-      }
-    ],
-    "updater": "当前操作员",
-    "updateTime": "2026-08-07 16:46:02"
+    "updateTime": "2026-08-19 14:32:14"
   },
   {
     "id": "QTmssjp7l07mnvn",
-    "name": "通用",
-    "deviceModel": "3068",
+    "name": "驾驶台监控系统",
     "status": "启用",
-    "category": "驾驶台视频AI监控系统",
-    "version": "江船简易版",
-    "templateCategory": "视频类",
+    "deviceModel": "3068",
+    "category": "驾驶台监控系统",
+    "version": "驾驶台AI监控",
+    "type": "general",
     "visibleScope": "all",
     "visibleUsers": [],
     "items": [
@@ -1245,6 +1121,178 @@
       }
     ],
     "updater": "当前操作员",
-    "updateTime": "2026-08-14 14:07:37"
+    "updateTime": "2026-08-19 11:50:35"
+  },
+  {
+    "id": "QTmszilaq356a04",
+    "name": "海峰项目定制",
+    "status": "启用",
+    "annualFeeFloor": 1200,
+    "annualFeeGuide": 1800,
+    "category": "",
+    "version": "",
+    "type": "custom",
+    "visibleScope": "all",
+    "visibleUsers": [],
+    "items": [
+      {
+        "id": "QImszpxrqpns081",
+        "materialId": "MI0002",
+        "materialName": "终端主机（3068-128g）",
+        "materialCode": "0002",
+        "categoryName": "终端主机",
+        "model": "128g",
+        "manufacturer": "航易科技",
+        "purchasePrice": "1000",
+        "factoryPrice": 5000,
+        "guidePrice": 10000,
+        "quantity": 0
+      },
+      {
+        "id": "QImszpxrqpeb3ky",
+        "materialId": "MIms8op10mysg8i",
+        "materialName": "终端主机（3068-1T）",
+        "materialCode": "0036",
+        "categoryName": "终端主机",
+        "model": "DS-2CD2T46FWDA3-IS",
+        "manufacturer": "航易科技",
+        "purchasePrice": "2000",
+        "factoryPrice": 5000,
+        "guidePrice": 10000,
+        "quantity": 0
+      },
+      {
+        "id": "QImszpxrqprkvzd",
+        "materialId": "MImszog3k06oreb",
+        "materialName": "终端主机（5068）",
+        "materialCode": "0036",
+        "categoryName": "终端主机",
+        "model": "CGY-5068",
+        "manufacturer": "航易科技",
+        "purchasePrice": "5000",
+        "factoryPrice": 5000,
+        "guidePrice": 10000,
+        "quantity": 0
+      },
+      {
+        "id": "QImszpxrqpp9kyh",
+        "materialId": "MImszogvhk42cqd",
+        "materialName": "终端主机（6068）",
+        "materialCode": "0037",
+        "categoryName": "终端主机",
+        "model": "DS-2CD2T46FWDA3-IS",
+        "manufacturer": "航易科技",
+        "purchasePrice": "6000",
+        "factoryPrice": 5000,
+        "guidePrice": 10000,
+        "quantity": 0
+      },
+      {
+        "id": "QImszpxrqpnr8yb",
+        "materialId": "MImszohuogj5vfk",
+        "materialName": "驾驶台主机",
+        "materialCode": "0038",
+        "categoryName": "终端主机",
+        "model": "B-A6L",
+        "manufacturer": "航易科技",
+        "purchasePrice": "6000",
+        "factoryPrice": 5000,
+        "guidePrice": 10000,
+        "quantity": 0
+      },
+      {
+        "id": "QImszpxrqp2374q",
+        "materialId": "MImszporpb6nvn1",
+        "materialName": "疲劳监测摄像机",
+        "materialCode": "0039",
+        "categoryName": "摄像机",
+        "model": "",
+        "manufacturer": "航易科技",
+        "purchasePrice": "400",
+        "factoryPrice": 5000,
+        "guidePrice": 10000,
+        "quantity": 0
+      },
+      {
+        "id": "QImszpxrqpg8drr",
+        "materialId": "MImszppgfjp7w1e",
+        "materialName": "室内摄像机",
+        "materialCode": "0040",
+        "categoryName": "摄像机",
+        "model": "海康",
+        "manufacturer": "航易科技",
+        "purchasePrice": "600",
+        "factoryPrice": 5000,
+        "guidePrice": 10000,
+        "quantity": 0
+      },
+      {
+        "id": "QImszpxrqpt1rbq",
+        "materialId": "MImszpq3fi12sgy",
+        "materialName": "室外防水摄像机",
+        "materialCode": "0041",
+        "categoryName": "摄像机",
+        "model": "",
+        "manufacturer": "",
+        "purchasePrice": "800",
+        "factoryPrice": 5000,
+        "guidePrice": 10000,
+        "quantity": 0
+      },
+      {
+        "id": "QImszpxrqpxhlrs",
+        "materialId": "MImszpw71b7bg6p",
+        "materialName": "室内摄像机",
+        "materialCode": "0042",
+        "categoryName": "摄像机",
+        "model": "天地伟业",
+        "manufacturer": "航易科技",
+        "purchasePrice": "400",
+        "factoryPrice": 5000,
+        "guidePrice": 10000,
+        "quantity": 0
+      },
+      {
+        "id": "QImszpxrqphkjc2",
+        "materialId": "MI0027",
+        "materialName": "硬盘录像机",
+        "materialCode": "0027",
+        "categoryName": "录像机",
+        "model": "DS-7816N-Q1",
+        "manufacturer": "",
+        "purchasePrice": "1000",
+        "factoryPrice": 5000,
+        "guidePrice": 10000,
+        "quantity": 0
+      },
+      {
+        "id": "QImszpxrqpas1y9",
+        "materialId": "MI0028",
+        "materialName": "硬盘录像机",
+        "materialCode": "0028",
+        "categoryName": "录像机",
+        "model": "DS-7816N-Q2",
+        "manufacturer": "",
+        "purchasePrice": "1000",
+        "factoryPrice": 5000,
+        "guidePrice": 10000,
+        "quantity": 0
+      },
+      {
+        "id": "QImszpxrqp4hx1b",
+        "materialId": "MI0033",
+        "materialName": "显示器",
+        "materialCode": "0033",
+        "categoryName": "显示器",
+        "model": "22寸",
+        "manufacturer": "",
+        "purchasePrice": "1000",
+        "factoryPrice": 5000,
+        "guidePrice": 10000,
+        "quantity": 0
+      }
+    ],
+    "updater": "当前操作员",
+    "updateTime": "2026-08-19 17:24:01"
   }
 ]

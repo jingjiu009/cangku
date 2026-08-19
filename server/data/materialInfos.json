@@ -1,50 +1,13 @@
 [
   {
-    "id": "MI0001",
+    "id": "MI0002",
     "categoryName": "终端主机",
-    "name": "终端机箱",
-    "attribute": "零配件",
-    "model": "1T算力",
+    "name": "终端主机（3068-128g）",
+    "attribute": "半成品",
+    "model": "128g",
     "version": "V1.0",
     "status": "启用",
     "warningQty": 0,
-    "code": "0001",
-    "manufacturer": "",
-    "manufacturerShort": "航易科技",
-    "suppliers": [
-      {
-        "id": "S002",
-        "name": "闪迪",
-        "contact": "王五",
-        "phone": "15893635227",
-        "address": "深圳南山创业园",
-        "quote": "900",
-        "deliveryDays": "7",
-        "quoteValidUntil": "2026-09-30"
-      },
-      {
-        "id": "Smspg512g3yvfb",
-        "name": "深圳市闪迪科技有限公司",
-        "contact": "王五",
-        "phone": "15893635227",
-        "address": "深圳南山创业园",
-        "quote": "",
-        "purchaseUrl": "",
-        "deliveryDays": "7"
-      }
-    ],
-    "updater": "当前操作员",
-    "updateTime": "2026-08-12 10:05:01"
-  },
-  {
-    "id": "MI0002",
-    "categoryName": "终端主机",
-    "name": "AI盒子",
-    "attribute": "零配件",
-    "model": "1T算力",
-    "version": "V1.0",
-    "unit": "个",
-    "status": "启用",
     "code": "0002",
     "manufacturer": "",
     "manufacturerShort": "航易科技",
@@ -81,8 +44,7 @@
       }
     ],
     "updater": "当前操作员",
-    "updateTime": "2026-07-31 11:08:08",
-    "fileList": []
+    "updateTime": "2026-08-19 13:53:27"
   },
   {
     "id": "MI0003",
@@ -1671,12 +1633,12 @@
   {
     "id": "MIms8op10mysg8i",
     "categoryName": "终端主机",
-    "name": "货舱监控主控箱",
-    "attribute": "成品",
+    "name": "终端主机（3068-1T）",
+    "attribute": "半成品",
     "model": "DS-2CD2T46FWDA3-IS",
     "version": "V2.0",
-    "unit": "台",
     "status": "启用",
+    "warningQty": 0,
     "code": "0036",
     "manufacturer": "广州市航易科技有限公司",
     "manufacturerShort": "航易科技",
@@ -1693,7 +1655,192 @@
       }
     ],
     "updater": "当前操作员",
-    "updateTime": "2026-07-31 17:11:19",
-    "fileList": []
+    "updateTime": "2026-08-19 13:53:56"
+  },
+  {
+    "id": "MImszog3k06oreb",
+    "categoryName": "终端主机",
+    "name": "终端主机（5068）",
+    "attribute": "半成品",
+    "model": "CGY-5068",
+    "version": "V2.0",
+    "status": "启用",
+    "warningQty": 0,
+    "code": "0036",
+    "manufacturer": "广州市航易科技有限公司",
+    "manufacturerShort": "航易科技",
+    "suppliers": [
+      {
+        "id": "Smszofuneedcgl",
+        "name": "广州市航易信息科技有限公司",
+        "contact": "罗永福",
+        "phone": "15569698888",
+        "address": "黄埔大道88号",
+        "quote": "5000",
+        "purchaseUrl": "",
+        "deliveryDays": "1"
+      }
+    ],
+    "updater": "当前操作员",
+    "updateTime": "2026-08-19 14:16:43"
+  },
+  {
+    "id": "MImszogvhk42cqd",
+    "categoryName": "终端主机",
+    "name": "终端主机（6068）",
+    "attribute": "半成品",
+    "model": "DS-2CD2T46FWDA3-IS",
+    "version": "V1.0",
+    "status": "启用",
+    "warningQty": 0,
+    "code": "0037",
+    "manufacturer": "广州市航易科技有限公司",
+    "manufacturerShort": "航易科技",
+    "suppliers": [
+      {
+        "id": "Smszogs2af35ng",
+        "name": "广州市航易信息科技有限公司",
+        "contact": "罗永福",
+        "phone": "15569698888",
+        "address": "黄埔大道88号",
+        "quote": "6000",
+        "purchaseUrl": "",
+        "deliveryDays": "1"
+      }
+    ],
+    "updater": "当前操作员",
+    "updateTime": "2026-08-19 13:55:29"
+  },
+  {
+    "id": "MImszohuogj5vfk",
+    "categoryName": "终端主机",
+    "name": "驾驶台主机",
+    "attribute": "半成品",
+    "model": "B-A6L",
+    "version": "V2.0",
+    "status": "启用",
+    "warningQty": 0,
+    "code": "0038",
+    "manufacturer": "广州市航易科技有限公司",
+    "manufacturerShort": "航易科技",
+    "suppliers": [
+      {
+        "id": "Smszohqoawotf1",
+        "name": "广州市航易信息科技有限公司",
+        "contact": "罗永福",
+        "phone": "15569698888",
+        "address": "黄埔大道88号",
+        "quote": "6000",
+        "purchaseUrl": "",
+        "deliveryDays": "1"
+      }
+    ],
+    "updater": "当前操作员",
+    "updateTime": "2026-08-19 13:56:33"
+  },
+  {
+    "id": "MImszporpb6nvn1",
+    "categoryName": "摄像机",
+    "name": "疲劳监测摄像机",
+    "attribute": "零配件",
+    "version": "V1.0",
+    "status": "启用",
+    "warningQty": 0,
+    "code": "0039",
+    "manufacturer": "广州市航易科技有限公司",
+    "manufacturerShort": "航易科技",
+    "suppliers": [
+      {
+        "id": "Smszpooddyic11",
+        "name": "广州海康威视数字技术有限公司",
+        "contact": "李四",
+        "phone": "15893635227",
+        "address": "广州黄埔香雪大道11号",
+        "quote": "400",
+        "purchaseUrl": "",
+        "deliveryDays": "3"
+      }
+    ],
+    "updater": "当前操作员",
+    "updateTime": "2026-08-19 14:29:37"
+  },
+  {
+    "id": "MImszppgfjp7w1e",
+    "categoryName": "摄像机",
+    "name": "室内摄像机",
+    "attribute": "零配件",
+    "model": "海康",
+    "version": "V1.0",
+    "status": "启用",
+    "warningQty": 0,
+    "code": "0040",
+    "manufacturer": "广州市航易科技有限公司",
+    "manufacturerShort": "航易科技",
+    "suppliers": [
+      {
+        "id": "Smszppcldntuni",
+        "name": "广州海康威视数字技术有限公司",
+        "contact": "李四",
+        "phone": "15893635227",
+        "address": "广州黄埔香雪大道11号",
+        "quote": "600",
+        "purchaseUrl": "",
+        "deliveryDays": "3"
+      }
+    ],
+    "updater": "当前操作员",
+    "updateTime": "2026-08-19 14:34:45"
+  },
+  {
+    "id": "MImszpq3fi12sgy",
+    "categoryName": "摄像机",
+    "name": "室外防水摄像机",
+    "attribute": "零配件",
+    "version": "V2.0",
+    "status": "启用",
+    "warningQty": 0,
+    "code": "0041",
+    "manufacturer": "广州市航易科技有限公司",
+    "suppliers": [
+      {
+        "id": "Smszpq09trx86j",
+        "name": "广州海康威视数字技术有限公司",
+        "contact": "李四",
+        "phone": "15893635227",
+        "address": "广州黄埔香雪大道11号",
+        "quote": "800",
+        "purchaseUrl": "",
+        "deliveryDays": "3"
+      }
+    ],
+    "updater": "当前操作员",
+    "updateTime": "2026-08-19 14:30:39"
+  },
+  {
+    "id": "MImszpw71b7bg6p",
+    "categoryName": "摄像机",
+    "name": "室内摄像机",
+    "attribute": "半成品",
+    "model": "天地伟业",
+    "version": "V1.0",
+    "status": "启用",
+    "warningQty": 0,
+    "code": "0042",
+    "manufacturer": "广州市航易科技有限公司",
+    "manufacturerShort": "航易科技",
+    "suppliers": [
+      {
+        "id": "Smszpwco0dzxs2",
+        "name": "天地伟业",
+        "contact": "张三",
+        "address": "海珠",
+        "phone": "15521237885",
+        "quote": "400",
+        "deliveryDays": "3",
+        "purchaseUrl": ""
+      }
+    ],
+    "updater": "当前操作员",
+    "updateTime": "2026-08-19 14:35:56"
   }
 ]

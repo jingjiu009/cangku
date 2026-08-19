@@ -48,26 +48,26 @@
   },
   {
     "id": "CATmrydp1r3vchi6",
-    "name": "视频监控物料",
+    "name": "摄像机",
     "sort": 1,
     "updater": "当前操作员",
-    "updateTime": "2026-07-28 17:30:21"
+    "updateTime": "2026-08-19 13:47:24"
   },
   {
     "id": "CATmrydpc3k6lyb8",
     "parentId": "CATmrydp1r3vchi6",
-    "name": "摄像头",
+    "name": "摄像机",
     "sort": 1,
     "updater": "当前操作员",
-    "updateTime": "2026-07-28 17:30:47"
+    "updateTime": "2026-08-19 13:51:25"
   },
   {
     "id": "CATmrydplrqa5hkb",
-    "parentId": "CATmrydp1r3vchi6",
+    "parentId": "CATmszo77kzi8v9u",
     "name": "录像机",
     "sort": 2,
     "updater": "当前操作员",
-    "updateTime": "2026-07-28 17:30:56"
+    "updateTime": "2026-08-19 13:49:44"
   },
   {
     "id": "CATmrydq08mtjij0",
@@ -79,10 +79,10 @@
   },
   {
     "id": "CATmrydqtxi53rlj",
-    "name": "油耗监控物料",
+    "name": "油耗物料",
     "sort": 4,
     "updater": "当前操作员",
-    "updateTime": "2026-07-28 17:31:35"
+    "updateTime": "2026-08-19 13:51:53"
   },
   {
     "id": "CATmrydr41ifryl1",
@@ -118,11 +118,11 @@
   },
   {
     "id": "CATms4gk37x4zqzp",
-    "parentId": "CAT005",
+    "parentId": "CATmszo7x8i26ena",
     "name": "终端主机",
     "sort": 1,
     "updater": "当前操作员",
-    "updateTime": "2026-07-28 17:33:11"
+    "updateTime": "2026-08-19 13:51:03"
   },
   {
     "id": "CATms8cne75b9xdz",
@@ -134,43 +134,43 @@
   },
   {
     "id": "CATms8cobe8zs53x",
-    "parentId": "CATmrydp1r3vchi6",
+    "parentId": "CAT005",
     "name": "喇叭",
     "sort": 3,
     "updater": "当前操作员",
-    "updateTime": "2026-07-31 10:55:34"
+    "updateTime": "2026-08-19 13:50:20"
   },
   {
     "id": "CATms8cojqujsnjc",
-    "parentId": "CATmrydp1r3vchi6",
+    "parentId": "CATmszo893mxf961",
     "name": "显示器",
     "sort": 4,
     "updater": "当前操作员",
-    "updateTime": "2026-07-31 10:55:45"
+    "updateTime": "2026-08-19 13:49:38"
   },
   {
     "id": "CATms8cot4neyv79",
-    "parentId": "CATmrydp1r3vchi6",
+    "parentId": "CATmszo893mxf961",
     "name": "鼠标",
     "sort": 5,
     "updater": "当前操作员",
-    "updateTime": "2026-07-31 10:55:57"
+    "updateTime": "2026-08-19 13:49:59"
   },
   {
     "id": "CATms8cp5z2mpm6u",
-    "parentId": "CATmrydp1r3vchi6",
+    "parentId": "CATmszo893mxf961",
     "name": "人机交互单元",
     "sort": 6,
     "updater": "当前操作员",
-    "updateTime": "2026-07-31 10:56:14"
+    "updateTime": "2026-08-19 13:50:05"
   },
   {
     "id": "CATms8cpoyue3t0y",
-    "parentId": "CATmrydp1r3vchi6",
+    "parentId": "CAT005",
     "name": "延伸报警器",
     "sort": 7,
     "updater": "当前操作员",
-    "updateTime": "2026-07-31 10:56:39"
+    "updateTime": "2026-08-19 13:50:30"
   },
   {
     "id": "CATms8cq53ikjnrq",
@@ -195,5 +195,26 @@
     "sort": 11,
     "updater": "当前操作员",
     "updateTime": "2026-07-31 10:59:09"
+  },
+  {
+    "id": "CATmszo77kzi8v9u",
+    "name": "录像机",
+    "sort": 5,
+    "updater": "当前操作员",
+    "updateTime": "2026-08-19 13:47:58"
+  },
+  {
+    "id": "CATmszo7x8i26ena",
+    "name": "主控箱",
+    "sort": 6,
+    "updater": "当前操作员",
+    "updateTime": "2026-08-19 13:51:11"
+  },
+  {
+    "id": "CATmszo893mxf961",
+    "name": "显示器",
+    "sort": 7,
+    "updater": "当前操作员",
+    "updateTime": "2026-08-19 13:48:47"
   }
 ]

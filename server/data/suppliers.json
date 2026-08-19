@@ -129,5 +129,16 @@
     "deliveryDays": 7,
     "status": "正常",
     "remark": ""
+  },
+  {
+    "id": "GYS013",
+    "name": "天地伟业",
+    "contact": "张三",
+    "phone": "15521237885",
+    "address": "海珠",
+    "purchaseUrl": "",
+    "deliveryDays": 3,
+    "status": "正常",
+    "remark": ""
   }
 ]

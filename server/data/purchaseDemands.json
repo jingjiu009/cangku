@@ -936,7 +936,7 @@
     "requestTitle": "调试",
     "requester": "当前用户",
     "arrivalDate": "2026-08-13",
-    "status": "待询价",
+    "status": "总经理审批",
     "materials": [
       {
         "id": "MRmspfwzsh6ar6m",
@@ -1311,7 +1311,7 @@
     "childOrders": [],
     "remark": "",
     "createTime": "2026-08-12 14:41:05",
-    "updateTime": "2026-08-12 14:41:56",
+    "updateTime": "2026-08-18 14:38:54",
     "approveRecords": [
       {
         "level": "总经理审批",
@@ -1343,7 +1343,17 @@
         "unit": "",
         "demandQty": 1,
         "fastestArrivalDays": "7",
-        "quotes": [],
+        "quotes": [
+          {
+            "id": "Qmsyd8kedb3z4u",
+            "supplierId": "",
+            "supplierName": "",
+            "unitPrice": 0,
+            "deliveryDays": "",
+            "minOrder": 0,
+            "remark": ""
+          }
+        ],
         "finalSupplierId": ""
       },
       {
@@ -1356,13 +1366,41 @@
         "unit": "个",
         "demandQty": 1,
         "fastestArrivalDays": "3",
-        "quotes": [],
+        "quotes": [
+          {
+            "id": "Qmsyd8kedofpxl",
+            "supplierId": "GYS011",
+            "supplierName": "海康威视",
+            "unitPrice": 1000,
+            "deliveryDays": "3",
+            "minOrder": 0,
+            "remark": ""
+          },
+          {
+            "id": "Qmsyd8ked0f7qg",
+            "supplierId": "GYS012",
+            "supplierName": "闪迪",
+            "unitPrice": 900,
+            "deliveryDays": "7",
+            "minOrder": 0,
+            "remark": ""
+          },
+          {
+            "id": "Qmsyd8kedzekqc",
+            "supplierId": "GYS010",
+            "supplierName": "航易科技",
+            "unitPrice": 800,
+            "deliveryDays": "1",
+            "minOrder": 0,
+            "remark": ""
+          }
+        ],
         "finalSupplierId": ""
       }
     ],
     "childOrders": [],
     "remark": "",
     "createTime": "2026-08-12 14:47:44",
-    "updateTime": ""
+    "updateTime": "2026-08-18 15:53:41"
   }
 ]

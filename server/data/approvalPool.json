@@ -372,5 +372,40 @@
     "approver": "刘总",
     "approveTime": "2026-08-12 14:41:56",
     "approveRemark": "不同意采购"
+  },
+  {
+    "id": "APmsyakucha4t15",
+    "approvalNo": "CG20260818143854",
+    "bizType": "采购审批",
+    "bizId": "CGXQ0005",
+    "summary": "调试",
+    "applicant": "当前用户",
+    "submitTime": "2026-08-18 14:38:54",
+    "status": "待审批",
+    "approveLevel": "总经理审批",
+    "countersignFlow": [
+      {
+        "name": "流程发起",
+        "status": "发起",
+        "time": "2026-08-18 14:38:54",
+        "user": "发起人：当前用户"
+      },
+      {
+        "name": "询价比价",
+        "status": "完成",
+        "time": "2026-08-18 14:38:54",
+        "user": "采购员：当前采购员"
+      },
+      {
+        "name": "总经理审批",
+        "status": "进行中",
+        "time": "2026-08-18 14:38:54",
+        "user": "审批人：刘总"
+      },
+      {
+        "name": "总经办审批",
+        "status": "待处理"
+      }
+    ]
   }
 ]

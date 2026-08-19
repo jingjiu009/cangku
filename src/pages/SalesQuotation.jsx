@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Table, Card, Input, Button, Select, DatePicker, Tag, Modal, Form, InputNumber, Radio, Space, message, Divider, Checkbox } from 'antd';
+import { Table, Card, Input, Button, Select, DatePicker, Tag, Modal, Form, InputNumber, Radio, Space, message, Divider } from 'antd';
 import { SearchOutlined, PlusOutlined, UploadOutlined, AppstoreOutlined, RightOutlined, DownOutlined } from '@ant-design/icons';
 import { getData, setData, genId } from '../data/mockData';
 import dayjs from 'dayjs';
@@ -61,7 +61,7 @@ export default function SalesQuotation() {
           {['草稿', '会签中', '会签完成，待提交'].includes(r.status) && <Button type="link" size="small" onClick={() => openEdit(r)}>编辑</Button>}
           <Button type="link" size="small" onClick={() => openView(r)}>查看</Button>
           <Button type="link" size="small">报价单</Button>
-          <Button type="link" size="small">合同</Button>
+          <Button type="link" size="small" disabled>合同</Button>
           {['会签中', '会签完成，待提交', '待总经理审批', '待总经办审批'].includes(r.status) && <Button type="link" size="small" danger onClick={() => handleWithdraw(r)}>撤回</Button>}
           {r.status === '已通过' && <Button type="link" size="small" danger onClick={() => handleVoid(r)}>作废</Button>}
         </Space>
@@ -89,12 +89,21 @@ export default function SalesQuotation() {
   // 监听施工方式（安装费列支仅在航易安装时显示）
   const watchedMethod = Form.useWatch('constructionMethod', editForm);
 
-  // 报价模板选择弹窗
-  const [templateModalOpen, setTemplateModalOpen] = useState(false);
-  const [templateSearch, setTemplateSearch] = useState('');
-  const [templateSelectedKey, setTemplateSelectedKey] = useState('');
+  // 报价模板下拉选择（产品名称）与全量物料选择弹窗
   const [currentVesselId, setCurrentVesselId] = useState(null);
   const quotationTemplates = getData('quotationTemplates') || [];
+  const materials = (getData('materialInfos') || []).filter(m => m.status === '启用');
+  // 报价模板物料映射（按物料名称匹配出厂价/销售指导价）
+  const templateItemMap = {};
+  (getData('quotationTemplates') || []).forEach(t => (t.items || []).forEach(i => {
+    if (i.materialName && !templateItemMap[i.materialName]) templateItemMap[i.materialName] = i;
+  }));
+  // 出厂价校验：物料未填写出厂价的不可选择
+  const hasFactoryPrice = (m) => {
+    const t = templateItemMap[m.name];
+    return !!t && Number(t.factoryPrice) > 0;
+  };
+  const factoryPriceOf = (m) => (templateItemMap[m.name]?.factoryPrice) || 0;
 
   // 客户单位选项：常用客户 + 已有报价单中的客户（去重）
   const customerOptions = ['中远海运', '中交三航', '招商局集团', '长荣海运', '中海油服', ...list.map(r => r.customerName)]
@@ -108,6 +117,16 @@ export default function SalesQuotation() {
   const [optionalModalOpen, setOptionalModalOpen] = useState(false);
   const [optionalSelectedKeys, setOptionalSelectedKeys] = useState([]);
   const [optionalItems, setOptionalItems] = useState([]);
+  // 全部组件弹窗（全量物料库选择，出厂价未填写的物料不可选）
+  const [equipModalOpen, setEquipModalOpen] = useState(false);
+  const [equipSelectedKeys, setEquipSelectedKeys] = useState([]);
+  const [equipCurrentVesselId, setEquipCurrentVesselId] = useState(null);
+  // 产品定制库弹窗（定制产品报价勾选物料带入）
+  const [customLibOpen, setCustomLibOpen] = useState(false);
+  const [customLibVid, setCustomLibVid] = useState(null);
+  const [customQuoteName, setCustomQuoteName] = useState(undefined);
+  const [customSelectedIds, setCustomSelectedIds] = useState([]);
+  const [customCategoryFilter, setCustomCategoryFilter] = useState(undefined);
 
   const openEdit = (record) => {
     setIsView(false);
@@ -262,7 +281,7 @@ export default function SalesQuotation() {
     const newVessel = {
       id: genId('V'), vesselName: '', vesselType: '客船', route: '', grossTonnage: '', length: '', width: '', depth: '', passengerSeats: '',
       installLocation: '', installEnv: '', ownerRequirement: '', ccsStandard: '满足',
-      productName: '', annualFee: '', annualFeeDesc: '',
+      productName: '', quoteType: 'general', annualFee: '', annualFeeDesc: '', navigationType: '全年通航', navigationMonths: 8,
       accessories: [], installFee: '', materialFee: '', drawingFee: '', drawingFeeQuote: '',
     };
     updateEditData('vessels', [...(editData.vessels || []), newVessel]);
@@ -286,39 +305,52 @@ export default function SalesQuotation() {
     });
   };
 
-  // 打开选择报价模板弹窗
-  const openTemplateModal = (vid) => {
-    setCurrentVesselId(vid);
-    setTemplateSelectedKey('');
-    setTemplateSearch('');
-    setTemplateModalOpen(true);
+  // 年费底价：取船舶所选模板的全年底价，按通航情况折算（有冰封期按开航月数占全年比例）
+  const annualFeeFloorOf = (vessel) => {
+    const t = quotationTemplates.find(x => x.name === vessel.productName);
+    return Number(t?.annualFeeFloor) || 0;
+  };
+  const actualFeeFloor = (vessel) => {
+    const base = annualFeeFloorOf(vessel);
+    if ((vessel.navigationType || '全年通航') === '有冰封期') {
+      return Math.round(base * (vessel.navigationMonths || 8) / 12 * 100) / 100;
+    }
+    return base;
   };
 
-  // 确认选择报价模板
-  const confirmSelectTemplate = () => {
-    if (!templateSelectedKey) { message.warning('请选择一个报价模板'); return; }
-    const template = quotationTemplates.find(t => t.id === templateSelectedKey);
+  // 模板 item → 配件行（对齐配件明细表字段）
+  const mapTemplateAccessory = (i) => ({
+    id: genId('A'),
+    name: i.materialName,
+    materialCode: i.materialCode || '',
+    config: i.model || '',
+    manufacturer: i.manufacturer || '',
+    qty: i.quantity || 1,
+    factoryPrice: i.factoryPrice || 0,
+    guidePrice: i.guidePrice || 0,
+    quotePrice: i.guidePrice || 0,
+    totalPrice: (i.guidePrice || 0) * (i.quantity || 1),
+    remark: '',
+    fromTemplate: true,
+    isKit: true,
+  });
+  // 产品名称下拉选择模板：带出必选（套装）配件（出厂价未填写的物料不带出），数量可自行修改；年费金额自动带出模板年费销售指导价
+  const selectTemplate = (vid, templateName) => {
+    if (!templateName) {
+      updateVessel(vid, 'productName', '');
+      updateVessel(vid, 'accessories', []);
+      updateVessel(vid, 'annualFee', '');
+      return;
+    }
+    const template = quotationTemplates.find(t => t.name === templateName);
     if (!template) return;
-    // 只带入必选（套装）设备（模板仅保存已选用物料，兼容旧数据按数量>0过滤）
-    const requiredItems = (template.items || []).filter(i => i.isKit && (i.quantity || 0) > 0).map(i => ({
-      id: genId('A'),
-      name: i.materialName,
-      materialCode: i.materialCode || '',
-      config: i.model || '',
-      manufacturer: i.manufacturer || '',
-      qty: i.quantity || 1,
-      factoryPrice: i.factoryPrice || 0,
-      guidePrice: i.guidePrice || 0,
-      quotePrice: i.guidePrice || 0,
-      totalPrice: (i.guidePrice || 0) * (i.quantity || 1),
-      remark: '',
-      fromTemplate: true,
-      isKit: true,
-    }));
-    updateVessel(currentVesselId, 'productName', template.name);
-    updateVessel(currentVesselId, 'accessories', requiredItems);
-    setTemplateModalOpen(false);
-    message.success(`已带入 ${requiredItems.length} 个必选配件`);
+    const requiredItems = (template.items || [])
+      .filter(i => i.isKit && Number(i.factoryPrice) > 0)
+      .map(mapTemplateAccessory);
+    updateVessel(vid, 'productName', template.name);
+    updateVessel(vid, 'accessories', requiredItems);
+    updateVessel(vid, 'annualFee', template.annualFeeGuide ?? '');
+    message.success(`已带入 ${requiredItems.length} 个必选配件，年费金额已带出模板销售指导价`);
   };
 
   // 打开增配弹窗
@@ -327,7 +359,7 @@ export default function SalesQuotation() {
     if (!vessel?.productName) { message.warning('请先选择报价模板'); return; }
     const template = quotationTemplates.find(t => t.name === vessel.productName);
     if (!template) { message.warning('未找到对应报价模板'); return; }
-    const optionalList = (template.items || []).filter(i => !i.isKit && (i.quantity || 0) > 0).map(i => ({
+    const optionalList = (template.items || []).filter(i => !i.isKit && Number(i.factoryPrice) > 0).map(i => ({
       id: i.id,
       materialName: i.materialName,
       materialCode: i.materialCode || '',
@@ -372,10 +404,96 @@ export default function SalesQuotation() {
     message.success(`已添加 ${newAccs.length} 个可选配件`);
   };
 
-  const filteredTemplates = quotationTemplates.filter(t => {
-    if (!templateSearch) return true;
-    return t.name.includes(templateSearch) || (t.templateCategory || '').includes(templateSearch);
-  });
+  // 打开全部组件弹窗（全量物料库，出厂价未填写的物料不可选）
+  const openEquipModal = (vid) => {
+    setEquipCurrentVesselId(vid);
+    setEquipSelectedKeys([]);
+    setEquipModalOpen(true);
+  };
+
+  // 确认添加全部组件：选中物料作为配件追加到该船舶（数量默认 1，可自行修改）
+  const confirmEquip = () => {
+    if (equipSelectedKeys.length === 0) { message.warning('请至少选择一个物料'); return; }
+    const selected = materials.filter(m => equipSelectedKeys.includes(m.id) && hasFactoryPrice(m));
+    if (selected.length === 0) { message.warning('请选择已填写出厂价的物料'); return; }
+    const newAccs = selected.map(m => {
+      const t = templateItemMap[m.name] || {};
+      const quote = Number(t.guidePrice) || 0;
+      return {
+        id: genId('A'),
+        name: m.name,
+        materialCode: m.code || '',
+        config: m.model || '',
+        manufacturer: m.manufacturerShort || '',
+        qty: 1,
+        factoryPrice: Number(t.factoryPrice) || 0,
+        guidePrice: Number(t.guidePrice) || 0,
+        quotePrice: quote,
+        totalPrice: quote,
+        remark: '',
+        fromTemplate: false,
+        isKit: false,
+      };
+    });
+    const vessel = editData.vessels.find(v => v.id === equipCurrentVesselId);
+    updateVessel(equipCurrentVesselId, 'accessories', [...(vessel?.accessories || []), ...newAccs]);
+    setEquipModalOpen(false);
+    message.success(`已添加 ${newAccs.length} 个配件`);
+  };
+
+  // 定制产品报价列表（类型=custom 且启用）
+  const customQuotes = quotationTemplates.filter(t => t.status === '启用' && t.type === 'custom').sort((a, b) => (b.updateTime || '').localeCompare(a.updateTime || ''));
+  const customQuoteDetail = customQuotes.find(t => t.name === customQuoteName);
+
+  // 打开产品定制库弹窗
+  const openCustomLib = (vid) => {
+    setCustomLibVid(vid);
+    // 默认选中定制产品列表第一个（按更新时间倒序），打开即有数据
+    setCustomQuoteName(customQuotes[0]?.name);
+    setCustomSelectedIds([]);
+    setCustomCategoryFilter(undefined);
+    setCustomLibOpen(true);
+  };
+
+  // 确认勾选定制物料带入配件表（数量默认 1，可自行修改；年费金额带出指导价）
+  const confirmCustomLib = () => {
+    if (!customQuoteName) { message.warning('请选择定制产品报价'); return; }
+    if (customSelectedIds.length === 0) { message.warning('请勾选物料'); return; }
+    const rows = customSelectedIds.map(id => {
+      const it = (customQuoteDetail?.items || []).find(i => i.id === id);
+      if (!it) return null;
+      const guide = Number(it.guidePrice) || 0;
+      return {
+        id: genId('A'),
+        name: it.materialName,
+        materialCode: it.materialCode || '',
+        categoryName: it.categoryName || '',
+        config: it.model || '',
+        manufacturer: it.manufacturer || '',
+        qty: 1,
+        factoryPrice: Number(it.factoryPrice) || 0,
+        guidePrice: guide,
+        quotePrice: guide,
+        totalPrice: guide,
+        remark: '',
+        fromTemplate: true,
+        isKit: false,
+      };
+    }).filter(Boolean);
+    const vessel = editData.vessels.find(v => v.id === customLibVid);
+    updateVessel(customLibVid, 'accessories', [...(vessel?.accessories || []), ...rows]);
+    updateVessel(customLibVid, 'productName', customQuoteName);
+    updateVessel(customLibVid, 'annualFee', customQuoteDetail?.annualFeeGuide ?? '');
+    setCustomLibOpen(false);
+    message.success(`已带入 ${rows.length} 个物料，年费金额已带出销售指导价`);
+  };
+
+  // 删除单个配件
+  const removeAccessory = (vid, aid) => {
+    const vessel = editData.vessels.find(v => v.id === vid);
+    if (!vessel) return;
+    updateVessel(vid, 'accessories', vessel.accessories.filter(a => a.id !== aid));
+  };
 
   const updateAccessory = (vid, aid, key, value) => {
     const vessel = editData.vessels.find(v => v.id === vid);
@@ -396,7 +514,6 @@ export default function SalesQuotation() {
     const newContract = { id: genId('C'), name: '' };
     updateEditData('contracts', [...(editData.contracts || []), newContract]);
   };
-  const removeContract = (cid) => updateEditData('contracts', editData.contracts.filter(c => c.id !== cid));
   const updateContract = (cid, key, value) => {
     updateEditData('contracts', editData.contracts.map(c => c.id === cid ? { ...c, [key]: value } : c));
   };
@@ -473,7 +590,14 @@ export default function SalesQuotation() {
             {/* 船舶信息 */}
             <div style={{ marginBottom: 20 }}>
               <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 12, paddingLeft: 8, borderLeft: '3px solid #1677ff' }}>船舶信息</div>
-              {(editData.vessels || []).map((vessel, vIdx) => (
+              {(editData.vessels || []).map((vessel, vIdx) => {
+                const feeFloor = actualFeeFloor(vessel);
+                const fee = Number(vessel.annualFee) || 0;
+                const annualGross = fee - feeFloor;
+                const annualRate = fee > 0 ? Math.round((annualGross / fee) * 10000) / 100 : 0;
+                const annualGuide = Number(quotationTemplates.find(x => x.name === vessel.productName)?.annualFeeGuide) || 0;
+                const navKey = (vessel.navigationType || '全年通航') === '有冰封期' ? `通航${vessel.navigationMonths || 8}个月` : '全年通航';
+                return (
                 <Card key={vessel.id} size="small" style={{ marginBottom: 16 }} title={
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                     <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -497,7 +621,9 @@ export default function SalesQuotation() {
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                         <span style={{ flex: '0 0 100px', textAlign: 'right', paddingRight: 8, color: 'rgba(0,0,0,0.88)', whiteSpace: 'nowrap' }}>*航区：</span>
-                        <Input value={vessel.route} onChange={e => updateVessel(vessel.id, 'route', e.target.value)} disabled={isView} style={{ flex: 1, minWidth: 0 }} />
+                        <Select value={vessel.route} onChange={val => updateVessel(vessel.id, 'route', val)} disabled={isView} placeholder="请选择航区" style={{ flex: 1, minWidth: 0 }}>
+                          {['珠江', '长江', '沿海', '国际', '其他'].map(r => <Select.Option key={r} value={r}>{r}</Select.Option>)}
+                        </Select>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                         <span style={{ flex: '0 0 100px', textAlign: 'right', paddingRight: 8, color: 'rgba(0,0,0,0.88)', whiteSpace: 'nowrap' }}>CCS标准：</span>
@@ -558,30 +684,46 @@ export default function SalesQuotation() {
                   <div style={{ marginBottom: 20 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, paddingBottom: 6, borderBottom: '1px solid #f0f0f0' }}>
                       <span style={{ fontSize: 13, fontWeight: 600, color: '#555' }}>产品信息</span>
-                      {!isView && <Button size="small" type="primary" icon={<PlusOutlined />} onClick={() => openOptionalModal(vessel.id)}>增配</Button>}
+                      {!isView && (vessel.quoteType || 'general') === 'general' && <Space size={4}>
+                        <Button size="small" type="primary" icon={<AppstoreOutlined />} onClick={() => openEquipModal(vessel.id)}>全部组件</Button>
+                        <Button size="small" icon={<PlusOutlined />} onClick={() => openOptionalModal(vessel.id)}>增配</Button>
+                      </Space>}
                     </div>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: '8px 16px', marginBottom: 16 }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '8px 16px', marginBottom: 16 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                         <span style={{ flex: '0 0 100px', textAlign: 'right', paddingRight: 8, color: 'rgba(0,0,0,0.88)', whiteSpace: 'nowrap' }}>*产品名称：</span>
-                        <div style={{ position: 'relative', flex: 1, minWidth: 0 }}>
-                          <Input
-                            value={vessel.productName}
-                            readOnly
-                            placeholder="点击选择报价模板"
-                            style={{ width: '100%', cursor: isView ? 'default' : 'pointer', paddingRight: 32 }}
-                            onClick={() => !isView && openTemplateModal(vessel.id)}
+                        <Select
+                          value={vessel.quoteType || 'general'}
+                          onChange={(v) => {
+                            updateVessel(vessel.id, 'quoteType', v);
+                            updateVessel(vessel.id, 'productName', '');
+                            updateVessel(vessel.id, 'accessories', []);
+                            updateVessel(vessel.id, 'annualFee', '');
+                          }}
+                          disabled={isView}
+                          style={{ width: 110 }}
+                          options={[{ value: 'general', label: '通用产品' }, { value: 'custom', label: '定制产品' }]}
+                        />
+                        {(vessel.quoteType || 'general') === 'custom' ? (
+                          isView
+                            ? <span>{vessel.productName || '-'}</span>
+                            : <Space size={8}>
+                              <Button size="small" type="primary" icon={<AppstoreOutlined />} onClick={() => openCustomLib(vessel.id)}>产品定制库</Button>
+                              {vessel.productName && <span style={{ color: '#666' }}>{vessel.productName}</span>}
+                            </Space>
+                        ) : (
+                          <Select
+                            showSearch
+                            allowClear
+                            placeholder="请选择产品报价"
+                            value={vessel.productName || undefined}
+                            onChange={(v) => selectTemplate(vessel.id, v)}
                             disabled={isView}
+                            style={{ width: 280 }}
+                            optionFilterProp="label"
+                            options={quotationTemplates.filter(t => t.status === '启用' && t.type !== 'custom').sort((a, b) => (b.updateTime || '').localeCompare(a.updateTime || '')).map(t => ({ value: t.name, label: t.name }))}
                           />
-                          {!isView && <AppstoreOutlined onClick={() => openTemplateModal(vessel.id)} style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', color: '#1677ff', cursor: 'pointer', fontSize: 16 }} />}
-                        </div>
-                      </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <span style={{ flex: '0 0 100px', textAlign: 'right', paddingRight: 8, color: 'rgba(0,0,0,0.88)', whiteSpace: 'nowrap' }}>*年费金额：</span>
-                        <Input value={vessel.annualFee} onChange={e => updateVessel(vessel.id, 'annualFee', e.target.value)} disabled={isView} placeholder="请输入年费" addonAfter="元/年" style={{ flex: 1, minWidth: 0 }} />
-                      </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <span style={{ flex: '0 0 100px', textAlign: 'right', paddingRight: 8, color: 'rgba(0,0,0,0.88)', whiteSpace: 'nowrap' }}>年费说明：</span>
-                        <Input value={vessel.annualFeeDesc} onChange={e => updateVessel(vessel.id, 'annualFeeDesc', e.target.value)} disabled={isView} style={{ flex: 1, minWidth: 0 }} />
+                        )}
                       </div>
                     </div>
 
@@ -593,10 +735,11 @@ export default function SalesQuotation() {
                         { title: '出厂价', dataIndex: 'factoryPrice', width: 80, align: 'right', render: v => v || '-' },
                         { title: '销售指导价', dataIndex: 'guidePrice', width: 95, align: 'right', render: v => v || '-' },
                         { title: '本项目报价单价', width: 110, align: 'right', render: (_, r) => isView ? r.quotePrice : <InputNumber size="small" min={r.factoryPrice || 0} value={r.quotePrice} style={{ width: 100 }} onChange={val => updateAccessory(vessel.id, r.id, 'quotePrice', val)} /> },
-                        { title: '数量', dataIndex: 'qty', width: 55, align: 'center', render: (_, r) => (isView || r.fromTemplate) ? r.qty : <InputNumber size="small" min={1} value={r.qty} style={{ width: 55 }} onChange={val => updateAccessory(vessel.id, r.id, 'qty', val)} /> },
+                        { title: '数量', dataIndex: 'qty', width: 55, align: 'center', render: (_, r) => isView ? r.qty : <InputNumber size="small" min={1} value={r.qty} style={{ width: 55 }} onChange={val => updateAccessory(vessel.id, r.id, 'qty', val)} /> },
                         { title: '总价', dataIndex: 'totalPrice', width: 85, align: 'right', render: v => v || 0 },
                         { title: '毛利', width: 85, align: 'right', render: (_, r) => { const g = (r.totalPrice || 0) - (Number(r.factoryPrice) || 0) * (r.qty || 0); return <span style={{ color: g >= 0 ? '#52c41a' : '#ff4d4f' }}>{fmtMoney(g)}</span>; } },
                         { title: '毛利率', width: 70, align: 'right', render: (_, r) => { const t = r.totalPrice || 0; const g = t - (Number(r.factoryPrice) || 0) * (r.qty || 0); return <span style={{ color: g >= 0 ? '#52c41a' : '#ff4d4f' }}>{grossRateOf(g, t)}%</span>; } },
+                        ...(isView ? [] : [{ title: '操作', width: 55, align: 'center', render: (_, r) => <Button type="link" danger size="small" onClick={() => removeAccessory(vessel.id, r.id)}>删除</Button> }]),
                       ]}
                       summary={() => {
                         const accs = vessel.accessories || [];
@@ -618,6 +761,33 @@ export default function SalesQuotation() {
                         );
                       }}
                     />
+
+                    {/* 年费信息（底价按通航情况折算，冰封期按开航月数占全年比例） */}
+                    <div style={{ marginTop: 16 }}>
+                      <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 12, color: '#555', paddingBottom: 6, borderBottom: '1px solid #f0f0f0' }}>年费信息</div>
+                      <Table size="small" pagination={false} rowKey="key" tableLayout="fixed" dataSource={[{ key: 'annual' }]}
+                        columns={[
+                          { title: '通航情况', render: () => isView
+                            ? navKey
+                            : <Select size="small" value={navKey} onChange={val => {
+                              if (val === '全年通航') updateVessel(vessel.id, 'navigationType', '全年通航');
+                              else {
+                                updateVessel(vessel.id, 'navigationType', '有冰封期');
+                                updateVessel(vessel.id, 'navigationMonths', Number(val.replace('通航', '').replace('个月', '')));
+                              }
+                            }} style={{ width: '100%' }}>
+                              <Select.Option value="全年通航">全年通航</Select.Option>
+                              {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(m => <Select.Option key={m} value={`通航${m}个月`}>通航{m}个月</Select.Option>)}
+                            </Select> },
+                          { title: '公司底价', align: 'right', render: () => `¥${feeFloor.toFixed(2)}` },
+                          { title: '指导价', align: 'right', render: () => `¥${annualGuide.toFixed(2)}` },
+                          { title: '本项目报价', align: 'right', render: () => isView ? (vessel.annualFee || '-') : <Input size="small" value={vessel.annualFee} onChange={e => updateVessel(vessel.id, 'annualFee', e.target.value)} disabled={isView} placeholder="请输入" style={{ width: '100%' }} /> },
+                          { title: '毛利', align: 'right', render: () => <span style={{ color: annualGross >= 0 ? '#52c41a' : '#ff4d4f' }}>¥{annualGross.toFixed(2)}</span> },
+                          { title: '毛利率', align: 'right', render: () => <span style={{ color: annualGross >= 0 ? '#52c41a' : '#ff4d4f' }}>{annualRate}%</span> },
+                          { title: '年费说明', render: () => isView ? (vessel.annualFeeDesc || '-') : <Input size="small" value={vessel.annualFeeDesc} onChange={e => updateVessel(vessel.id, 'annualFeeDesc', e.target.value)} disabled={isView} placeholder="请输入年费说明" style={{ width: '100%' }} /> },
+                        ]}
+                      />
+                    </div>
                   </div>
 
                   {/* 施工费用 */}
@@ -639,7 +809,8 @@ export default function SalesQuotation() {
                     </div>
                   </div>
                 </Card>
-              ))}
+                );
+              })}
               {!isView && <Button type="dashed" block icon={<PlusOutlined />} onClick={addVessel}>添加船舶</Button>}
             </div>
           </div>
@@ -650,15 +821,15 @@ export default function SalesQuotation() {
             <div style={{ marginBottom: 16 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
                 <span style={{ fontSize: 14, fontWeight: 600 }}>项目合同</span>
-                {!isView && <Button size="small" type="primary" icon={<PlusOutlined />} onClick={addContract}>创建</Button>}
+                {!isView && <Button size="small" type="primary" icon={<PlusOutlined />} onClick={addContract} disabled>创建</Button>}
               </div>
               {(editData.contracts || []).map(c => (
                 <div key={c.id} style={{ padding: '8px 12px', background: '#fafafa', borderRadius: 6, marginBottom: 8, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     <input type="checkbox" checked readOnly />
-                    {isView ? <span>{c.name}</span> : <Input size="small" value={c.name} onChange={e => updateContract(c.id, 'name', e.target.value)} style={{ width: 200 }} />}
+                    {isView ? <span>{c.name}</span> : <Input size="small" value={c.name} onChange={e => updateContract(c.id, 'name', e.target.value)} disabled style={{ width: 200 }} />}
                   </div>
-                  {!isView && <Space size={4}><Button type="link" size="small">编辑</Button><Button type="link" size="small">下载</Button><Button type="link" size="small" danger onClick={() => removeContract(c.id)}>删除</Button></Space>}
+                  {!isView && <Space size={4}><Button type="link" size="small" disabled>编辑</Button><Button type="link" size="small" disabled>下载</Button><Button type="link" size="small" danger disabled>删除</Button></Space>}
                 </div>
               ))}
               {(editData.contracts || []).length === 0 && <div style={{ color: '#bbb', textAlign: 'center', padding: 12 }}>暂无合同</div>}
@@ -721,42 +892,70 @@ export default function SalesQuotation() {
       {/* 组件销售弹窗 */}
       <SalesApplyModal open={salesApplyOpen} onClose={() => setSalesApplyOpen(false)} />
 
-      {/* 报价模板选择弹窗 */}
-      <Modal
-        title="选择报价模板"
-        open={templateModalOpen}
-        onOk={confirmSelectTemplate}
-        onCancel={() => setTemplateModalOpen(false)}
-        width={900}
-        okText="确认选择"
-        cancelText="取消"
-      >
-        <div style={{ marginBottom: 12, display: 'flex', gap: 8 }}>
-          <Input
-            placeholder="搜索模板名称/类别"
-            value={templateSearch}
-            onChange={e => setTemplateSearch(e.target.value)}
-            style={{ width: 240 }}
-            allowClear
-          />
-        </div>
+      {/* 全部组件弹窗（全量物料库，出厂价未填写的物料不可选） */}
+      <Modal title="选择物料" open={equipModalOpen} onOk={confirmEquip} onCancel={() => setEquipModalOpen(false)} width={900} okText="确认添加" cancelText="取消">
         <Table
           rowSelection={{
-            type: 'radio',
-            selectedRowKeys: templateSelectedKey ? [templateSelectedKey] : [],
-            onChange: (keys) => setTemplateSelectedKey(keys[0] || ''),
+            type: 'checkbox',
+            selectedRowKeys: equipSelectedKeys,
+            onChange: (keys) => setEquipSelectedKeys(keys),
+            getCheckboxProps: (m) => ({ disabled: !hasFactoryPrice(m) }),
           }}
           columns={[
-            { title: '序号', width: 60, render: (_, __, i) => i + 1 },
-            { title: '模板名称', dataIndex: 'name', width: 180 },
-            { title: '报价模板类别', dataIndex: 'templateCategory', width: 120, render: v => v || '-' },
-            { title: '产品分类', dataIndex: 'category', width: 130 },
-            { title: '状态', dataIndex: 'status', width: 80, render: v => <Tag color={v === '启用' ? 'green' : 'red'}>{v}</Tag> },
+            { title: '物料名称', dataIndex: 'name', width: 160 },
+            { title: '型号规格', dataIndex: 'model', width: 120, render: v => v || '-' },
+            { title: '分类', dataIndex: 'categoryName', width: 100 },
+            { title: '单位', dataIndex: 'unit', width: 80 },
+            { title: '出厂价', width: 110, align: 'right', render: (_, m) => hasFactoryPrice(m) ? `¥${Number(factoryPriceOf(m)).toFixed(2)}` : <span style={{ color: '#bfbfbf' }}>未填写</span> },
           ]}
-          dataSource={filteredTemplates}
+          dataSource={materials}
           rowKey="id"
           pagination={{ pageSize: 8 }}
           scroll={{ x: 700 }}
+        />
+      </Modal>
+
+      {/* 产品定制库弹窗（定制产品报价物料勾选带入） */}
+      <Modal title="产品定制库" open={customLibOpen} onOk={confirmCustomLib} onCancel={() => setCustomLibOpen(false)} width={960} okText="确认带入" cancelText="取消">
+        <Space style={{ marginBottom: 12 }}>
+          <Select
+            showSearch
+            placeholder="请选择定制产品报价"
+            value={customQuoteName}
+            onChange={(v) => { setCustomQuoteName(v); setCustomSelectedIds([]); setCustomCategoryFilter(undefined); }}
+            style={{ width: 260 }}
+            optionFilterProp="label"
+            options={customQuotes.map(t => ({ value: t.name, label: t.name }))}
+          />
+          <Select
+            allowClear
+            placeholder="请选择物料类别"
+            value={customCategoryFilter}
+            onChange={setCustomCategoryFilter}
+            style={{ width: 180 }}
+            options={Array.from(new Set((customQuoteDetail?.items || []).map(i => i.categoryName).filter(Boolean))).map(c => ({ value: c, label: c }))}
+          />
+        </Space>
+        <Table
+          rowSelection={{
+            type: 'checkbox',
+            selectedRowKeys: customSelectedIds,
+            onChange: (keys) => setCustomSelectedIds(keys),
+          }}
+          columns={[
+            { title: '物料名称', dataIndex: 'materialName', width: 150 },
+            { title: '物料编码', dataIndex: 'materialCode', width: 105, render: v => v || '-' },
+            { title: '物料类别', dataIndex: 'categoryName', width: 110, render: v => v || '-' },
+            { title: '型号规格', dataIndex: 'model', width: 120, render: v => v || '-' },
+            { title: '厂家', dataIndex: 'manufacturer', width: 100, render: v => v || '-' },
+            { title: '出厂价', dataIndex: 'factoryPrice', width: 90, align: 'right', render: v => v || '-' },
+            { title: '销售指导价', dataIndex: 'guidePrice', width: 100, align: 'right', render: v => v || '-' },
+          ]}
+          dataSource={(customQuoteDetail?.items || []).filter(it => !customCategoryFilter || it.categoryName === customCategoryFilter)}
+          rowKey="id"
+          pagination={{ pageSize: 8 }}
+          scroll={{ x: 860 }}
+          locale={{ emptyText: '请先选择定制产品报价' }}
         />
       </Modal>
 

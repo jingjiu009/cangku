@@ -6,7 +6,7 @@ import { SearchOutlined, PlusOutlined, DeleteOutlined, ShoppingCartOutlined, Fol
 import { getData } from '../data/mockData';
 import { calcMaterialStock } from '../utils/stockUtils';
 
-export default function MaterialCartModal({ open, onCancel, onConfirm, existing = [], title = '选择物料' }) {
+export default function MaterialCartModal({ open, onCancel, onConfirm, existing = [], title = '选择物料', hideStock = false, hideQty = false }) {
   const [search, setSearch] = useState('');
   const [catFilter, setCatFilter] = useState(null);
   const [cart, setCart] = useState([]);
@@ -50,10 +50,11 @@ export default function MaterialCartModal({ open, onCancel, onConfirm, existing 
 
   const cartIds = new Set(cart.map(i => i.materialId));
 
-  // 加入购物车（已存在则数量 +1）
+  // 加入购物车（已存在则数量 +1；不显示数量时只提示已存在）
   const addToCart = (mat) => {
     const exist = cart.find(i => i.materialId === mat.id);
     if (exist) {
+      if (hideQty) { message.info(`「${mat.name}」已在购物车`); return; }
       setCart(cart.map(i => i.materialId === mat.id ? { ...i, qty: i.qty + 1 } : i));
       message.success(`「${mat.name}」数量 +1（当前 ${exist.qty + 1}）`);
     } else {
@@ -120,13 +121,13 @@ export default function MaterialCartModal({ open, onCancel, onConfirm, existing 
               { title: '物料名称', dataIndex: 'name', width: 130, ellipsis: true },
               { title: '规格型号', dataIndex: 'model', width: 110, ellipsis: true, render: v => v || '-' },
               { title: '生产厂家', dataIndex: 'manufacturerShort', width: 110, ellipsis: true, render: v => v || '-' },
-              {
+              ...(hideStock ? [] : [{
                 title: '当前库存', dataIndex: 'code', width: 70, align: 'center',
                 render: (code) => {
                   const stock = stockMap[code] ?? 0;
                   return <span style={{ fontWeight: 600, color: stock > 0 ? '#1677ff' : '#ff4d4f' }}>{stock}</span>;
                 },
-              },
+              }]),
               {
                 title: '操作', width: 70, align: 'center',
                 render: (_, m) => cartIds.has(m.id)
@@ -141,7 +142,7 @@ export default function MaterialCartModal({ open, onCancel, onConfirm, existing 
         <div style={{ width: 280, flexShrink: 0, borderLeft: '1px solid #f0f0f0', paddingLeft: 16 }}>
           <div style={{ fontWeight: 'bold', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
             <ShoppingCartOutlined style={{ color: '#fa8c16' }} /> 已选清单
-            <span style={{ color: '#999', fontWeight: 400, fontSize: 12 }}>（共 {totalQty} 件）</span>
+            <span style={{ color: '#999', fontWeight: 400, fontSize: 12 }}>（共 {hideQty ? cart.length : totalQty} {hideQty ? '种' : '件'}）</span>
           </div>
           {cartRows.length === 0 ? (
             <Empty description="购物车为空，请从左侧加入物料" image={Empty.PRESENTED_IMAGE_SIMPLE} style={{ marginTop: 40 }} />
@@ -153,7 +154,7 @@ export default function MaterialCartModal({ open, onCancel, onConfirm, existing 
                     <span style={{ color: '#999', marginRight: 4, fontFamily: 'monospace' }}>{c.mat.code || ''}</span>
                     <span style={{ fontWeight: 500 }}>{c.mat.name || '-'}</span>
                   </div>
-                  <InputNumber size="small" min={1} max={999} value={c.qty} onChange={v => updateQty(c.materialId, v)} style={{ width: 70 }} />
+                  {!hideQty && <InputNumber size="small" min={1} max={999} value={c.qty} onChange={v => updateQty(c.materialId, v)} style={{ width: 70 }} />}
                   <Button type="text" size="small" danger icon={<DeleteOutlined />} onClick={() => removeItem(c.materialId)} />
                 </div>
               ))}

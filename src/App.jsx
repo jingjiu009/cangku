@@ -34,6 +34,7 @@ import ProductClassify from './pages/ProductClassify'; // 产品分类
 import ProductModel from './pages/ProductModel'; // 产品型号管理
 import ApprovalPool from './pages/ApprovalPool'; // 审批池
 import CommissionManage from './pages/CommissionManage'; // 销售提成
+import Maintenance from './pages/Maintenance'; // 设备维修
 
 function App() {
   const [ready, setReady] = useState(false);
@@ -77,6 +78,7 @@ function App() {
             <Route path="product-model" element={<ProductModel />} />
             <Route path="approval-pool" element={<ApprovalPool />} />
             <Route path="commission-manage" element={<CommissionManage />} />
+            <Route path="maintenance" element={<Maintenance />} />
           </Route>
         </Routes>
       </BrowserRouter>

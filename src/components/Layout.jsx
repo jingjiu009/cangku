@@ -39,12 +39,18 @@ const menuItems = [
     key: 'sales', label: '销售管理', type: 'group',
     children: [
       { key: '/product-composition', icon: <SolutionOutlined />, label: '产品组成表' },
-      { key: '/quotation-template', icon: <FileProtectOutlined />, label: '报价模板管理' },
+      { key: '/quotation-template', icon: <FileProtectOutlined />, label: '产品报价管理' },
       { key: '/sales-quotation', icon: <FileTextOutlined />, label: '销售报价' },
       { key: '/implementation-evaluation', icon: <ToolOutlined />, label: '实施报价评估' },
       { key: '/approval-pool', icon: <AuditOutlined />, label: '审批池' },
       { key: '/sales-implementation', icon: <EditOutlined />, label: '销售实施申请单' },
       { key: '/equipment-mailing', icon: <SendOutlined />, label: '设备邮寄' },
+    ],
+  },
+  {
+    key: 'after-sales', label: '售后服务管理', type: 'group',
+    children: [
+      { key: '/maintenance', icon: <ToolOutlined />, label: '设备维修' },
     ],
   },
   {
@@ -84,7 +90,7 @@ export default function AppLayout() {
           theme="dark"
           mode="inline"
           selectedKeys={[location.pathname]}
-          defaultOpenKeys={['material-mgmt', 'supply-chain', 'sales', 'finance', 'backup']}
+          defaultOpenKeys={['material-mgmt', 'supply-chain', 'sales', 'after-sales', 'finance', 'backup']}
           items={menuItems}
           onClick={({ key }) => navigate(key)}
         />
