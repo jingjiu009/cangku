@@ -6,7 +6,7 @@ import {
   UnorderedListOutlined, CalendarOutlined, SafetyCertificateOutlined,
   SearchOutlined, BarChartOutlined, HomeOutlined,
   PartitionOutlined, StockOutlined, DollarOutlined, SendOutlined, CarOutlined,
-  EditOutlined, CheckOutlined, FileProtectOutlined, SolutionOutlined,
+  EditOutlined, CheckOutlined, FileProtectOutlined,
   AppstoreAddOutlined, AuditOutlined, ToolOutlined,
 } from '@ant-design/icons';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
@@ -38,7 +38,6 @@ const menuItems = [
   {
     key: 'sales', label: '销售管理', type: 'group',
     children: [
-      { key: '/product-composition', icon: <SolutionOutlined />, label: '产品组成表' },
       { key: '/quotation-template', icon: <FileProtectOutlined />, label: '产品报价管理' },
       { key: '/sales-quotation', icon: <FileTextOutlined />, label: '销售报价' },
       { key: '/implementation-evaluation', icon: <ToolOutlined />, label: '实施报价评估' },

@@ -29,7 +29,6 @@ import OtherIO from './pages/OtherIO';
 import QuotationTemplate from './pages/QuotationTemplate';
 import SalesQuotation from './pages/SalesQuotation'; // 销售报价
 import ImplementationEvaluation from './pages/ImplementationEvaluation'; // 实施报价评估
-import ProductComposition from './pages/ProductComposition'; // 产品组成表
 import ProductClassify from './pages/ProductClassify'; // 产品分类
 import ProductModel from './pages/ProductModel'; // 产品型号管理
 import ApprovalPool from './pages/ApprovalPool'; // 审批池
@@ -73,7 +72,6 @@ function App() {
             <Route path="quotation-template" element={<QuotationTemplate />} />
             <Route path="sales-quotation" element={<SalesQuotation />} />
             <Route path="implementation-evaluation" element={<ImplementationEvaluation />} />
-            <Route path="product-composition" element={<ProductComposition />} />
             <Route path="product-classify" element={<ProductClassify />} />
             <Route path="product-model" element={<ProductModel />} />
             <Route path="approval-pool" element={<ApprovalPool />} />

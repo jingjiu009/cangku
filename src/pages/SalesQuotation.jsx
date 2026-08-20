@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Table, Card, Input, Button, Select, DatePicker, Tag, Modal, Form, InputNumber, Radio, Space, message, Divider } from 'antd';
-import { SearchOutlined, PlusOutlined, UploadOutlined, AppstoreOutlined, RightOutlined, DownOutlined } from '@ant-design/icons';
+import { Table, Card, Input, Button, Select, DatePicker, Tag, Modal, Form, InputNumber, Radio, Space, message, Divider, Empty, Checkbox } from 'antd';
+import { SearchOutlined, PlusOutlined, UploadOutlined, AppstoreOutlined, RightOutlined, DownOutlined, ShoppingCartOutlined, DeleteOutlined, CheckCircleFilled } from '@ant-design/icons';
 import { getData, setData, genId } from '../data/mockData';
 import dayjs from 'dayjs';
 import SalesApplyModal from './SalesApply';
@@ -89,21 +89,9 @@ export default function SalesQuotation() {
   // 监听施工方式（安装费列支仅在航易安装时显示）
   const watchedMethod = Form.useWatch('constructionMethod', editForm);
 
-  // 报价模板下拉选择（产品名称）与全量物料选择弹窗
+  // 报价模板下拉选择（产品名称）
   const [currentVesselId, setCurrentVesselId] = useState(null);
   const quotationTemplates = getData('quotationTemplates') || [];
-  const materials = (getData('materialInfos') || []).filter(m => m.status === '启用');
-  // 报价模板物料映射（按物料名称匹配出厂价/销售指导价）
-  const templateItemMap = {};
-  (getData('quotationTemplates') || []).forEach(t => (t.items || []).forEach(i => {
-    if (i.materialName && !templateItemMap[i.materialName]) templateItemMap[i.materialName] = i;
-  }));
-  // 出厂价校验：物料未填写出厂价的不可选择
-  const hasFactoryPrice = (m) => {
-    const t = templateItemMap[m.name];
-    return !!t && Number(t.factoryPrice) > 0;
-  };
-  const factoryPriceOf = (m) => (templateItemMap[m.name]?.factoryPrice) || 0;
 
   // 客户单位选项：常用客户 + 已有报价单中的客户（去重）
   const customerOptions = ['中远海运', '中交三航', '招商局集团', '长荣海运', '中海油服', ...list.map(r => r.customerName)]
@@ -117,16 +105,11 @@ export default function SalesQuotation() {
   const [optionalModalOpen, setOptionalModalOpen] = useState(false);
   const [optionalSelectedKeys, setOptionalSelectedKeys] = useState([]);
   const [optionalItems, setOptionalItems] = useState([]);
-  // 全部组件弹窗（全量物料库选择，出厂价未填写的物料不可选）
-  const [equipModalOpen, setEquipModalOpen] = useState(false);
-  const [equipSelectedKeys, setEquipSelectedKeys] = useState([]);
-  const [equipCurrentVesselId, setEquipCurrentVesselId] = useState(null);
   // 产品定制库弹窗（定制产品报价勾选物料带入）
   const [customLibOpen, setCustomLibOpen] = useState(false);
   const [customLibVid, setCustomLibVid] = useState(null);
   const [customQuoteName, setCustomQuoteName] = useState(undefined);
   const [customSelectedIds, setCustomSelectedIds] = useState([]);
-  const [customCategoryFilter, setCustomCategoryFilter] = useState(undefined);
 
   const openEdit = (record) => {
     setIsView(false);
@@ -280,8 +263,9 @@ export default function SalesQuotation() {
   const addVessel = () => {
     const newVessel = {
       id: genId('V'), vesselName: '', vesselType: '客船', route: '', grossTonnage: '', length: '', width: '', depth: '', passengerSeats: '',
-      installLocation: '', installEnv: '', ownerRequirement: '', ccsStandard: '满足',
+      installLocation: '', installEnv: '', ownerRequirement: '', ccsStandard: '满足', shipPower: '',
       productName: '', quoteType: 'general', annualFee: '', annualFeeDesc: '', navigationType: '全年通航', navigationMonths: 8,
+      softwareCustomFee: '',
       accessories: [], installFee: '', materialFee: '', drawingFee: '', drawingFeeQuote: '',
     };
     updateEditData('vessels', [...(editData.vessels || []), newVessel]);
@@ -305,17 +289,10 @@ export default function SalesQuotation() {
     });
   };
 
-  // 年费底价：取船舶所选模板的全年底价，按通航情况折算（有冰封期按开航月数占全年比例）
+  // 年费底价：取船舶所选模板的全年底价（不随通航情况折算，通航情况仅作说明）
   const annualFeeFloorOf = (vessel) => {
     const t = quotationTemplates.find(x => x.name === vessel.productName);
     return Number(t?.annualFeeFloor) || 0;
-  };
-  const actualFeeFloor = (vessel) => {
-    const base = annualFeeFloorOf(vessel);
-    if ((vessel.navigationType || '全年通航') === '有冰封期') {
-      return Math.round(base * (vessel.navigationMonths || 8) / 12 * 100) / 100;
-    }
-    return base;
   };
 
   // 模板 item → 配件行（对齐配件明细表字段）
@@ -404,46 +381,22 @@ export default function SalesQuotation() {
     message.success(`已添加 ${newAccs.length} 个可选配件`);
   };
 
-  // 打开全部组件弹窗（全量物料库，出厂价未填写的物料不可选）
-  const openEquipModal = (vid) => {
-    setEquipCurrentVesselId(vid);
-    setEquipSelectedKeys([]);
-    setEquipModalOpen(true);
-  };
-
-  // 确认添加全部组件：选中物料作为配件追加到该船舶（数量默认 1，可自行修改）
-  const confirmEquip = () => {
-    if (equipSelectedKeys.length === 0) { message.warning('请至少选择一个物料'); return; }
-    const selected = materials.filter(m => equipSelectedKeys.includes(m.id) && hasFactoryPrice(m));
-    if (selected.length === 0) { message.warning('请选择已填写出厂价的物料'); return; }
-    const newAccs = selected.map(m => {
-      const t = templateItemMap[m.name] || {};
-      const quote = Number(t.guidePrice) || 0;
-      return {
-        id: genId('A'),
-        name: m.name,
-        materialCode: m.code || '',
-        config: m.model || '',
-        manufacturer: m.manufacturerShort || '',
-        qty: 1,
-        factoryPrice: Number(t.factoryPrice) || 0,
-        guidePrice: Number(t.guidePrice) || 0,
-        quotePrice: quote,
-        totalPrice: quote,
-        remark: '',
-        fromTemplate: false,
-        isKit: false,
-      };
-    });
-    const vessel = editData.vessels.find(v => v.id === equipCurrentVesselId);
-    updateVessel(equipCurrentVesselId, 'accessories', [...(vessel?.accessories || []), ...newAccs]);
-    setEquipModalOpen(false);
-    message.success(`已添加 ${newAccs.length} 个配件`);
-  };
-
   // 定制产品报价列表（类型=custom 且启用）
   const customQuotes = quotationTemplates.filter(t => t.status === '启用' && t.type === 'custom').sort((a, b) => (b.updateTime || '').localeCompare(a.updateTime || ''));
   const customQuoteDetail = customQuotes.find(t => t.name === customQuoteName);
+  // 定制库物料按模板配置的分组字段归组（与产品报价管理一致；旧数据无 group 字段统一归入组件组）
+  const customLibGroups = {
+    '主机': (customQuoteDetail?.items || []).filter(it => it.group === '主机'),
+    '组件': (customQuoteDetail?.items || []).filter(it => (it.group || '组件') === '组件'),
+    '耗材': (customQuoteDetail?.items || []).filter(it => it.group === '耗材'),
+  };
+  // 选配引导统计：按主机/组件/耗材分组统计购物车已选物料种类
+  const guideStats = { '主机': 0, '组件': 0, '耗材': 0 };
+  customSelectedIds.forEach(sel => {
+    const it = (customQuoteDetail?.items || []).find(i => i.id === sel.id);
+    const g = it ? (it.group || '组件') : null;
+    if (g) guideStats[g] += 1;
+  });
 
   // 打开产品定制库弹窗
   const openCustomLib = (vid) => {
@@ -451,18 +404,35 @@ export default function SalesQuotation() {
     // 默认选中定制产品列表第一个（按更新时间倒序），打开即有数据
     setCustomQuoteName(customQuotes[0]?.name);
     setCustomSelectedIds([]);
-    setCustomCategoryFilter(undefined);
     setCustomLibOpen(true);
   };
 
-  // 确认勾选定制物料带入配件表（数量默认 1，可自行修改；年费金额带出指导价）
+  // 定制库单项勾选切换：勾选加入购物车（默认数量 1），取消则移除
+  const toggleCustomItem = (id, checked) => {
+    setCustomSelectedIds(prev => checked
+      ? (prev.some(x => x.id === id) ? prev : [...prev, { id, qty: 1 }])
+      : prev.filter(x => x.id !== id));
+  };
+
+  // 购物车移除单个已选物料（同步取消勾选）
+  const removeCustomSelected = (id) => {
+    setCustomSelectedIds(prev => prev.filter(x => x.id !== id));
+  };
+
+  // 购物车数量修改（最小 1）
+  const updateCustomQty = (id, qty) => {
+    setCustomSelectedIds(prev => prev.map(x => x.id === id ? { ...x, qty: (qty && qty > 0) ? qty : 1 } : x));
+  };
+
+  // 确认勾选定制物料带入配件表（数量取购物车数量；年费金额带出指导价）
   const confirmCustomLib = () => {
     if (!customQuoteName) { message.warning('请选择定制产品报价'); return; }
     if (customSelectedIds.length === 0) { message.warning('请勾选物料'); return; }
-    const rows = customSelectedIds.map(id => {
-      const it = (customQuoteDetail?.items || []).find(i => i.id === id);
+    const rows = customSelectedIds.map(sel => {
+      const it = (customQuoteDetail?.items || []).find(i => i.id === sel.id);
       if (!it) return null;
       const guide = Number(it.guidePrice) || 0;
+      const qty = sel.qty || 1;
       return {
         id: genId('A'),
         name: it.materialName,
@@ -470,11 +440,11 @@ export default function SalesQuotation() {
         categoryName: it.categoryName || '',
         config: it.model || '',
         manufacturer: it.manufacturer || '',
-        qty: 1,
+        qty,
         factoryPrice: Number(it.factoryPrice) || 0,
         guidePrice: guide,
         quotePrice: guide,
-        totalPrice: guide,
+        totalPrice: guide * qty,
         remark: '',
         fromTemplate: true,
         isKit: false,
@@ -591,10 +561,13 @@ export default function SalesQuotation() {
             <div style={{ marginBottom: 20 }}>
               <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 12, paddingLeft: 8, borderLeft: '3px solid #1677ff' }}>船舶信息</div>
               {(editData.vessels || []).map((vessel, vIdx) => {
-                const feeFloor = actualFeeFloor(vessel);
+                const isCustomVessel = (vessel.quoteType || 'general') === 'custom';
                 const fee = Number(vessel.annualFee) || 0;
-                const annualGross = fee - feeFloor;
-                const annualRate = fee > 0 ? Math.round((annualGross / fee) * 10000) / 100 : 0;
+                // 定制产品：年费毛利 = 销售报价 × 30%，公司底价 = 销售报价 × 70%（固定口径）
+                // 通用产品：毛利 = 销售报价 − 公司底价（模板全年底价）
+                const feeFloor = isCustomVessel ? fee * 0.7 : annualFeeFloorOf(vessel);
+                const annualGross = isCustomVessel ? fee * 0.3 : fee - feeFloor;
+                const annualRate = isCustomVessel ? (fee > 0 ? 30 : 0) : (fee > 0 ? Math.round((annualGross / fee) * 10000) / 100 : 0);
                 const annualGuide = Number(quotationTemplates.find(x => x.name === vessel.productName)?.annualFeeGuide) || 0;
                 const navKey = (vessel.navigationType || '全年通航') === '有冰封期' ? `通航${vessel.navigationMonths || 8}个月` : '全年通航';
                 return (
@@ -628,6 +601,10 @@ export default function SalesQuotation() {
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                         <span style={{ flex: '0 0 100px', textAlign: 'right', paddingRight: 8, color: 'rgba(0,0,0,0.88)', whiteSpace: 'nowrap' }}>CCS标准：</span>
                         <Radio.Group value={vessel.ccsStandard} onChange={e => updateVessel(vessel.id, 'ccsStandard', e.target.value)} disabled={isView} style={{ flex: 1 }}><Radio value="满足">满足</Radio><Radio value="无需满足">无需满足</Radio></Radio.Group>
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <span style={{ flex: '0 0 100px', textAlign: 'right', paddingRight: 8, color: 'rgba(0,0,0,0.88)', whiteSpace: 'nowrap' }}>船舶电源：</span>
+                        <Input value={vessel.shipPower} onChange={e => updateVessel(vessel.id, 'shipPower', e.target.value)} disabled={isView} placeholder="请输入船舶电源" style={{ flex: 1, minWidth: 0 }} />
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                         <span style={{ flex: '0 0 100px', textAlign: 'right', paddingRight: 8, color: 'rgba(0,0,0,0.88)', whiteSpace: 'nowrap' }}>安装地点：</span>
@@ -684,12 +661,11 @@ export default function SalesQuotation() {
                   <div style={{ marginBottom: 20 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, paddingBottom: 6, borderBottom: '1px solid #f0f0f0' }}>
                       <span style={{ fontSize: 13, fontWeight: 600, color: '#555' }}>产品信息</span>
-                      {!isView && (vessel.quoteType || 'general') === 'general' && <Space size={4}>
-                        <Button size="small" type="primary" icon={<AppstoreOutlined />} onClick={() => openEquipModal(vessel.id)}>全部组件</Button>
+                      {!isView && (vessel.quoteType || 'general') === 'general' && (
                         <Button size="small" icon={<PlusOutlined />} onClick={() => openOptionalModal(vessel.id)}>增配</Button>
-                      </Space>}
+                      )}
                     </div>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '8px 16px', marginBottom: 16 }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px 16px', marginBottom: 16 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                         <span style={{ flex: '0 0 100px', textAlign: 'right', paddingRight: 8, color: 'rgba(0,0,0,0.88)', whiteSpace: 'nowrap' }}>*产品名称：</span>
                         <Select
@@ -708,8 +684,8 @@ export default function SalesQuotation() {
                           isView
                             ? <span>{vessel.productName || '-'}</span>
                             : <Space size={8}>
+                              <Input size="small" placeholder="请输入产品名称" value={vessel.productName || ''} onChange={e => updateVessel(vessel.id, 'productName', e.target.value)} style={{ width: 200 }} />
                               <Button size="small" type="primary" icon={<AppstoreOutlined />} onClick={() => openCustomLib(vessel.id)}>产品定制库</Button>
-                              {vessel.productName && <span style={{ color: '#666' }}>{vessel.productName}</span>}
                             </Space>
                         ) : (
                           <Select
@@ -725,6 +701,14 @@ export default function SalesQuotation() {
                           />
                         )}
                       </div>
+                      {(vessel.quoteType || 'general') === 'custom' && (
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                          <span style={{ flex: '0 0 100px', textAlign: 'right', paddingRight: 8, color: 'rgba(0,0,0,0.88)', whiteSpace: 'nowrap' }}>软件定制费：</span>
+                          {isView
+                            ? <span>{vessel.softwareCustomFee != null && vessel.softwareCustomFee !== '' ? `¥${Number(vessel.softwareCustomFee).toFixed(2)}` : '-'}</span>
+                            : <InputNumber size="small" min={0} precision={2} value={vessel.softwareCustomFee || undefined} onChange={v => updateVessel(vessel.id, 'softwareCustomFee', v)} placeholder="请输入" style={{ width: 200 }} />}
+                        </div>
+                      )}
                     </div>
 
                     {/* 配件明细表 */}
@@ -734,7 +718,7 @@ export default function SalesQuotation() {
                         { title: '型号规格', dataIndex: 'config', width: 125, render: (_, r) => r.config || '-' },
                         { title: '出厂价', dataIndex: 'factoryPrice', width: 80, align: 'right', render: v => v || '-' },
                         { title: '销售指导价', dataIndex: 'guidePrice', width: 95, align: 'right', render: v => v || '-' },
-                        { title: '本项目报价单价', width: 110, align: 'right', render: (_, r) => isView ? r.quotePrice : <InputNumber size="small" min={r.factoryPrice || 0} value={r.quotePrice} style={{ width: 100 }} onChange={val => updateAccessory(vessel.id, r.id, 'quotePrice', val)} /> },
+                        { title: '销售报价单价', width: 110, align: 'right', render: (_, r) => isView ? r.quotePrice : <InputNumber size="small" min={r.factoryPrice || 0} value={r.quotePrice} style={{ width: 100 }} onChange={val => updateAccessory(vessel.id, r.id, 'quotePrice', val)} /> },
                         { title: '数量', dataIndex: 'qty', width: 55, align: 'center', render: (_, r) => isView ? r.qty : <InputNumber size="small" min={1} value={r.qty} style={{ width: 55 }} onChange={val => updateAccessory(vessel.id, r.id, 'qty', val)} /> },
                         { title: '总价', dataIndex: 'totalPrice', width: 85, align: 'right', render: v => v || 0 },
                         { title: '毛利', width: 85, align: 'right', render: (_, r) => { const g = (r.totalPrice || 0) - (Number(r.factoryPrice) || 0) * (r.qty || 0); return <span style={{ color: g >= 0 ? '#52c41a' : '#ff4d4f' }}>{fmtMoney(g)}</span>; } },
@@ -762,7 +746,7 @@ export default function SalesQuotation() {
                       }}
                     />
 
-                    {/* 年费信息（底价按通航情况折算，冰封期按开航月数占全年比例） */}
+                    {/* 年费信息（通用产品：公司底价为模板全年底价；定制产品：毛利=报价×30%、底价=报价×70%；通航情况仅作说明不参与计算） */}
                     <div style={{ marginTop: 16 }}>
                       <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 12, color: '#555', paddingBottom: 6, borderBottom: '1px solid #f0f0f0' }}>年费信息</div>
                       <Table size="small" pagination={false} rowKey="key" tableLayout="fixed" dataSource={[{ key: 'annual' }]}
@@ -780,8 +764,8 @@ export default function SalesQuotation() {
                               {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(m => <Select.Option key={m} value={`通航${m}个月`}>通航{m}个月</Select.Option>)}
                             </Select> },
                           { title: '公司底价', align: 'right', render: () => `¥${feeFloor.toFixed(2)}` },
-                          { title: '指导价', align: 'right', render: () => `¥${annualGuide.toFixed(2)}` },
-                          { title: '本项目报价', align: 'right', render: () => isView ? (vessel.annualFee || '-') : <Input size="small" value={vessel.annualFee} onChange={e => updateVessel(vessel.id, 'annualFee', e.target.value)} disabled={isView} placeholder="请输入" style={{ width: '100%' }} /> },
+                          { title: '指导价', align: 'right', render: () => isCustomVessel ? '-' : `¥${annualGuide.toFixed(2)}` },
+                          { title: '销售报价', align: 'right', render: () => isView ? (vessel.annualFee || '-') : <Input size="small" value={vessel.annualFee} onChange={e => updateVessel(vessel.id, 'annualFee', e.target.value)} disabled={isView} placeholder="请输入" style={{ width: '100%' }} /> },
                           { title: '毛利', align: 'right', render: () => <span style={{ color: annualGross >= 0 ? '#52c41a' : '#ff4d4f' }}>¥{annualGross.toFixed(2)}</span> },
                           { title: '毛利率', align: 'right', render: () => <span style={{ color: annualGross >= 0 ? '#52c41a' : '#ff4d4f' }}>{annualRate}%</span> },
                           { title: '年费说明', render: () => isView ? (vessel.annualFeeDesc || '-') : <Input size="small" value={vessel.annualFeeDesc} onChange={e => updateVessel(vessel.id, 'annualFeeDesc', e.target.value)} disabled={isView} placeholder="请输入年费说明" style={{ width: '100%' }} /> },
@@ -892,71 +876,113 @@ export default function SalesQuotation() {
       {/* 组件销售弹窗 */}
       <SalesApplyModal open={salesApplyOpen} onClose={() => setSalesApplyOpen(false)} />
 
-      {/* 全部组件弹窗（全量物料库，出厂价未填写的物料不可选） */}
-      <Modal title="选择物料" open={equipModalOpen} onOk={confirmEquip} onCancel={() => setEquipModalOpen(false)} width={900} okText="确认添加" cancelText="取消">
-        <Table
-          rowSelection={{
-            type: 'checkbox',
-            selectedRowKeys: equipSelectedKeys,
-            onChange: (keys) => setEquipSelectedKeys(keys),
-            getCheckboxProps: (m) => ({ disabled: !hasFactoryPrice(m) }),
-          }}
-          columns={[
-            { title: '物料名称', dataIndex: 'name', width: 160 },
-            { title: '型号规格', dataIndex: 'model', width: 120, render: v => v || '-' },
-            { title: '分类', dataIndex: 'categoryName', width: 100 },
-            { title: '单位', dataIndex: 'unit', width: 80 },
-            { title: '出厂价', width: 110, align: 'right', render: (_, m) => hasFactoryPrice(m) ? `¥${Number(factoryPriceOf(m)).toFixed(2)}` : <span style={{ color: '#bfbfbf' }}>未填写</span> },
-          ]}
-          dataSource={materials}
-          rowKey="id"
-          pagination={{ pageSize: 8 }}
-          scroll={{ x: 700 }}
-        />
-      </Modal>
+      {/* 产品定制库弹窗（定制产品报价物料勾选带入，左侧主机/组件/耗材分组 + 右侧购物车） */}
+      <Modal title="产品定制库" open={customLibOpen} onOk={confirmCustomLib} onCancel={() => setCustomLibOpen(false)} width={1280} okText="确认带入" cancelText="取消">
+        <div style={{ display: 'flex', gap: 16 }}>
+          {/* 左侧：产品选择 + 主机/组件/耗材三个大横框 */}
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <Select
+              showSearch
+              placeholder="请选择定制产品报价"
+              value={customQuoteName}
+              onChange={(v) => { setCustomQuoteName(v); setCustomSelectedIds([]); }}
+              style={{ width: 220, marginBottom: 12 }}
+              optionFilterProp="label"
+              options={customQuotes.map(t => ({ value: t.name, label: t.name }))}
+            />
+            {['主机', '组件', '耗材'].map(g => {
+              const items = customLibGroups[g] || [];
+              const selectedCount = items.filter(it => customSelectedIds.some(x => x.id === it.id)).length;
+              return (
+                <div key={g} style={{ border: '1px solid #e8e8e8', borderRadius: 8, marginBottom: 12, overflow: 'hidden' }}>
+                  <div style={{ background: '#fafafa', padding: '8px 12px', borderBottom: '1px solid #f0f0f0', display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <span style={{ fontWeight: 'bold', fontSize: 14 }}>{g}</span>
+                    <span style={{ color: '#999', fontSize: 12 }}>{items.length} 种</span>
+                    {selectedCount > 0 && <Tag color="green" style={{ marginLeft: 'auto', marginRight: 0 }}>已选 {selectedCount} 种</Tag>}
+                  </div>
+                  <div style={{ padding: '8px 12px 12px', overflow: 'hidden' }}>
+                    <Table
+                      size="small"
+                      pagination={false}
+                      tableLayout="fixed"
+                      columns={[
+                        { title: '名称', dataIndex: 'materialName', width: '40%', ellipsis: true, render: (v, it) => (
+                          <span>
+                            <span style={{ color: '#999', fontSize: 12, fontFamily: 'monospace', marginRight: 4 }}>{it.materialCode || ''}</span>
+                            {v || '-'}
+                          </span>
+                        ) },
+                        { title: '型号', dataIndex: 'model', width: '26%', ellipsis: true, render: v => v || '-' },
+                        { title: '厂家', dataIndex: 'manufacturer', width: '26%', ellipsis: true, render: v => v || '-' },
+                        { title: '操作', width: 60, align: 'center', render: (_, it) => {
+                          const checked = customSelectedIds.some(x => x.id === it.id);
+                          return <Checkbox checked={checked} onChange={e => toggleCustomItem(it.id, e.target.checked)} />;
+                        } },
+                      ]}
+                      dataSource={items}
+                      rowKey="id"
+                      locale={{ emptyText: '暂无该分组物料' }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
 
-      {/* 产品定制库弹窗（定制产品报价物料勾选带入） */}
-      <Modal title="产品定制库" open={customLibOpen} onOk={confirmCustomLib} onCancel={() => setCustomLibOpen(false)} width={960} okText="确认带入" cancelText="取消">
-        <Space style={{ marginBottom: 12 }}>
-          <Select
-            showSearch
-            placeholder="请选择定制产品报价"
-            value={customQuoteName}
-            onChange={(v) => { setCustomQuoteName(v); setCustomSelectedIds([]); setCustomCategoryFilter(undefined); }}
-            style={{ width: 260 }}
-            optionFilterProp="label"
-            options={customQuotes.map(t => ({ value: t.name, label: t.name }))}
-          />
-          <Select
-            allowClear
-            placeholder="请选择物料类别"
-            value={customCategoryFilter}
-            onChange={setCustomCategoryFilter}
-            style={{ width: 180 }}
-            options={Array.from(new Set((customQuoteDetail?.items || []).map(i => i.categoryName).filter(Boolean))).map(c => ({ value: c, label: c }))}
-          />
-        </Space>
-        <Table
-          rowSelection={{
-            type: 'checkbox',
-            selectedRowKeys: customSelectedIds,
-            onChange: (keys) => setCustomSelectedIds(keys),
-          }}
-          columns={[
-            { title: '物料名称', dataIndex: 'materialName', width: 150 },
-            { title: '物料编码', dataIndex: 'materialCode', width: 105, render: v => v || '-' },
-            { title: '物料类别', dataIndex: 'categoryName', width: 110, render: v => v || '-' },
-            { title: '型号规格', dataIndex: 'model', width: 120, render: v => v || '-' },
-            { title: '厂家', dataIndex: 'manufacturer', width: 100, render: v => v || '-' },
-            { title: '出厂价', dataIndex: 'factoryPrice', width: 90, align: 'right', render: v => v || '-' },
-            { title: '销售指导价', dataIndex: 'guidePrice', width: 100, align: 'right', render: v => v || '-' },
-          ]}
-          dataSource={(customQuoteDetail?.items || []).filter(it => !customCategoryFilter || it.categoryName === customCategoryFilter)}
-          rowKey="id"
-          pagination={{ pageSize: 8 }}
-          scroll={{ x: 860 }}
-          locale={{ emptyText: '请先选择定制产品报价' }}
-        />
+          {/* 右侧：已选物料购物车（含数量） */}
+          <div style={{ width: 290, flexShrink: 0, borderLeft: '1px solid #f0f0f0', paddingLeft: 16 }}>
+            <div style={{ fontWeight: 'bold', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
+              <ShoppingCartOutlined style={{ color: '#fa8c16' }} /> 已选物料
+              <span style={{ color: '#999', fontWeight: 400, fontSize: 12 }}>（共 {customSelectedIds.reduce((s, x) => s + (x.qty || 0), 0)} 件）</span>
+            </div>
+
+            {/* 选配引导：主机/组件/耗材已选统计（横向排列，虚线连接） */}
+            <div style={{ marginBottom: 12, paddingBottom: 12, borderBottom: '1px solid #f0f0f0' }}>
+              <div style={{ fontWeight: 'bold', marginBottom: 8, fontSize: 13, color: '#555' }}>选配引导</div>
+              <div style={{ display: 'flex', alignItems: 'flex-start' }}>
+                {['主机', '组件', '耗材'].map((g, idx) => {
+                  const n = guideStats[g];
+                  return (
+                    <div key={g} style={{ display: 'flex', alignItems: 'flex-start', flex: idx === 0 ? 'none' : 1, minWidth: 0 }}>
+                      {idx > 0 && <div style={{ flex: 1, borderTop: '1px dashed #d9d9d9', marginTop: 8, minWidth: 10 }} />}
+                      <div style={{ textAlign: 'center', flexShrink: 0, padding: idx > 0 ? '0 4px' : '4px 0' }}>
+                        {n > 0 ? (
+                          <CheckCircleFilled style={{ color: '#52c41a', fontSize: 16 }} />
+                        ) : (
+                          <span style={{ width: 14, height: 14, borderRadius: '50%', border: '2px solid #bfbfbf', display: 'inline-block' }} />
+                        )}
+                        <div style={{ fontSize: 12, marginTop: 4, color: n > 0 ? '#52c41a' : '#999', fontWeight: n > 0 ? 500 : 400, whiteSpace: 'nowrap' }}>
+                          {g}{n > 0 ? ` ${n}种` : ' 未选'}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {customSelectedIds.length === 0 ? (
+              <Empty description="尚未勾选物料" image={Empty.PRESENTED_IMAGE_SIMPLE} style={{ marginTop: 40 }} />
+            ) : (
+              <div style={{ maxHeight: 320, overflowY: 'auto' }}>
+                {customSelectedIds.map(sel => {
+                  const item = (customQuoteDetail?.items || []).find(i => i.id === sel.id);
+                  if (!item) return null;
+                  return (
+                    <div key={sel.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 8px', borderBottom: '1px solid #f5f5f5' }}>
+                      <div style={{ flex: 1, minWidth: 0, fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        <span style={{ color: '#999', marginRight: 4, fontFamily: 'monospace' }}>{item.materialCode || ''}</span>
+                        <span style={{ fontWeight: 500 }}>{item.materialName || '-'}</span>
+                      </div>
+                      <InputNumber size="small" min={1} max={999} value={sel.qty} onChange={v => updateCustomQty(sel.id, v)} style={{ width: 66 }} />
+                      <Button type="text" size="small" danger icon={<DeleteOutlined />} onClick={() => removeCustomSelected(sel.id)} />
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
       </Modal>
 
       {/* 增配弹窗 */}

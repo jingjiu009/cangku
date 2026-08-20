@@ -193,7 +193,7 @@ export default function SalesApplyModal({ open, defaultType, onClose }) {
   const annualFeeFloor = Number(currentTemplate?.annualFeeFloor) || 0;
   const annualFeeGuide = Number(currentTemplate?.annualFeeGuide) || 0;
   // 下拉选择模板：产品名称 = 模板名，设备表 = 模板必选（套装）设备（出厂价未填写的物料不带出）
-  // 同时自动带出"数据服务年费"行：本项目报价 = 模板年费销售指导价，公司底价 = 模板年费底价（不折算）
+  // 同时自动带出"数据服务年费"行：销售报价 = 模板年费销售指导价，公司底价 = 模板年费底价（不折算）
   const selectTemplate = (templateName) => {
     if (!templateName) {
       updateEditData('productName', '');
@@ -470,7 +470,7 @@ export default function SalesApplyModal({ open, defaultType, onClose }) {
 
   // 服务列表（值班室监控系统 / 组件销售用，服务类型/服务项目/开始时间/结束时间/服务单价（元/年）/毛利/毛利率，全部可编辑；底价固定取模板全年底价）
   const renderServiceList = (rows, onChange, onRemove) => {
-    // 值班室监控系统：列结构对齐整套销售年费表（公司底价/指导价/本项目报价/年费说明）；组件销售保持旧结构
+    // 值班室监控系统：列结构对齐整套销售年费表（公司底价/指导价/销售报价/年费说明）；组件销售保持旧结构
     const isMonitor = editData?.salesContent === '值班室监控系统';
     return (
       <Table size="small" pagination={false} rowKey="id" dataSource={rows} scroll={{ x: isMonitor ? 1180 : 930 }}
@@ -490,7 +490,7 @@ export default function SalesApplyModal({ open, defaultType, onClose }) {
             { title: '公司底价', width: 95, align: 'right', render: (_, r) => r.serviceType === '数据服务年费' && r.floorPrice ? `¥${Number(r.floorPrice).toFixed(2)}` : '-' },
             { title: '指导价', width: 95, align: 'right', render: (_, r) => r.serviceType === '数据服务年费' && r.guidePrice ? `¥${Number(r.guidePrice).toFixed(2)}` : '-' },
           ] : []),
-          { title: isMonitor ? '本项目报价' : '服务单价（元/年）', dataIndex: 'price', width: 120, render: (v, r) => isView ? `¥${Number(v || 0).toFixed(2)}` : <InputNumber size="small" min={0} value={v} onChange={val => onChange(r.id, 'price', val || 0)} style={{ width: 100 }} /> },
+          { title: isMonitor ? '销售报价' : '服务单价（元/年）', dataIndex: 'price', width: 120, render: (v, r) => isView ? `¥${Number(v || 0).toFixed(2)}` : <InputNumber size="small" min={0} value={v} onChange={val => onChange(r.id, 'price', val || 0)} style={{ width: 100 }} /> },
           { title: '毛利', width: 90, align: 'right', render: (_, r) => {
             const g = (Number(r.price) || 0) - (Number(r.floorPrice) || 0);
             return <span style={{ color: g >= 0 ? '#52c41a' : '#ff4d4f' }}>¥{g.toFixed(2)}</span>;
@@ -613,10 +613,7 @@ export default function SalesApplyModal({ open, defaultType, onClose }) {
             <Card>
               <SectionTitle index="1" title="设备报价" extra={
                 !isView && (editData.salesContent === '值班室监控系统'
-                  ? <Space size={4}>
-                      <Button size="small" type="primary" icon={<AppstoreOutlined />} onClick={openEquipModal}>全部组件</Button>
-                      {editData.productName && <Button size="small" icon={<PlusOutlined />} onClick={openOptionalModal}>增配</Button>}
-                    </Space>
+                  ? (editData.productName && <Button size="small" icon={<PlusOutlined />} onClick={openOptionalModal}>增配</Button>)
                   : <Button size="small" type="primary" icon={<AppstoreOutlined />} onClick={openEquipModal}>选择设备</Button>
                 )
               } />

@@ -564,7 +564,7 @@ export default function ApprovalPool() {
     { title: '进货价', dataIndex: 'purchasePrice', width: 90, align: 'right', render: v => v != null ? fmtMoney(v) : '-' },
     { title: '出厂价', dataIndex: 'factory', width: 90, align: 'right', render: v => fmtMoney(v) },
     { title: '销售指导价', dataIndex: 'guide', width: 100, align: 'right', render: v => fmtMoney(v) },
-    { title: '本项目报价', dataIndex: 'quote', width: 100, align: 'right', render: v => fmtMoney(v) },
+    { title: '销售报价', dataIndex: 'quote', width: 100, align: 'right', render: v => fmtMoney(v) },
     { title: '报价总额', dataIndex: 'total', width: 100, align: 'right', render: v => fmtMoney(v) },
     { title: '销售毛利', dataIndex: 'gross', width: 100, align: 'right', render: v => <span style={{ color: v >= 0 ? '#52c41a' : '#ff4d4f' }}>{fmtMoney(v)}</span> },
     { title: '毛利率', dataIndex: 'grossRate', width: 80, align: 'right', render: v => <span style={{ color: v >= 0 ? '#52c41a' : '#ff4d4f' }}>{v}%</span> },

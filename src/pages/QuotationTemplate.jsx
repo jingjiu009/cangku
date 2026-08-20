@@ -39,6 +39,8 @@ export default function QuotationTemplate() {
   const [materialList] = useState(getData('materialInfos') || []);
   const [equipModalOpen, setEquipModalOpen] = useState(false);
   const [equipTarget, setEquipTarget] = useState('kit');
+  // 定制产品选择配件时目标分组：主机/组件/耗材
+  const [equipGroup, setEquipGroup] = useState('组件');
   const [curType, setCurType] = useState('general');
   // 列表类型 Tab：通用产品 / 定制产品
   const [listTab, setListTab] = useState('general');
@@ -97,6 +99,8 @@ export default function QuotationTemplate() {
         model: m.model || '',
         manufacturer: m.manufacturerShort || '',
         isKit: curType === 'general' ? equipTarget === 'kit' : undefined,
+        // 定制产品：物料归入点击按钮所在的分组（不按类别自动映射）
+        group: curType === 'custom' ? (equipGroup || '组件') : undefined,
         purchasePrice,
         factoryPrice: 0,
         guidePrice: 0,
@@ -111,7 +115,7 @@ export default function QuotationTemplate() {
     setEquipModalOpen(false);
   };
 
-  const openEquipModal = (target) => { setEquipTarget(target); setEquipModalOpen(true); };
+  const openEquipModal = (target, group) => { setEquipTarget(target); setEquipGroup(group); setEquipModalOpen(true); };
 
   // 新增：直接打开编辑弹窗，顶部用分类标签切换报价类型
   const handleAdd = () => {
@@ -121,7 +125,8 @@ export default function QuotationTemplate() {
     setVisibleScope('all');
     setVisibleUsers([]);
     form.resetFields();
-    form.setFieldsValue({ category: undefined, version: undefined });
+    // 定制产品名称自动填充"定制产品库"
+    form.setFieldsValue({ category: undefined, version: undefined, name: listTab === 'custom' ? '定制产品库' : undefined });
     setModalOpen(true);
   };
 
@@ -130,10 +135,13 @@ export default function QuotationTemplate() {
     setEditing(record);
     setCurType(record.type === 'custom' ? 'custom' : 'general');
     setItems(record.items || []);
-    setVisibleScope(record.visibleScope || 'all');
-    setVisibleUsers(record.visibleUsers || []);
+    // 定制产品无权限设置，统一按全员可见处理
+    setVisibleScope(record.type === 'custom' ? 'all' : (record.visibleScope || 'all'));
+    setVisibleUsers(record.type === 'custom' ? [] : (record.visibleUsers || []));
     form.setFieldsValue({
       ...record,
+      // 定制产品名称自动填充"定制产品库"（已有名称则保留）
+      name: record.type === 'custom' ? (record.name || '定制产品库') : record.name,
       // 分类/版本合并为级联值回显
       catVer: record.version ? [record.category, record.version] : (record.category ? [record.category] : []),
     });
@@ -155,7 +163,7 @@ export default function QuotationTemplate() {
   // 保存
   const handleOk = () => {
     form.validateFields().then(v => {
-      if (visibleScope === 'partial' && visibleUsers.length === 0) {
+      if (curType === 'general' && visibleScope === 'partial' && visibleUsers.length === 0) {
         message.warning('请选择可见人员');
         return;
       }
@@ -171,8 +179,9 @@ export default function QuotationTemplate() {
         category: category || '',
         version: version || '',
         type: curType === 'custom' ? 'custom' : 'general',
-        visibleScope,
-        visibleUsers,
+        // 定制产品无权限设置，统一按全员可见处理
+        visibleScope: curType === 'custom' ? 'all' : visibleScope,
+        visibleUsers: curType === 'custom' ? [] : visibleUsers,
         items: keptItems,
         updater: '当前操作员',
         updateTime: now,
@@ -225,6 +234,16 @@ export default function QuotationTemplate() {
 
   const getItemIdx = (id) => items.findIndex(i => i.id === id);
 
+  // 配件表数据源（无筛选）
+  const kitAll = items.filter(i => i.isKit);
+  const optionalAll = items.filter(i => !i.isKit);
+  // 定制产品清单按物料自带的分组字段归组（旧数据无 group 字段统一归入组件组）
+  const groupCustomBy = (src) => ({
+    '主机': src.filter(i => i.group === '主机'),
+    '组件': src.filter(i => (i.group || '组件') === '组件'),
+    '耗材': src.filter(i => i.group === '耗材'),
+  });
+  const customGroups = groupCustomBy(items);
   // 权限展示辅助：用户 id -> 姓名（账号）
   const userNameOf = (id) => {
     const u = users.find(x => x.id === id);
@@ -242,14 +261,7 @@ export default function QuotationTemplate() {
     { title: '物料名称', dataIndex: 'materialName', width: 150, render: v => <span style={{ fontWeight: 600, fontSize: 13 }}>{v}</span> },
     { title: '型号规格', dataIndex: 'model', width: 130, render: v => v || '-' },
     { title: '厂家', dataIndex: 'manufacturer', width: 100, render: v => v || '-' },
-    {
-      title: '进货价', width: 100, align: 'left',
-      render: (_, record) => (
-        <InputNumber size="small" min={0} precision={2} value={record.purchasePrice}
-          onChange={v => { const idx = getItemIdx(record.id); if (idx >= 0) handleUpdateItem(idx, 'purchasePrice', v); }}
-          style={{ width: '100%' }} />
-      ),
-    },
+    { title: '进货价', dataIndex: 'purchasePrice', width: 100, align: 'right', render: v => (v != null && v !== '' ? Number(v).toFixed(2) : '-') },
     {
       title: '出厂价', width: 110,
       render: (_, record) => (
@@ -279,14 +291,7 @@ export default function QuotationTemplate() {
     { title: '物料编码', dataIndex: 'materialCode', width: 100, render: v => v || '-' },
     { title: '型号规格', dataIndex: 'model', width: 120, render: v => v || '-' },
     { title: '厂家', dataIndex: 'manufacturer', width: 100, render: v => v || '-' },
-    {
-      title: '进货价', width: 100, align: 'left',
-      render: (_, record) => (
-        <InputNumber size="small" min={0} precision={2} value={record.purchasePrice}
-          onChange={v => { const idx = getItemIdx(record.id); if (idx >= 0) handleUpdateItem(idx, 'purchasePrice', v); }}
-          style={{ width: '100%' }} />
-      ),
-    },
+    { title: '进货价', dataIndex: 'purchasePrice', width: 100, align: 'right', render: v => (v != null && v !== '' ? Number(v).toFixed(2) : '-') },
     {
       title: '出厂价', width: 110,
       render: (_, record) => (
@@ -369,7 +374,8 @@ export default function QuotationTemplate() {
         title={
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <AppstoreOutlined style={{ color: '#1677ff', fontSize: 18 }} />
-            <span>{editing ? '编辑产品报价' : '新增产品报价'}</span>
+            <span>{editing ? '编辑' : '新增'}{curType === 'custom' ? '定制产品报价' : '通用产品报价'}</span>
+            <Tag color={curType === 'custom' ? 'orange' : 'blue'} style={{ marginLeft: 4 }}>{curType === 'custom' ? '定制' : '通用'}</Tag>
           </div>
         }
         open={modalOpen}
@@ -385,28 +391,7 @@ export default function QuotationTemplate() {
         }}
       >
         <Form form={form} layout="vertical">
-          {/* 分类标签：通用产品报价 / 定制产品报价，切换分类显示对应内容 */}
-          <Tabs
-            activeKey={curType}
-            onChange={(key) => {
-              if (key === curType) return;
-              const doSwitch = () => { setCurType(key); setItems([]); };
-              if (items.length > 0) {
-                Modal.confirm({
-                  title: '确认切换',
-                  content: '切换报价类型将清空当前物料列表，是否继续？',
-                  onOk: doSwitch,
-                });
-              } else {
-                doSwitch();
-              }
-            }}
-            items={[
-              { key: 'general', label: '通用产品报价' },
-              { key: 'custom', label: '定制产品报价' },
-            ]}
-            style={{ marginBottom: 12 }}
-          />
+          {/* 报价类型由打开来源决定：新增跟随列表 Tab，编辑跟随记录类型；弹窗内不再切换 */}
           {/* 基本信息（紧凑排布：一行 4 字段，突出产品配件表） */}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: '8px 16px', marginBottom: 12 }}>
             <Form.Item name="name" label="产品名称" rules={[{ required: true, message: '请输入' }]} style={{ marginBottom: 0 }}>
@@ -432,19 +417,24 @@ export default function QuotationTemplate() {
             <Form.Item name="status" label="状态" initialValue="启用" style={{ marginBottom: 0 }}>
               <Select options={STATUSES.map(s => ({ value: s, label: s }))} />
             </Form.Item>
-            <Form.Item label="权限" style={{ marginBottom: 0 }}>
-              <Radio.Group value={visibleScope} onChange={e => setVisibleScope(e.target.value)}>
-                <Radio value="all">全员可见</Radio>
-                <Radio value="partial">部分人员可见</Radio>
-              </Radio.Group>
-            </Form.Item>
-            <Form.Item name="annualFeeFloor" label="年费底价（全年）" style={{ marginBottom: 0 }}>
-              <InputNumber min={0} precision={2} prefix="¥" addonAfter="元/年" style={{ width: '100%' }} placeholder="请输入年费底价" />
-            </Form.Item>
-            <Form.Item name="annualFeeGuide" label="年费销售指导价（全年）" style={{ marginBottom: 0 }}>
-              <InputNumber min={0} precision={2} prefix="¥" addonAfter="元/年" style={{ width: '100%' }} placeholder="请输入年费销售指导价" />
-            </Form.Item>
-            {visibleScope === 'partial' && (
+            {/* 权限/年费字段仅通用产品报价展示，定制产品报价不设置 */}
+            {curType === 'general' && (
+              <>
+                <Form.Item label="权限" style={{ marginBottom: 0 }}>
+                  <Radio.Group value={visibleScope} onChange={e => setVisibleScope(e.target.value)}>
+                    <Radio value="all">全员可见</Radio>
+                    <Radio value="partial">部分人员可见</Radio>
+                  </Radio.Group>
+                </Form.Item>
+                <Form.Item name="annualFeeFloor" label="年费底价（全年）" style={{ marginBottom: 0 }}>
+                  <InputNumber min={0} precision={2} prefix="¥" addonAfter="元/年" style={{ width: '100%' }} placeholder="请输入年费底价" />
+                </Form.Item>
+                <Form.Item name="annualFeeGuide" label="年费销售指导价（全年）" style={{ marginBottom: 0 }}>
+                  <InputNumber min={0} precision={2} prefix="¥" addonAfter="元/年" style={{ width: '100%' }} placeholder="请输入年费销售指导价" />
+                </Form.Item>
+              </>
+            )}
+            {visibleScope === 'partial' && curType === 'general' && (
               <Form.Item label={<span><span style={{ color: '#ff4d4f' }}>*</span> 可见人员</span>} style={{ marginBottom: 0, gridColumn: '1 / -1' }}>
                 <Select
                   mode="multiple"
@@ -463,24 +453,36 @@ export default function QuotationTemplate() {
 
           {curType === 'custom' ? (
             <>
-              {/* 定制配件明细 */}
-              <SectionTitle icon={<InboxOutlined />} extra={<Button size="small" type="primary" icon={<PlusOutlined />} onClick={() => openEquipModal('custom')}>选择配件</Button>}>
-                配件明细
+              {/* 定制产品清单 */}
+              <SectionTitle icon={<InboxOutlined />}>
+                定制产品清单
                 <Tag color="blue" style={{ marginLeft: 8, borderRadius: 10, fontSize: 12 }}>
                   {items.length}
                 </Tag>
               </SectionTitle>
-              <Table
-                columns={customItemColumns}
-                dataSource={items}
-                rowKey="id"
-                pagination={false}
-                size="small"
-                bordered
-                scroll={{ x: 1000 }}
-                style={{ marginBottom: 8 }}
-                locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="点击右上角「选择配件」从物料信息中添加" style={{ padding: '16px 0' }} /> }}
-              />
+              {['主机', '组件', '耗材'].map(g => {
+                const groupItems = customGroups[g] || [];
+                return (
+                  <div key={g} style={{ border: '1px solid #e8e8e8', borderRadius: 8, marginBottom: 12, overflow: 'hidden' }}>
+                    <div style={{ background: '#fafafa', padding: '8px 12px', borderBottom: '1px solid #f0f0f0', display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <span style={{ fontWeight: 'bold', fontSize: 14 }}>{g}</span>
+                      <span style={{ color: '#999', fontSize: 12 }}>{groupItems.length} 种</span>
+                      <div style={{ flex: 1 }} />
+                      <Button size="small" type="primary" icon={<PlusOutlined />} onClick={() => openEquipModal('custom', g)}>选择配件</Button>
+                    </div>
+                    <Table
+                      columns={customItemColumns}
+                      dataSource={groupItems}
+                      rowKey="id"
+                      pagination={false}
+                      size="small"
+                      bordered
+                      scroll={{ x: 1000 }}
+                      locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="暂无该分组物料" style={{ padding: '16px 0' }} /> }}
+                    />
+                  </div>
+                );
+              })}
             </>
           ) : (
             <>
@@ -493,7 +495,7 @@ export default function QuotationTemplate() {
               </SectionTitle>
               <Table
                 columns={buildItemColumns(true)}
-                dataSource={items.filter(i => i.isKit)}
+                dataSource={kitAll}
                 rowKey="id"
                 pagination={false}
                 size="small"
@@ -512,7 +514,7 @@ export default function QuotationTemplate() {
               </SectionTitle>
               <Table
                 columns={buildItemColumns(false)}
-                dataSource={items.filter(i => !i.isKit)}
+                dataSource={optionalAll}
                 rowKey="id"
                 pagination={false}
                 size="small"
@@ -524,23 +526,12 @@ export default function QuotationTemplate() {
             </>
           )}
 
-          {/* 合计 + 预览按钮 */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 0', borderTop: '1px solid #f0f0f0', marginTop: 8 }}>
-            <div style={{ display: 'flex', gap: 24, fontWeight: 'bold' }}>
-              {curType === 'custom' ? (
-                <>
-                  <span>出厂价合计：{calcCustomFactory(items).toFixed(2)} 元</span>
-                  <span>销售指导价合计：{calcCustomGuide(items).toFixed(2)} 元</span>
-                </>
-              ) : (
-                <>
-                  <span>设备费合计（出厂价）：{calcEquipmentTotal(items).toFixed(2)} 元</span>
-                  <span>报价合计（销售指导价）：{calcQuoteTotal(items).toFixed(2)} 元</span>
-                </>
-              )}
+          {/* 预览按钮（出厂价/销售指导价合计展示已移除） */}
+          {curType === 'general' && (
+            <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '12px 0', borderTop: '1px solid #f0f0f0', marginTop: 8 }}>
+              <Button type="primary" onClick={() => setPreviewOpen(true)}>预览</Button>
             </div>
-            {curType === 'general' && <Button type="primary" onClick={() => setPreviewOpen(true)}>预览</Button>}
-          </div>
+          )}
         </Form>
       </Modal>
 
@@ -549,7 +540,7 @@ export default function QuotationTemplate() {
         open={equipModalOpen}
         onCancel={() => setEquipModalOpen(false)}
         onConfirm={confirmEquip}
-        title={equipTarget === 'kit' ? '选择配件（加入产品配件表）' : '选择配件（加入可选购）'}
+        title={equipTarget === 'kit' ? '选择配件（加入产品配件表）' : equipTarget === 'optional' ? '选择配件（加入可选购）' : `选择配件（加入${equipGroup || '组件'}）`}
         hideStock
         hideQty
       />
@@ -635,36 +626,46 @@ export default function QuotationTemplate() {
                 <>
                   <div><strong>设备型号：</strong>{viewRecord.deviceModel || '-'}</div>
                   <div><strong>产品分类/版本：</strong>{viewRecord.category}{viewRecord.version ? ` / ${viewRecord.version}` : ''}</div>
+                  <div><strong>年费底价（全年）：</strong>{viewRecord.annualFeeFloor != null && viewRecord.annualFeeFloor !== '' ? `¥${Number(viewRecord.annualFeeFloor).toFixed(2)} 元/年` : '-'}</div>
+                  <div><strong>年费销售指导价（全年）：</strong>{viewRecord.annualFeeGuide != null && viewRecord.annualFeeGuide !== '' ? `¥${Number(viewRecord.annualFeeGuide).toFixed(2)} 元/年` : '-'}</div>
+                  <div><strong>权限：</strong>{renderVisibleInfo(viewRecord.visibleScope, viewRecord.visibleUsers)}</div>
                 </>
               )}
-              <div><strong>年费底价（全年）：</strong>{viewRecord.annualFeeFloor != null && viewRecord.annualFeeFloor !== '' ? `¥${Number(viewRecord.annualFeeFloor).toFixed(2)} 元/年` : '-'}</div>
-              <div><strong>年费销售指导价（全年）：</strong>{viewRecord.annualFeeGuide != null && viewRecord.annualFeeGuide !== '' ? `¥${Number(viewRecord.annualFeeGuide).toFixed(2)} 元/年` : '-'}</div>
               <div><strong>状态：</strong><Tag color={viewRecord.status === '启用' ? 'green' : 'red'}>{viewRecord.status || '-'}</Tag></div>
-              <div><strong>权限：</strong>{renderVisibleInfo(viewRecord.visibleScope, viewRecord.visibleUsers)}</div>
             </div>
 
             <Divider style={{ margin: '0 0 20px 0', borderColor: '#f0f0f0' }} />
 
             {viewRecord.type === 'custom' ? (
               <>
-                {/* 定制配件明细（只读） */}
+                {/* 定制产品清单（只读） */}
                 <SectionTitle icon={<InboxOutlined />}>
-                  配件明细
+                  定制产品清单
                   <Tag color="blue" style={{ marginLeft: 8, borderRadius: 10, fontSize: 12 }}>
                     {(viewRecord.items || []).length}
                   </Tag>
                 </SectionTitle>
-                <Table
-                  columns={viewCustomColumns}
-                  dataSource={viewRecord.items || []}
-                  rowKey="id"
-                  pagination={false}
-                  size="small"
-                  bordered
-                  scroll={{ x: 1000 }}
-                  style={{ marginBottom: 8 }}
-                  locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="暂无物料" style={{ padding: '16px 0' }} /> }}
-                />
+                {['主机', '组件', '耗材'].map(g => {
+                  const gItems = groupCustomBy(viewRecord.items || [])[g] || [];
+                  return (
+                    <div key={g} style={{ border: '1px solid #e8e8e8', borderRadius: 8, marginBottom: 12, overflow: 'hidden' }}>
+                      <div style={{ background: '#fafafa', padding: '8px 12px', borderBottom: '1px solid #f0f0f0', display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <span style={{ fontWeight: 'bold', fontSize: 14 }}>{g}</span>
+                        <span style={{ color: '#999', fontSize: 12 }}>{gItems.length} 种</span>
+                      </div>
+                      <Table
+                        columns={viewCustomColumns}
+                        dataSource={gItems}
+                        rowKey="id"
+                        pagination={false}
+                        size="small"
+                        bordered
+                        scroll={{ x: 1000 }}
+                        locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="暂无该分组物料" style={{ padding: '16px 0' }} /> }}
+                      />
+                    </div>
+                  );
+                })}
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 'bold', padding: '12px 0', borderTop: '1px solid #f0f0f0', marginTop: 8 }}>
                   <span>出厂价合计：{calcCustomFactory(viewRecord.items || []).toFixed(2)} 元</span>
                   <span>销售指导价合计：{calcCustomGuide(viewRecord.items || []).toFixed(2)} 元</span>

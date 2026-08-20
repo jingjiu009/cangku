@@ -1,10 +1,10 @@
 [
   {
     "id": "CAT001",
-    "name": "网线",
+    "name": "4G天线",
     "sort": 3,
     "updater": "当前操作员",
-    "updateTime": "2026-07-28 17:29:12",
+    "updateTime": "2026-08-20 10:59:57",
     "parentId": "CAT005"
   },
   {
@@ -34,22 +34,22 @@
   {
     "id": "CAT005",
     "name": "通用物料",
-    "sort": 3,
+    "sort": 5,
     "updater": "当前操作员",
-    "updateTime": "2026-07-28 17:28:39"
+    "updateTime": "2026-08-20 14:08:17"
   },
   {
     "id": "CAT006",
-    "name": "电源",
+    "name": "耗材",
     "parentId": "CAT005",
     "sort": 2,
     "updater": "当前操作员",
-    "updateTime": "2026-07-28 17:32:24"
+    "updateTime": "2026-08-20 10:59:05"
   },
   {
     "id": "CATmrydp1r3vchi6",
     "name": "摄像机",
-    "sort": 1,
+    "sort": 2,
     "updater": "当前操作员",
     "updateTime": "2026-08-19 13:47:24"
   },
@@ -80,7 +80,7 @@
   {
     "id": "CATmrydqtxi53rlj",
     "name": "油耗物料",
-    "sort": 4,
+    "sort": 6,
     "updater": "当前操作员",
     "updateTime": "2026-08-19 13:51:53"
   },
@@ -95,10 +95,10 @@
   {
     "id": "CATms4gf7rf67uv6",
     "parentId": "CAT005",
-    "name": "电源线",
+    "name": "电源",
     "sort": 4,
     "updater": "当前操作员",
-    "updateTime": "2026-07-28 17:29:23"
+    "updateTime": "2026-08-20 11:21:54"
   },
   {
     "id": "CATms4gff161hlju",
@@ -135,10 +135,10 @@
   {
     "id": "CATms8cobe8zs53x",
     "parentId": "CAT005",
-    "name": "喇叭",
+    "name": "网线",
     "sort": 3,
     "updater": "当前操作员",
-    "updateTime": "2026-08-19 13:50:20"
+    "updateTime": "2026-08-20 10:59:44"
   },
   {
     "id": "CATms8cojqujsnjc",
@@ -199,21 +199,21 @@
   {
     "id": "CATmszo77kzi8v9u",
     "name": "录像机",
-    "sort": 5,
+    "sort": 3,
     "updater": "当前操作员",
     "updateTime": "2026-08-19 13:47:58"
   },
   {
     "id": "CATmszo7x8i26ena",
-    "name": "主控箱",
-    "sort": 6,
+    "name": "终端主机",
+    "sort": 1,
     "updater": "当前操作员",
-    "updateTime": "2026-08-19 13:51:11"
+    "updateTime": "2026-08-20 14:12:20"
   },
   {
     "id": "CATmszo893mxf961",
     "name": "显示器",
-    "sort": 7,
+    "sort": 4,
     "updater": "当前操作员",
     "updateTime": "2026-08-19 13:48:47"
   }

@@ -23,14 +23,15 @@ export default function MaterialCartModal({ open, onCancel, onConfirm, existing 
     }
   }, [open]);
 
-  // 分类树
+  // 分类树（按物料分类表维护的排序号 sort 排序）
   const categoryTree = useMemo(() => {
-    const roots = categories.filter(c => !c.parentId);
+    const bySort = (a, b) => (a.sort ?? 0) - (b.sort ?? 0);
+    const roots = categories.filter(c => !c.parentId).sort(bySort);
     return roots.map(root => ({
       key: root.id,
       title: root.name,
       icon: <FolderOutlined />,
-      children: categories.filter(c => c.parentId === root.id).map(ch => ({ key: ch.id, title: ch.name, icon: <FolderOutlined /> })),
+      children: categories.filter(c => c.parentId === root.id).sort(bySort).map(ch => ({ key: ch.id, title: ch.name, icon: <FolderOutlined /> })),
     }));
   }, [categories]);
 
@@ -65,6 +66,20 @@ export default function MaterialCartModal({ open, onCancel, onConfirm, existing 
 
   const updateQty = (materialId, qty) => setCart(cart.map(i => i.materialId === materialId ? { ...i, qty: (qty && qty > 0) ? qty : 1 } : i));
   const removeItem = (materialId) => setCart(cart.filter(i => i.materialId !== materialId));
+
+  // 勾选变更（含表头全选）：只做增量处理，防止筛选/翻页时清空之前已选物料
+  // 新增勾选 → 加入清单（数量 1）；仅当用户在当前可见行中取消勾选 → 才从清单移除
+  const onSelectionChange = (keys) => {
+    const keySet = new Set(keys);
+    const visibleIds = new Set(filtered.map(m => m.id));
+    const next = cart.filter(i => !(visibleIds.has(i.materialId) && !keySet.has(i.materialId)));
+    keys.forEach(k => {
+      if (!next.some(i => i.materialId === k)) {
+        next.push({ materialId: k, qty: 1 });
+      }
+    });
+    setCart(next);
+  };
 
   const cartRows = cart.map(c => {
     const mat = materialInfos.find(m => m.id === c.materialId) || {};
@@ -116,6 +131,10 @@ export default function MaterialCartModal({ open, onCancel, onConfirm, existing 
             dataSource={filtered}
             pagination={{ pageSize: 10, showSizeChanger: false }}
             scroll={{ y: 500 }}
+            rowSelection={{
+              selectedRowKeys: cart.map(i => i.materialId),
+              onChange: onSelectionChange,
+            }}
             columns={[
               { title: '物料编码', dataIndex: 'code', width: 80 },
               { title: '物料名称', dataIndex: 'name', width: 130, ellipsis: true },

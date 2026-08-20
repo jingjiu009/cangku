@@ -42,13 +42,8 @@ export default function ProductModel() {
     });
   };
 
-  // ===== 删除（被产品组成表引用时禁止删除）=====
+  // ===== 删除 =====
   const handleDelete = (record) => {
-    const compositions = getData('productCompositions') || [];
-    if (compositions.some(c => c.category === record.name)) {
-      message.error('该产品型号已被产品组成表使用，无法删除');
-      return;
-    }
     saveModels(models.filter(m => m.id !== record.id));
     message.success('产品型号已删除');
   };

@@ -29,7 +29,6 @@ const TABLE_MAP = {
   purchaseDemands: 'purchaseDemands',
   paymentTemplates: 'paymentTemplates',
   salesQuotations: 'salesQuotations',
-  productCompositions: 'productCompositions',
   productCategories: 'productCategories',
   productModels: 'productModels',
   approvalPool: 'approvalPool',

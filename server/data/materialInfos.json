@@ -1301,8 +1301,8 @@
     "attribute": "零配件",
     "model": "",
     "version": "V1.0",
-    "unit": "套",
     "status": "启用",
+    "warningQty": 0,
     "code": "0029",
     "manufacturer": "",
     "manufacturerShort": "",
@@ -1339,8 +1339,7 @@
       }
     ],
     "updater": "当前操作员",
-    "updateTime": "2026-07-31 11:20:21",
-    "fileList": []
+    "updateTime": "2026-08-20 10:56:05"
   },
   {
     "id": "MI0030",
@@ -1635,7 +1634,7 @@
     "categoryName": "终端主机",
     "name": "终端主机（3068-1T）",
     "attribute": "半成品",
-    "model": "DS-2CD2T46FWDA3-IS",
+    "model": "DS-2CD",
     "version": "V2.0",
     "status": "启用",
     "warningQty": 0,
@@ -1655,7 +1654,7 @@
       }
     ],
     "updater": "当前操作员",
-    "updateTime": "2026-08-19 13:53:56"
+    "updateTime": "2026-08-20 09:30:08"
   },
   {
     "id": "MImszog3k06oreb",
@@ -1689,7 +1688,7 @@
     "categoryName": "终端主机",
     "name": "终端主机（6068）",
     "attribute": "半成品",
-    "model": "DS-2CD2T46FWDA3-IS",
+    "model": "DS-2CD",
     "version": "V1.0",
     "status": "启用",
     "warningQty": 0,
@@ -1709,7 +1708,7 @@
       }
     ],
     "updater": "当前操作员",
-    "updateTime": "2026-08-19 13:55:29"
+    "updateTime": "2026-08-20 09:30:15"
   },
   {
     "id": "MImszohuogj5vfk",
@@ -1796,6 +1795,7 @@
     "categoryName": "摄像机",
     "name": "室外防水摄像机",
     "attribute": "零配件",
+    "model": "海康",
     "version": "V2.0",
     "status": "启用",
     "warningQty": 0,
@@ -1814,13 +1814,13 @@
       }
     ],
     "updater": "当前操作员",
-    "updateTime": "2026-08-19 14:30:39"
+    "updateTime": "2026-08-20 10:53:50"
   },
   {
     "id": "MImszpw71b7bg6p",
     "categoryName": "摄像机",
     "name": "室内摄像机",
-    "attribute": "半成品",
+    "attribute": "零配件",
     "model": "天地伟业",
     "version": "V1.0",
     "status": "启用",
@@ -1841,6 +1841,149 @@
       }
     ],
     "updater": "当前操作员",
-    "updateTime": "2026-08-19 14:35:56"
+    "updateTime": "2026-08-20 09:29:16"
+  },
+  {
+    "id": "MImt0uanax6pqce",
+    "categoryName": "摄像机",
+    "name": "不锈钢防爆摄像机",
+    "attribute": "零配件",
+    "version": "V2.0",
+    "status": "启用",
+    "warningQty": 0,
+    "code": "0043",
+    "manufacturer": "广州市航易科技有限公司",
+    "manufacturerShort": "航易科技",
+    "suppliers": [
+      {
+        "id": "Smt0uahxyj4y62",
+        "name": "广州市航易信息科技有限公司",
+        "contact": "罗永福",
+        "phone": "15569698888",
+        "address": "黄埔大道88号",
+        "quote": "800",
+        "purchaseUrl": "",
+        "deliveryDays": "1"
+      }
+    ],
+    "updater": "当前操作员",
+    "updateTime": "2026-08-20 09:26:23"
+  },
+  {
+    "id": "MImt0xl3vk5bwee",
+    "categoryName": "3068耗材",
+    "name": "3068耗材",
+    "attribute": "材料",
+    "status": "启用",
+    "warningQty": 0,
+    "code": "0044",
+    "suppliers": [
+      {
+        "id": "Smt0xl3dg9t4ts",
+        "name": "广州市航易信息科技有限公司",
+        "contact": "罗永福",
+        "phone": "15569698888",
+        "address": "黄埔大道88号",
+        "quote": "",
+        "purchaseUrl": "",
+        "deliveryDays": "1"
+      }
+    ],
+    "updater": "当前操作员",
+    "updateTime": "2026-08-20 10:58:29"
+  },
+  {
+    "id": "MImt0xnfx7x8e8u",
+    "categoryName": "耗材",
+    "name": "3068耗材",
+    "attribute": "材料",
+    "status": "启用",
+    "warningQty": 0,
+    "code": "0045",
+    "suppliers": [
+      {
+        "id": "Smt0xnff8gck9s",
+        "name": "广州市航易信息科技有限公司",
+        "contact": "罗永福",
+        "phone": "15569698888",
+        "address": "黄埔大道88号",
+        "quote": "",
+        "purchaseUrl": "",
+        "deliveryDays": "1"
+      }
+    ],
+    "updater": "当前操作员",
+    "updateTime": "2026-08-20 11:00:18"
+  },
+  {
+    "id": "MImt0xnpbbdnskl",
+    "categoryName": "耗材",
+    "name": "5068耗材",
+    "attribute": "材料",
+    "status": "启用",
+    "warningQty": 0,
+    "code": "0046",
+    "suppliers": [],
+    "updater": "当前操作员",
+    "updateTime": "2026-08-20 11:00:31"
+  },
+  {
+    "id": "MImt0xnymjx75gn",
+    "categoryName": "耗材",
+    "name": "6068耗材",
+    "attribute": "材料",
+    "status": "启用",
+    "warningQty": 0,
+    "code": "0047",
+    "suppliers": [],
+    "updater": "当前操作员",
+    "updateTime": "2026-08-20 11:00:43"
+  },
+  {
+    "id": "MImt0xoceo63doy",
+    "categoryName": "耗材",
+    "name": "耗材（SP-100）",
+    "attribute": "材料",
+    "status": "启用",
+    "warningQty": 0,
+    "code": "0048",
+    "suppliers": [
+      {
+        "id": "Smt0xobqk4nip9",
+        "name": "广州市航易信息科技有限公司",
+        "contact": "罗永福",
+        "phone": "15569698888",
+        "address": "黄埔大道88号",
+        "quote": "",
+        "purchaseUrl": "",
+        "deliveryDays": "1"
+      }
+    ],
+    "updater": "当前操作员",
+    "updateTime": "2026-08-20 11:01:01"
+  },
+  {
+    "id": "MImt0yfxu0nq2fw",
+    "categoryName": "电源",
+    "name": "不间断电源",
+    "attribute": "零配件",
+    "model": "山特C1K",
+    "status": "启用",
+    "warningQty": 0,
+    "code": "0049",
+    "suppliers": [
+      {
+        "id": "Smt0yfx047dzqr",
+        "name": "广州市航易信息科技有限公司",
+        "contact": "罗永福",
+        "phone": "15569698888",
+        "address": "黄埔大道88号",
+        "quote": "",
+        "purchaseUrl": "",
+        "deliveryDays": "1"
+      }
+    ],
+    "updater": "当前操作员",
+    "updateTime": "2026-08-20 11:22:28"
   }
 ]
