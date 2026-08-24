@@ -6,7 +6,7 @@ import dayjs from 'dayjs';
 import { calcStockMap } from '../utils/stockUtils';
 
 const STATUS_COLORS = { '待审批': 'processing', '已通过': 'success', '已驳回': 'error' };
-const BIZ_TYPES = ['销售报价审批', '销售实施审批', '采购审批'];
+const BIZ_TYPES = ['销售报价审批', '销售实施审批', '采购审批', '维修工单审批'];
 
 // ===== 会签流程状态样式 =====
 const CS_STATUS = {
@@ -99,6 +99,10 @@ export default function ApprovalPool() {
   // 关联的采购需求（采购审批）
   const purchaseDemands = getData('purchaseDemands') || [];
   const purchaseDemandOf = (bizId) => purchaseDemands.find(d => d.demandNo === bizId);
+
+  // 关联的维修工单（维修工单审批）
+  const maintenanceOrders = getData('maintenanceOrders') || [];
+  const maintenanceOrderOf = (bizId) => maintenanceOrders.find(t => t.id === bizId);
   const suppliers = (getData('suppliers') || []).filter(s => s.status === '正常');
 
   // 进货价映射：materialCode → 最新一批采购入库单价（按入库日期倒序，首次出现即为最新）
@@ -258,6 +262,59 @@ export default function ApprovalPool() {
     setApproveOpen(false);
   };
 
+  // ===== 维修工单审批（两级：总经理 → 总经办；驳回退回上一环节） =====
+  const handleMaintenanceApprove = (now, remark) => {
+    const orders = getData('maintenanceOrders') || [];
+    const order = orders.find(t => t.id === current.bizId);
+    if (!order) { message.error('未找到关联的维修工单'); return; }
+    const level = current.approveLevel || '总经理审批';
+    const approverName = level === '总经理审批' ? '刘总' : '杨总';
+    const flow = [...(current.countersignFlow || [])];
+    const setFlowNode = (name, patch) => flow.map(s => s.name === name ? { ...s, ...patch } : s);
+    const msgParts = [];
+    let poolPatch = {};
+
+    if (approveResult === 'reject') {
+      // 驳回 → 工单退回上一环节（维保期外→待维修报价；维保期内→工程部处理中）
+      const target = order.quoteRequired ? '待维修报价' : '工程部处理中';
+      setData('maintenanceOrders', orders.map(t => t.id === order.id ? {
+        ...t, status: target, updateTime: now,
+        approveRecords: [...(t.approveRecords || []), { level, approver: approverName, result: '驳回', time: now, remark }],
+      } : t));
+      poolPatch = {
+        status: '已驳回', approver: approverName, approveTime: now, approveRemark: remark,
+        countersignFlow: setFlowNode(level, { status: '驳回', time: now, user: `审批人：${approverName}`, comment: `意见：${remark}` }),
+      };
+      msgParts.push(`工单已退回${target}`);
+    } else if (level === '总经理审批') {
+      // 总经理审批通过 → 进入总经办审批（工单保持「审批中」）
+      setData('maintenanceOrders', orders.map(t => t.id === order.id ? {
+        ...t, updateTime: now,
+        approveRecords: [...(t.approveRecords || []), { level, approver: approverName, result: '通过', time: now, remark }],
+      } : t));
+      poolPatch = {
+        approveLevel: '总经办审批', approver: approverName, approveTime: now, approveRemark: remark,
+        countersignFlow: setFlowNode('总经理审批', { status: '完成', time: now, user: `审批人：${approverName}`, comment: `意见：${remark}` })
+          .map(s => s.name === '总经办审批' ? { ...s, status: '进行中', time: now, user: '审批人：杨总' } : s),
+      };
+      msgParts.push('已进入总经办（杨总）审批');
+    } else {
+      // 总经办审批通过 → 工单进入待维修执行（派单施工队）
+      setData('maintenanceOrders', orders.map(t => t.id === order.id ? {
+        ...t, status: '待维修执行', updateTime: now,
+        approveRecords: [...(t.approveRecords || []), { level, approver: approverName, result: '通过', time: now, remark }],
+      } : t));
+      poolPatch = {
+        status: '已通过', approver: approverName, approveTime: now, approveRemark: remark,
+        countersignFlow: setFlowNode('总经办审批', { status: '完成', time: now, user: `审批人：${approverName}`, comment: `意见：${remark}` }),
+      };
+      msgParts.push('审批通过，工单进入待维修执行');
+    }
+    save(list.map(r => r.id === current.id ? { ...r, ...poolPatch } : r));
+    message.success(`审批${approveResult === 'pass' ? '通过' : '驳回'}：${msgParts.join('，')}`);
+    setApproveOpen(false);
+  };
+
   // 审批：通过 / 驳回（报价驳回即终态不可重提；实施驳回可修改重提）
   const handleApprove = () => {
     // 审批结果为通过且未填写意见时，自动填充「同意」
@@ -266,6 +323,10 @@ export default function ApprovalPool() {
     const now = dayjs().format('YYYY-MM-DD HH:mm:ss');
     if (current.bizType === '采购审批') {
       handlePurchaseApprove(now, remark);
+      return;
+    }
+    if (current.bizType === '维修工单审批') {
+      handleMaintenanceApprove(now, remark);
       return;
     }
     const result = approveResult === 'pass' ? '已通过' : '已驳回';
@@ -663,7 +724,7 @@ export default function ApprovalPool() {
         onCancel={() => setApproveOpen(false)}
         okText="确认审批"
         cancelText="取消"
-        width={current?.bizType === '采购审批' ? 1100 : 1560}
+        width={(current?.bizType === '采购审批' || current?.bizType === '维修工单审批') ? 1100 : 1560}
         footer={readOnly ? <Button onClick={() => setApproveOpen(false)}>关闭</Button> : undefined}
       >
         {current && (
@@ -672,12 +733,38 @@ export default function ApprovalPool() {
             {current.bizType !== '采购审批' && (
               <>
                 <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 8 }}>审批信息</div>
-                {current.bizType === '销售报价审批' ? (
+                {current.bizType === '销售报价审批' ? (() => {
+                  const q = quotationOf(current.bizId);
+                  // 报价类型：按船舶的报价类型汇总（通用产品/定制产品，可混合）
+                  const quoteTypes = [...new Set((q?.vessels || []).map(v => v.quoteType || 'general'))];
+                  const quoteTypeNode = quoteTypes.length === 0 ? '-'
+                    : quoteTypes.length > 1 ? (<><Tag color="blue">通用产品</Tag><Tag color="orange">定制产品</Tag></>)
+                    : (quoteTypes[0] === 'custom' ? <Tag color="orange">定制产品</Tag> : <Tag color="blue">通用产品</Tag>);
+                  return (
+                    <Descriptions column={3} size="small" bordered
+                      items={[
+                        { key: 'project', label: '项目名称', children: q?.projectName || '-' },
+                        { key: 'customer', label: '客户单位', children: q?.customerName || '-' },
+                        { key: 'content', label: '销售内容', children: '整套销售' },
+                        { key: 'method', label: '安装方式', children: q?.constructionMethod || '-' },
+                        { key: 'scope', label: '安装费列支', children: q?.installFeeScope ? <Tag color={q.installFeeScope === '公司包' ? 'orange' : 'blue'}>{q.installFeeScope}</Tag> : '-' },
+                        { key: 'type', label: '报价类型', children: quoteTypeNode },
+                        { key: 'applicant', label: '申请人', children: current.applicant },
+                      ]}
+                    />
+                  );
+                })() : current.bizType === '维修工单审批' ? (
                   <Descriptions column={2} size="small" bordered
                     items={[
-                      { key: 'project', label: '项目名称', children: quotationOf(current.bizId)?.projectName || '-' },
-                      { key: 'customer', label: '客户单位', children: quotationOf(current.bizId)?.customerName || '-' },
-                      { key: 'content', label: '销售内容', children: '整套销售' },
+                      { key: 'no', label: '工单编号', children: maintenanceOrderOf(current.bizId)?.orderNo || '-' },
+                      { key: 'vessel', label: '船舶', children: maintenanceOrderOf(current.bizId)?.vesselName || '-' },
+                      { key: 'customer', label: '客户单位', children: maintenanceOrderOf(current.bizId)?.customerName || '-' },
+                      { key: 'equip', label: '故障设备', children: maintenanceOrderOf(current.bizId)?.faultEquipment || '-' },
+                      { key: 'plans', label: '维修方式', children: (maintenanceOrderOf(current.bizId)?.engPlans || []).join('、') || '-' },
+                      { key: 'team', label: '施工队', children: maintenanceOrderOf(current.bizId)?.repairTeam || '-' },
+                      { key: 'warranty', label: '维保情况', children: maintenanceOrderOf(current.bizId)?.quoteRequired ? <Tag color="orange">维保期外（需报价）</Tag> : <Tag color="green">维保期内</Tag> },
+                      { key: 'quote', label: '维修报价', children: maintenanceOrderOf(current.bizId)?.quoteAmount ? `${maintenanceOrderOf(current.bizId).quoteAmount} 元` : '-' },
+                      { key: 'estimate', label: '维修费用预估', children: maintenanceOrderOf(current.bizId)?.repairCostEstimate ? `${maintenanceOrderOf(current.bizId).repairCostEstimate} 元` : '-' },
                       { key: 'applicant', label: '申请人', children: current.applicant },
                     ]}
                   />

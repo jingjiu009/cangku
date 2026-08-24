@@ -89,19 +89,6 @@
     ]
   },
   {
-    "id": "APmsbnyf09gcygn",
-    "approvalNo": "SP20260802594",
-    "bizType": "销售报价审批",
-    "bizId": "SQ002",
-    "summary": "中交三航-搅拌船油耗监控项目",
-    "applicant": "吴红柳",
-    "submitTime": "2026-08-02 18:34:40",
-    "status": "待审批",
-    "approver": "",
-    "approveTime": "",
-    "approveRemark": ""
-  },
-  {
     "id": "APmsbo08iop06s6",
     "approvalNo": "SP20260802028",
     "bizType": "销售报价审批",
@@ -405,6 +392,138 @@
       {
         "name": "总经办审批",
         "status": "待处理"
+      }
+    ]
+  },
+  {
+    "id": "APmt6xe4xya6b1a",
+    "approvalNo": "WX20260824292",
+    "bizType": "维修工单审批",
+    "bizId": "MTmt6x7awf6vhbb",
+    "summary": "远海1号-中远海运-WX20260824153422",
+    "applicant": "当前用户",
+    "submitTime": "2026-08-24 15:39:41",
+    "status": "已通过",
+    "approveLevel": "总经办审批",
+    "approver": "杨总",
+    "approveTime": "2026-08-24 15:40:12",
+    "approveRemark": "1",
+    "countersignFlow": [
+      {
+        "name": "流程发起",
+        "status": "发起",
+        "time": "2026-08-24 15:39:41",
+        "user": "发起人：当前用户"
+      },
+      {
+        "name": "工程部出方案",
+        "status": "完成",
+        "time": "2026-08-24 15:39:41",
+        "user": "工程部："
+      },
+      {
+        "name": "总经理审批",
+        "status": "完成",
+        "time": "2026-08-24 15:40:05",
+        "user": "审批人：刘总",
+        "comment": "意见：1"
+      },
+      {
+        "name": "总经办审批",
+        "status": "完成",
+        "time": "2026-08-24 15:40:12",
+        "user": "审批人：杨总",
+        "comment": "意见：1"
+      }
+    ]
+  },
+  {
+    "id": "APmt6xsikch621l",
+    "approvalNo": "WX20260824029",
+    "bizType": "维修工单审批",
+    "bizId": "MTmt6xrq78feo60",
+    "summary": "远海1号-中远海运-WX20260824155015",
+    "applicant": "当前用户",
+    "submitTime": "2026-08-24 15:50:52",
+    "status": "已通过",
+    "approveLevel": "总经办审批",
+    "approver": "杨总",
+    "approveTime": "2026-08-24 15:51:03",
+    "approveRemark": "1",
+    "countersignFlow": [
+      {
+        "name": "流程发起",
+        "status": "发起",
+        "time": "2026-08-24 15:50:52",
+        "user": "发起人：当前用户"
+      },
+      {
+        "name": "工程部出方案",
+        "status": "完成",
+        "time": "2026-08-24 15:50:52",
+        "user": "工程部："
+      },
+      {
+        "name": "总经理审批",
+        "status": "完成",
+        "time": "2026-08-24 15:51:00",
+        "user": "审批人：刘总",
+        "comment": "意见：1"
+      },
+      {
+        "name": "总经办审批",
+        "status": "完成",
+        "time": "2026-08-24 15:51:03",
+        "user": "审批人：杨总",
+        "comment": "意见：1"
+      }
+    ]
+  },
+  {
+    "id": "APmt6xvik4i35cy",
+    "approvalNo": "WX20260824045",
+    "bizType": "维修工单审批",
+    "bizId": "MTmt6xtze5o2k03",
+    "summary": "长荣201-长荣海运-WX20260824155201",
+    "applicant": "当前用户",
+    "submitTime": "2026-08-24 15:53:12",
+    "status": "已通过",
+    "approveLevel": "总经办审批",
+    "approver": "杨总",
+    "approveTime": "2026-08-24 15:53:22",
+    "approveRemark": "1",
+    "countersignFlow": [
+      {
+        "name": "流程发起",
+        "status": "发起",
+        "time": "2026-08-24 15:53:12",
+        "user": "发起人：当前用户"
+      },
+      {
+        "name": "工程部出方案",
+        "status": "完成",
+        "time": "2026-08-24 15:53:12",
+        "user": "工程部："
+      },
+      {
+        "name": "销售报价",
+        "status": "完成",
+        "time": "2026-08-24 15:53:12",
+        "user": "销售：当前用户，报价 440 元"
+      },
+      {
+        "name": "总经理审批",
+        "status": "完成",
+        "time": "2026-08-24 15:53:19",
+        "user": "审批人：刘总",
+        "comment": "意见：1"
+      },
+      {
+        "name": "总经办审批",
+        "status": "完成",
+        "time": "2026-08-24 15:53:22",
+        "user": "审批人：杨总",
+        "comment": "意见：1"
       }
     ]
   }

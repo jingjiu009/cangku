@@ -264,7 +264,7 @@ export const DEFAULTS = {
     { id: 'U008', name: '吴经理', account: 'wujingli' },
   ],
   implementationEvaluations: [],
-  // 设备维修工单（状态机：客服处理中→工程部处理中→维修评估中→部门审批中→总经理审批中→待报价确认/待维修执行→已结案）
+  // 设备维修工单（状态机：客服处理中→客服主管审批中→工程部处理中→待维修报价/审批中→待维修执行→待归档→已结案）
   maintenanceOrders: [
     {
       id: 'MT001', orderNo: 'WX20260707001', vesselName: '货轮598', projectName: '货轮598', customerName: '广州华益船务', reportDate: '2026-07-07',
@@ -307,11 +307,15 @@ export const DEFAULTS = {
       materialList: [{ id: 'M1', name: '22寸显示器', qty: 1, cost: 750 }],
       materialCostTotal: 750, repairFeeBudget: 200, engSign: '冯工', engSignDate: '2026-08-18', whSign: '钟玲', whSignDate: '2026-08-18',
       warrantyStart: '2024-08-01', warrantyEnd: '2025-07-31', inWarranty: 'no',
-      quoteAmount: 950, customerConfirm: '', confirmTime: '',
+      installTime: '2024-08-01', warrantyMonths: 12,
+      engPlan: '现场上船维修', engPlans: ['更换配件维修'], repairTeam: '工程队一',
+      repairCostEstimate: 200, materialCostEstimate: 750,
+      supervisorOpinion: '同意安排上船维修', supervisorSigner: '卫晓彤', supervisorSignDate: '2026-08-18',
+      quoteAmount: 0, customerConfirm: '', confirmTime: '', quoteRequired: true,
       deptOpinion: '同意', deptSigner: '吴经理', deptSignDate: '2026-08-18',
       gmOpinion: '同意', gmSigner: '吴经理', gmSignDate: '2026-08-19',
       repairPerson: '', repairTime: '', repairResult: '', usedMaterials: '',
-      closeTime: '', status: '待报价确认', updater: '当前用户', updateTime: '2026-08-19 09:00:00',
+      closeTime: '', status: '待维修报价', updater: '当前用户', updateTime: '2026-08-19 09:00:00',
     },
   ],
 };

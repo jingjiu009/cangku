@@ -30,7 +30,12 @@
     "planApplyParts": true,
     "planNote": "远程调试修复/现场上船维修/更换配件维修",
     "materialList": [
-      { "id": "M1", "name": "右舷铁头摄像头", "qty": 1, "cost": 320 }
+      {
+        "id": "M1",
+        "name": "右舷铁头摄像头",
+        "qty": 1,
+        "cost": 320
+      }
     ],
     "materialCostTotal": 320,
     "repairFeeBudget": 350,
@@ -57,7 +62,9 @@
     "closeTime": "2026-07-07",
     "status": "已结案",
     "updater": "当前用户",
-    "updateTime": "2026-08-18 09:30:00"
+    "updateTime": "2026-08-18 09:30:00",
+    "installTime": "2025-06-15",
+    "warrantyMonths": 12
   },
   {
     "id": "MT002",
@@ -148,7 +155,12 @@
     "planApplyParts": true,
     "planNote": "现场更换显示器",
     "materialList": [
-      { "id": "M1", "name": "22寸显示器", "qty": 1, "cost": 750 }
+      {
+        "id": "M1",
+        "name": "22寸显示器",
+        "qty": 1,
+        "cost": 750
+      }
     ],
     "materialCostTotal": 750,
     "repairFeeBudget": 200,
@@ -159,9 +171,22 @@
     "warrantyStart": "2024-08-01",
     "warrantyEnd": "2025-07-31",
     "inWarranty": "no",
-    "quoteAmount": 950,
+    "installTime": "2024-08-01",
+    "warrantyMonths": 12,
+    "engPlan": "现场上船维修",
+    "engPlans": [
+      "更换配件维修"
+    ],
+    "repairTeam": "工程队一",
+    "repairCostEstimate": 200,
+    "materialCostEstimate": 750,
+    "supervisorOpinion": "同意安排上船维修",
+    "supervisorSigner": "卫晓彤",
+    "supervisorSignDate": "2026-08-18",
+    "quoteAmount": 0,
     "customerConfirm": "",
     "confirmTime": "",
+    "quoteRequired": true,
     "deptOpinion": "同意",
     "deptSigner": "吴经理",
     "deptSignDate": "2026-08-18",
@@ -173,7 +198,7 @@
     "repairResult": "",
     "usedMaterials": "",
     "closeTime": "",
-    "status": "待报价确认",
+    "status": "待维修报价",
     "updater": "当前用户",
     "updateTime": "2026-08-19 09:00:00"
   }
