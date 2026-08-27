@@ -7,7 +7,7 @@ import {
   SearchOutlined, BarChartOutlined, HomeOutlined,
   PartitionOutlined, StockOutlined, DollarOutlined, SendOutlined, CarOutlined,
   EditOutlined, CheckOutlined, FileProtectOutlined,
-  AppstoreAddOutlined, AuditOutlined, ToolOutlined, FormOutlined,
+  AppstoreAddOutlined, AuditOutlined, ToolOutlined,
 } from '@ant-design/icons';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { BookOutlined, UserOutlined } from '@ant-design/icons';
@@ -49,10 +49,7 @@ const menuItems = [
   {
     key: 'after-sales', label: '故障报修', type: 'group',
     children: [
-      { key: '/fault-registration', icon: <FormOutlined />, label: '故障登记' },
-      { key: '/fault-handling', icon: <ToolOutlined />, label: '故障处理' },
-      { key: '/repair-quotation', icon: <DollarOutlined />, label: '维修报价' },
-      { key: '/repair-work', icon: <TeamOutlined />, label: '维修施工' },
+      { key: '/fault-repair', icon: <ToolOutlined />, label: '故障报修' },
     ],
   },
   {

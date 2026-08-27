@@ -514,5 +514,31 @@
     "creator": "当前用户",
     "createTime": "2026-08-19 10:28:48",
     "updateTime": "2026-08-19 10:28:53"
+  },
+  {
+    "requestNo": "CGSQ0009",
+    "title": "测试",
+    "requester": "当前用户",
+    "arrivalDate": "2026-08-05",
+    "purpose": "研发需求",
+    "remark": "",
+    "materials": [
+      {
+        "id": "MRmt8f8ah11s3ef",
+        "materialId": "MI0005",
+        "materialCode": "0005",
+        "materialName": "TF卡",
+        "model": "128G",
+        "manufacturer": "闪迪",
+        "unit": "个",
+        "demandQty": 1,
+        "fastestArrivalDays": "3"
+      }
+    ],
+    "status": "待处理",
+    "submitTime": "2026-08-25 16:46:49",
+    "creator": "当前用户",
+    "createTime": "2026-08-25 16:46:49",
+    "updateTime": "2026-08-25 16:46:49"
   }
 ]

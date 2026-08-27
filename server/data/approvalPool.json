@@ -526,5 +526,46 @@
         "comment": "意见：1"
       }
     ]
+  },
+  {
+    "id": "APmt8f8hw6al411",
+    "approvalNo": "CG20260825164657",
+    "bizType": "采购审批",
+    "bizId": "CGXQ0007",
+    "summary": "测试",
+    "applicant": "当前用户",
+    "submitTime": "2026-08-25 16:46:57",
+    "status": "待审批",
+    "approveLevel": "总经办审批",
+    "countersignFlow": [
+      {
+        "name": "流程发起",
+        "status": "发起",
+        "time": "2026-08-25 16:46:57",
+        "user": "发起人：当前用户"
+      },
+      {
+        "name": "询价比价",
+        "status": "完成",
+        "time": "2026-08-25 16:46:57",
+        "user": "采购员：当前采购员"
+      },
+      {
+        "name": "总经理审批",
+        "status": "完成",
+        "time": "2026-08-25 16:47:14",
+        "user": "审批人：刘总",
+        "comment": "意见：同意"
+      },
+      {
+        "name": "总经办审批",
+        "status": "进行中",
+        "time": "2026-08-25 16:47:14",
+        "user": "审批人：杨总"
+      }
+    ],
+    "approver": "刘总",
+    "approveTime": "2026-08-25 16:47:14",
+    "approveRemark": "同意"
   }
 ]

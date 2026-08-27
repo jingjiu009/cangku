@@ -11,7 +11,7 @@ export const TABLES = [
   'salesQuotations',
     'productCategories', 'productModels',
   'approvalPool', 'commissionRecords', 'manuals', 'users',
-  'implementationEvaluations', 'maintenanceOrders',
+  'implementationEvaluations', 'maintenanceOrders', 'requisitionTemplates',
 ];
 
 export const DEFAULTS = {
@@ -264,10 +264,10 @@ export const DEFAULTS = {
     { id: 'U008', name: '吴经理', account: 'wujingli' },
   ],
   implementationEvaluations: [],
-  // 设备维修工单（状态机：客服处理中→客服主管审批中→工程部处理中→待维修报价/审批中→待维修执行→待归档→已结案）
+  // 设备维修工单（状态机：客服处理中→客服主管审批中→工程部处理中→待维修报价/审批中→维修中→已结案）
   maintenanceOrders: [
     {
-      id: 'MT001', orderNo: 'WX20260707001', vesselName: '货轮598', projectName: '货轮598', customerName: '广州华益船务', reportDate: '2026-07-07',
+      id: 'MT001', orderNo: 'WX20260707001', vesselName: '货轮598', projectName: '货轮598', customerName: '广州华益船务', salesPerson: '', reportDate: '2026-07-07',
       reportDept: '客服部', reporter: '谢伟强', productName: '海翼监控', faultEquipment: '在线视频', repairLocation: '待定', repairContact: '张船长', repairPhone: '13800138000',
       faultLevel: '紧急', faultPhenomenon: '右舷铁头故障异常，无画面显示。后舱铁头直播插头指示灯不亮。', preCheckRecord: '远程重启终端主机、重新配置网络参数后仍无法恢复，判断为前端设备硬件故障。',
       serviceResult: '需转工程部', serviceRemark: '远程排查无法恢复，转工程部处理。', serviceOperator: '谢伟强', serviceTime: '2026-07-07 10:20:00',
@@ -283,7 +283,7 @@ export const DEFAULTS = {
       closeTime: '2026-07-07', status: '已结案', updater: '当前用户', updateTime: '2026-08-18 09:30:00',
     },
     {
-      id: 'MT002', orderNo: 'WX20260819002', vesselName: '锦江号', projectName: '锦江号监控巡检', customerName: '中远海运', reportDate: '2026-08-19',
+      id: 'MT002', orderNo: 'WX20260819002', vesselName: '锦江号', projectName: '锦江号监控巡检', customerName: '中远海运', salesPerson: '', reportDate: '2026-08-19',
       reportDept: '客服部', reporter: '卫晓彤', productName: '船舶视频监控套装(6068)', faultEquipment: '终端主机', repairLocation: '广州南沙', repairContact: '张三', repairPhone: '15521238995',
       faultLevel: '一般', faultPhenomenon: '客户反馈主机偶尔断网，画面卡顿。', preCheckRecord: '',
       serviceResult: '', serviceRemark: '', serviceOperator: '', serviceTime: '',
@@ -296,6 +296,7 @@ export const DEFAULTS = {
       gmOpinion: '', gmSigner: '', gmSignDate: '',
       repairPerson: '', repairTime: '', repairResult: '', usedMaterials: '',
       closeTime: '', status: '客服处理中', updater: '当前用户', updateTime: '2026-08-19 10:00:00',
+      installTime: '2025-10-20', warrantyMonths: 24,
     },
     {
       id: 'MT003', orderNo: 'WX20260818003', vesselName: '远海1号', projectName: '远海1号视频监控改造', customerName: '中远海运', reportDate: '2026-08-18',
@@ -308,6 +309,7 @@ export const DEFAULTS = {
       materialCostTotal: 750, repairFeeBudget: 200, engSign: '冯工', engSignDate: '2026-08-18', whSign: '钟玲', whSignDate: '2026-08-18',
       warrantyStart: '2024-08-01', warrantyEnd: '2025-07-31', inWarranty: 'no',
       installTime: '2024-08-01', warrantyMonths: 12,
+      installMethod: '航易安装', materialRefs: [],
       engPlan: '现场上船维修', engPlans: ['更换配件维修'], repairTeam: '工程队一',
       repairCostEstimate: 200, materialCostEstimate: 750,
       supervisorOpinion: '同意安排上船维修', supervisorSigner: '卫晓彤', supervisorSignDate: '2026-08-18',
@@ -317,5 +319,11 @@ export const DEFAULTS = {
       repairPerson: '', repairTime: '', repairResult: '', usedMaterials: '',
       closeTime: '', status: '待维修报价', updater: '当前用户', updateTime: '2026-08-19 09:00:00',
     },
+    // 历史已结案工单（用于维保数据自动带出：搅拌船01/长荣201/中远01/锦江号在维保期内，航易88不在维保期）
+    { id: 'MT004', orderNo: 'WX20260512004', vesselName: '搅拌船01', projectName: '搅拌船01视频监控', customerName: '中交三航', reportDate: '2026-05-12', reportDept: '客服部', reporter: '卫晓彤', productName: '船舶视频监控套装(6068)', faultEquipment: '摄像头', repairLocation: '广州南沙', repairContact: '李船长', repairPhone: '13800138002', faultLevel: '一般', faultPhenomenon: '船尾摄像头画面模糊。', preCheckRecord: '远程排查判断镜头污损，上船清洁后恢复。', installTime: '2026-03-10', warrantyMonths: 24, closeTime: '2026-05-13', status: '已结案', updater: '当前用户', updateTime: '2026-05-13 10:00:00' },
+    { id: 'MT005', orderNo: 'WX20260620005', vesselName: '长荣201', projectName: '长荣201智能监控', customerName: '长荣海运', reportDate: '2026-06-20', reportDept: '客服部', reporter: '谢伟强', productName: '客渡船智能监控', faultEquipment: '终端主机', repairLocation: '广州黄埔', repairContact: '王轮机长', repairPhone: '13800138003', faultLevel: '紧急', faultPhenomenon: '主机频繁重启，录像丢失。', preCheckRecord: '远程排查无果，上船更换电源模块后恢复。', installTime: '2026-01-15', warrantyMonths: 24, closeTime: '2026-06-22', status: '已结案', updater: '当前用户', updateTime: '2026-06-22 09:00:00' },
+    { id: 'MT006', orderNo: 'WX20260715006', vesselName: '中远01', projectName: '中远01船舶智能监控系统', customerName: '中远海运', reportDate: '2026-07-15', reportDept: '客服部', reporter: '卫晓彤', productName: '船舶智能监控系统', faultEquipment: '显示屏', repairLocation: '广州南沙', repairContact: '张经理', repairPhone: '13800138001', faultLevel: '常规', faultPhenomenon: '值班室显示屏偏色。', preCheckRecord: '远程判断信号线接触不良，上船重新布线后恢复。', installTime: '2026-06-01', warrantyMonths: 24, closeTime: '2026-07-16', status: '已结案', updater: '当前用户', updateTime: '2026-07-16 14:00:00' },
+    { id: 'MT007', orderNo: 'WX20260410007', vesselName: '航易88', projectName: '航易88货舱监控', customerName: '广州航易船务', reportDate: '2026-04-10', reportDept: '客服部', reporter: '谢伟强', productName: '货舱监控-珠电版', faultEquipment: '摄像头', repairLocation: '广州黄埔', repairContact: '陈船长', repairPhone: '13800138004', faultLevel: '一般', faultPhenomenon: '2号货舱摄像头无画面。', preCheckRecord: '远程排查无果，报价后更换摄像头恢复。', installTime: '2024-03-01', warrantyMonths: 12, closeTime: '2026-04-12', status: '已结案', updater: '当前用户', updateTime: '2026-04-12 11:00:00' },
+    { id: 'MT008', orderNo: 'WX20260805008', vesselName: '锦江号', projectName: '锦江号监控巡检', customerName: '中远海运', reportDate: '2026-08-05', reportDept: '客服部', reporter: '卫晓彤', productName: '船舶视频监控套装(6068)', faultEquipment: '摄像头', repairLocation: '广州南沙', repairContact: '张三', repairPhone: '15521238995', faultLevel: '常规', faultPhenomenon: '前甲板摄像头夜视效果差。', preCheckRecord: '远程调整参数后恢复。', installTime: '2025-10-20', warrantyMonths: 24, closeTime: '2026-08-06', status: '已结案', updater: '当前用户', updateTime: '2026-08-06 09:30:00' },
   ],
 };

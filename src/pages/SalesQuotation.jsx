@@ -171,6 +171,13 @@ export default function SalesQuotation() {
   const vesselFactoryTotal = (v) => (v.accessories || []).reduce((s, a) => s + ((Number(a.factoryPrice) || 0) * (a.qty || 0)), 0);
   // 单船实施成本预估 = 安装成本预估 + 耗材成本预估 + 图纸送审费（公司包时安装成本不计入毛利）
   const vesselImplementEst = (v) => ((editData?.installFeeScope === '公司包') ? 0 : (parseFloat(v.installCostEstimate) || 0)) + (parseFloat(v.materialCostEstimate) || 0) + (parseFloat(v.drawingFee) || 0);
+  // 赠送年费成本：设备报价默认含1年年费，选含N年（N>1）时，多送的 (N-1) 年年费作为成本计入项目毛利；定制产品按年费底价口径（报价×70%）
+  const vesselGiftFeeCost = (v) => {
+    const years = Number(v.feeIncludedYears) || 1;
+    if (years <= 1) return 0;
+    const floor = (v.quoteType || 'general') === 'custom' ? (Number(v.annualFee) || 0) * 0.7 : annualFeeFloorOf(v);
+    return (years - 1) * floor;
+  };
 
   const handleSaveDraft = () => {
     const vals = editForm.getFieldsValue();
@@ -295,19 +302,20 @@ export default function SalesQuotation() {
     return Number(t?.annualFeeFloor) || 0;
   };
 
-  // 模板 item → 配件行（对齐配件明细表字段）
+  // 模板 item → 配件行（对齐配件明细表字段；配置/备注随配件从模板带出，业务员不可修改）
   const mapTemplateAccessory = (i) => ({
     id: genId('A'),
     name: i.materialName,
     materialCode: i.materialCode || '',
     config: i.model || '',
+    configDesc: i.config || '',
     manufacturer: i.manufacturer || '',
     qty: i.quantity || 1,
     factoryPrice: i.factoryPrice || 0,
     guidePrice: i.guidePrice || 0,
     quotePrice: i.guidePrice || 0,
     totalPrice: (i.guidePrice || 0) * (i.quantity || 1),
-    remark: '',
+    remark: i.remark || '',
     fromTemplate: true,
     isKit: true,
   });
@@ -344,6 +352,8 @@ export default function SalesQuotation() {
       manufacturer: i.manufacturer || '',
       factoryPrice: i.factoryPrice || 0,
       guidePrice: i.guidePrice || 0,
+      config: i.config || '',
+      remark: i.remark || '',
     }));
     if (optionalList.length === 0) { message.info('该模板没有可选购设备'); return; }
     // 过滤已添加的
@@ -365,13 +375,14 @@ export default function SalesQuotation() {
       name: i.materialName,
       materialCode: i.materialCode || '',
       config: i.model || '',
+      configDesc: i.config || '',
       manufacturer: i.manufacturer || '',
       qty: 1,
       factoryPrice: i.factoryPrice || 0,
       guidePrice: i.guidePrice || 0,
       quotePrice: i.guidePrice || 0,
       totalPrice: i.guidePrice || 0,
-      remark: '',
+      remark: i.remark || '',
       fromTemplate: true,
       isKit: false,
     }));
@@ -439,13 +450,14 @@ export default function SalesQuotation() {
         materialCode: it.materialCode || '',
         categoryName: it.categoryName || '',
         config: it.model || '',
+        configDesc: it.config || '',
         manufacturer: it.manufacturer || '',
         qty,
         factoryPrice: Number(it.factoryPrice) || 0,
         guidePrice: guide,
         quotePrice: guide,
         totalPrice: guide * qty,
-        remark: '',
+        remark: it.remark || '',
         fromTemplate: true,
         isKit: false,
       };
@@ -715,14 +727,14 @@ export default function SalesQuotation() {
                     <Table size="small" pagination={false} dataSource={vessel.accessories || []} rowKey="id"
                       columns={[
                         { title: '配件名称', dataIndex: 'name', width: 105 },
-                        { title: '型号规格', dataIndex: 'config', width: 125, render: (_, r) => r.config || '-' },
+                        { title: '配置', dataIndex: 'configDesc', width: 110, render: v => v || '-' },
                         { title: '出厂价', dataIndex: 'factoryPrice', width: 80, align: 'right', render: v => v || '-' },
                         { title: '销售指导价', dataIndex: 'guidePrice', width: 95, align: 'right', render: v => v || '-' },
                         { title: '销售报价单价', width: 110, align: 'right', render: (_, r) => isView ? r.quotePrice : <InputNumber size="small" min={r.factoryPrice || 0} value={r.quotePrice} style={{ width: 100 }} onChange={val => updateAccessory(vessel.id, r.id, 'quotePrice', val)} /> },
                         { title: '数量', dataIndex: 'qty', width: 55, align: 'center', render: (_, r) => isView ? r.qty : <InputNumber size="small" min={1} value={r.qty} style={{ width: 55 }} onChange={val => updateAccessory(vessel.id, r.id, 'qty', val)} /> },
                         { title: '总价', dataIndex: 'totalPrice', width: 85, align: 'right', render: v => v || 0 },
                         { title: '毛利', width: 85, align: 'right', render: (_, r) => { const g = (r.totalPrice || 0) - (Number(r.factoryPrice) || 0) * (r.qty || 0); return <span style={{ color: g >= 0 ? '#52c41a' : '#ff4d4f' }}>{fmtMoney(g)}</span>; } },
-                        { title: '毛利率', width: 70, align: 'right', render: (_, r) => { const t = r.totalPrice || 0; const g = t - (Number(r.factoryPrice) || 0) * (r.qty || 0); return <span style={{ color: g >= 0 ? '#52c41a' : '#ff4d4f' }}>{grossRateOf(g, t)}%</span>; } },
+                        { title: '备注', dataIndex: 'remark', width: 110, render: v => v || '-' },
                         ...(isView ? [] : [{ title: '操作', width: 55, align: 'center', render: (_, r) => <Button type="link" danger size="small" onClick={() => removeAccessory(vessel.id, r.id)}>删除</Button> }]),
                       ]}
                       summary={() => {
@@ -740,7 +752,7 @@ export default function SalesQuotation() {
                             <Table.Summary.Cell index={4} align="center">/</Table.Summary.Cell>
                             <Table.Summary.Cell index={5} align="right"><b>{fmtMoney(totalPrice)}</b></Table.Summary.Cell>
                             <Table.Summary.Cell index={6} align="right"><b style={{ color: grossSum >= 0 ? '#52c41a' : '#ff4d4f' }}>{fmtMoney(grossSum)}</b></Table.Summary.Cell>
-                            <Table.Summary.Cell index={7} align="right"><b style={{ color: grossSum >= 0 ? '#52c41a' : '#ff4d4f' }}>{grossRateOf(grossSum, totalPrice)}%</b></Table.Summary.Cell>
+                            <Table.Summary.Cell index={7} align="center">/</Table.Summary.Cell>
                           </Table.Summary.Row>
                         );
                       }}
@@ -763,6 +775,10 @@ export default function SalesQuotation() {
                               <Select.Option value="全年通航">全年通航</Select.Option>
                               {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(m => <Select.Option key={m} value={`通航${m}个月`}>通航{m}个月</Select.Option>)}
                             </Select> },
+                          { title: '含年费', render: () => isView
+                            ? `含${Number(vessel.feeIncludedYears) || 1}年`
+                            : <Select size="small" value={Number(vessel.feeIncludedYears) || 1} onChange={val => updateVessel(vessel.id, 'feeIncludedYears', val)} style={{ width: '100%' }}
+                                options={[{ value: 1, label: '含1年（默认）' }, { value: 2, label: '含2年' }, { value: 3, label: '含3年' }]} /> },
                           { title: '公司底价', align: 'right', render: () => `¥${feeFloor.toFixed(2)}` },
                           { title: '指导价', align: 'right', render: () => isCustomVessel ? '-' : `¥${annualGuide.toFixed(2)}` },
                           { title: '销售报价', align: 'right', render: () => isView ? (vessel.annualFee || '-') : <Input size="small" value={vessel.annualFee} onChange={e => updateVessel(vessel.id, 'annualFee', e.target.value)} disabled={isView} placeholder="请输入" style={{ width: '100%' }} /> },
@@ -849,13 +865,14 @@ export default function SalesQuotation() {
               {(() => {
                 const factoryTotalAll = (editData.vessels || []).reduce((s, v) => s + vesselFactoryTotal(v), 0);
                 const implementEstAll = (editData.vessels || []).reduce((s, v) => s + vesselImplementEst(v), 0);
-                const grossAll = (editData.actualPrice || 0) - factoryTotalAll - implementEstAll;
+                const giftFeeAll = (editData.vessels || []).reduce((s, v) => s + vesselGiftFeeCost(v), 0);
+                const grossAll = (editData.actualPrice || 0) - factoryTotalAll - implementEstAll - giftFeeAll;
                 const rateAll = grossRateOf(grossAll, editData.actualPrice || 0);
                 return (
                   <div style={{ marginTop: 12, padding: 12, borderRadius: 6, background: '#fffbe6' }}>
-                    <div style={{ fontSize: 12, color: '#666', marginBottom: 4 }}>销售毛利：实际售价 − 出厂价合计 − 实施成本预估</div>
+                    <div style={{ fontSize: 12, color: '#666', marginBottom: 4 }}>销售毛利：实际售价 − 出厂价合计 − 实施成本预估 − 赠送年费成本</div>
                     <div style={{ fontSize: 22, fontWeight: 700, color: grossAll >= 0 ? '#52c41a' : '#ff4d4f', textAlign: 'right' }}>{fmtMoney(grossAll)} 元</div>
-                    <div style={{ fontSize: 12, color: '#999', marginTop: 4, textAlign: 'right' }}>出厂价合计 {fmtMoney(factoryTotalAll)} 元 ｜ 实施成本 {fmtMoney(implementEstAll)} 元 ｜ 毛利率 {rateAll}%</div>
+                    <div style={{ fontSize: 12, color: '#999', marginTop: 4, textAlign: 'right' }}>出厂价合计 {fmtMoney(factoryTotalAll)} 元 ｜ 实施成本 {fmtMoney(implementEstAll)} 元 ｜ 赠送年费成本 {fmtMoney(giftFeeAll)} 元 ｜ 毛利率 {rateAll}%</div>
                   </div>
                 );
               })()}

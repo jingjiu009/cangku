@@ -1,21 +1,5 @@
 [
   {
-    "id": "PCAT001",
-    "name": "驾驶台监控系统",
-    "parentId": null,
-    "sort": 1,
-    "updater": "当前操作员",
-    "updateTime": "2026-08-19 11:36:33"
-  },
-  {
-    "id": "PCAT002",
-    "name": "驾驶台AI监控",
-    "parentId": "PCAT001",
-    "sort": 1,
-    "updater": "当前操作员",
-    "updateTime": "2026-08-19 11:46:56"
-  },
-  {
     "id": "PCAT004",
     "name": "船舶智能监控系统",
     "parentId": null,
@@ -25,82 +9,82 @@
   },
   {
     "id": "PCAT005",
-    "name": "江船基础版",
+    "name": "初级版",
     "parentId": "PCAT004",
     "sort": 1,
     "updater": "当前操作员",
-    "updateTime": "2026-08-02 10:00:00"
+    "updateTime": "2026-08-25 10:15:47"
   },
   {
     "id": "PCAT006",
-    "name": "江船专业版",
+    "name": "简易版",
     "parentId": "PCAT004",
     "sort": 2,
     "updater": "当前操作员",
-    "updateTime": "2026-08-02 10:00:00"
-  },
-  {
-    "id": "PCmsgt6vv844ysx",
-    "parentId": null,
-    "name": "油耗监控系统",
-    "sort": 3,
-    "updater": "当前操作员",
-    "updateTime": "2026-08-06 09:00:51"
-  },
-  {
-    "id": "PCmsgt837ord0jg",
-    "parentId": "PCmsgt6vv844ysx",
-    "name": "整船存油量监控",
-    "sort": 1,
-    "updater": "当前操作员",
-    "updateTime": "2026-08-06 09:01:00"
+    "updateTime": "2026-08-25 10:15:52"
   },
   {
     "id": "PCmsgt8u9gkaquf",
     "parentId": null,
-    "name": "货舱视频监控系统",
+    "name": "船舶货舱监控系统",
     "sort": 4,
     "updater": "当前操作员",
-    "updateTime": "2026-08-06 09:01:49"
+    "updateTime": "2026-08-25 10:17:59"
   },
   {
     "id": "PCmsgt9dhvb82w6",
     "parentId": "PCmsgt8u9gkaquf",
-    "name": "多镜头分体机（基础版）",
+    "name": "多镜头分体式",
     "sort": 1,
     "updater": "当前操作员",
-    "updateTime": "2026-08-06 09:02:36"
+    "updateTime": "2026-08-25 10:18:20"
   },
   {
     "id": "PCmsgt9uaz49md1",
     "parentId": "PCmsgt8u9gkaquf",
-    "name": "单镜头一体机（AI版）",
+    "name": "单镜头一体式",
     "sort": 2,
     "updater": "当前操作员",
-    "updateTime": "2026-08-06 09:02:22"
+    "updateTime": "2026-08-25 10:18:13"
   },
   {
-    "id": "PCmsinatz1os099",
-    "parentId": null,
-    "name": "值班室监控系统",
-    "sort": 5,
-    "updater": "当前操作员",
-    "updateTime": "2026-08-07 15:50:43"
-  },
-  {
-    "id": "PCmszjjdft4q36a",
-    "parentId": "PCmsgt8u9gkaquf",
-    "name": "珠电版",
+    "id": "PCmt818ovuqkc9y",
+    "parentId": "PCAT004",
+    "name": "广东重点船舶",
     "sort": 3,
     "updater": "当前操作员",
-    "updateTime": "2026-08-19 11:37:28"
+    "updateTime": "2026-08-25 10:16:02"
   },
   {
-    "id": "PCmszjjjqhmn5ad",
-    "parentId": "PCmsgt8u9gkaquf",
-    "name": "海关版",
+    "id": "PCmt81bglnm2coc",
+    "parentId": "PCAT004",
+    "name": "基础版",
     "sort": 4,
     "updater": "当前操作员",
-    "updateTime": "2026-08-19 11:37:36"
+    "updateTime": "2026-08-25 10:17:21"
+  },
+  {
+    "id": "PCmt81bog4642z6",
+    "parentId": "PCAT004",
+    "name": "专业版",
+    "sort": 5,
+    "updater": "当前操作员",
+    "updateTime": "2026-08-25 10:17:31"
+  },
+  {
+    "id": "PCmt81bux03u9cs",
+    "parentId": "PCAT004",
+    "name": "值班室监控",
+    "sort": 6,
+    "updater": "当前操作员",
+    "updateTime": "2026-08-25 10:17:40"
+  },
+  {
+    "id": "PCmt81da2hwlwx0",
+    "parentId": null,
+    "name": "船舶油耗监控系统",
+    "sort": 5,
+    "updater": "当前操作员",
+    "updateTime": "2026-08-25 10:18:46"
   }
 ]

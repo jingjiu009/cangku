@@ -249,87 +249,6 @@
     "processor": "当前操作员"
   },
   {
-    "id": "IQmscjhhxsqzng5",
-    "orderNo": "202608030917185036",
-    "direction": "入库",
-    "type": "成品入库",
-    "source": "装配实施",
-    "quantity": 1,
-    "applicant": "装配人员",
-    "applyTime": "2026-08-03 09:17:18",
-    "status": "待处理",
-    "productName": "未命名产品",
-    "productBarcode": "CP20260731181558199",
-    "warehouseName": "",
-    "extra": {
-      "productName": "未命名产品",
-      "assembler": "",
-      "assemblyTime": "2026-07-31 18:16:41",
-      "inspector": "",
-      "inspectTime": "2026-07-31 18:16:41",
-      "components": [
-        {
-          "id": "ACms8sfascykfjs",
-          "materialName": "终端机箱",
-          "materialCode": "0001",
-          "attribute": "零配件",
-          "unit": "个",
-          "model": "1T算力",
-          "manufacturer": "航易科技",
-          "qty": 1,
-          "barcode": "0001000001",
-          "barcodes": [
-            "0001000001"
-          ]
-        },
-        {
-          "id": "ACms8sfgto3l17j",
-          "materialName": "AI盒子",
-          "materialCode": "0002",
-          "attribute": "零配件",
-          "unit": "个",
-          "model": "1T算力",
-          "manufacturer": "航易科技",
-          "qty": 1,
-          "barcode": "0002000001",
-          "barcodes": [
-            "0002000001"
-          ]
-        }
-      ]
-    },
-    "items": [
-      {
-        "id": "ACms8sfascykfjs",
-        "materialName": "终端机箱",
-        "materialCode": "0001",
-        "attribute": "零配件",
-        "unit": "个",
-        "model": "1T算力",
-        "manufacturer": "航易科技",
-        "qty": 1,
-        "barcode": "0001000001",
-        "barcodes": [
-          "0001000001"
-        ]
-      },
-      {
-        "id": "ACms8sfgto3l17j",
-        "materialName": "AI盒子",
-        "materialCode": "0002",
-        "attribute": "零配件",
-        "unit": "个",
-        "model": "1T算力",
-        "manufacturer": "航易科技",
-        "qty": 1,
-        "barcode": "0002000001",
-        "barcodes": [
-          "0002000001"
-        ]
-      }
-    ]
-  },
-  {
     "id": "IQmscwsbqa8riwh",
     "orderNo": "202608031529383526",
     "direction": "出库",
@@ -909,6 +828,171 @@
     "implementationName": "全流程测试项目-0802",
     "vesselNames": [
       "0802船试测"
+    ]
+  },
+  {
+    "id": "IQmt8c07cez2726",
+    "orderNo": "WXCK20260825510",
+    "direction": "出库",
+    "type": "维修领用出库",
+    "source": "维修工单",
+    "quantity": 1,
+    "applicant": "总经办·杨总",
+    "applyTime": "2026-08-25 15:16:32",
+    "status": "待处理",
+    "vesselName": "远海1号",
+    "items": [
+      {
+        "materialCode": "0008",
+        "materialName": "定位天线",
+        "model": "GSG6-15M-SMA",
+        "qty": 1,
+        "requestQty": 1,
+        "outboundQty": 0
+      }
+    ]
+  },
+  {
+    "id": "IQmtb4ybpzywtcq",
+    "orderNo": "202608271422255814",
+    "direction": "出库",
+    "type": "装配领用出库",
+    "source": "装配申领",
+    "quantity": 60,
+    "applicant": "装配人员",
+    "applyTime": "2026-08-27 14:22:25",
+    "status": "待处理",
+    "items": [
+      {
+        "materialId": "MI0002",
+        "materialCode": "0002",
+        "materialName": "终端主机（3068-128g）",
+        "attribute": "成品",
+        "unit": "个",
+        "model": "128g",
+        "manufacturer": "航易科技",
+        "qty": 6,
+        "id": "0002",
+        "requestQty": 6,
+        "outboundQty": 0
+      },
+      {
+        "materialId": "MI0003",
+        "materialCode": "0003",
+        "materialName": "DC电源",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "24V",
+        "manufacturer": "航易科技",
+        "qty": 6,
+        "id": "0003",
+        "requestQty": 6,
+        "outboundQty": 0
+      },
+      {
+        "materialId": "MI0004",
+        "materialCode": "0004",
+        "materialName": "AC电源",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "24V",
+        "manufacturer": "航易科技",
+        "qty": 6,
+        "id": "0004",
+        "requestQty": 6,
+        "outboundQty": 0
+      },
+      {
+        "materialId": "MI0005",
+        "materialCode": "0005",
+        "materialName": "TF卡",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "128G",
+        "manufacturer": "闪迪",
+        "qty": 6,
+        "id": "0005",
+        "requestQty": 6,
+        "outboundQty": 0
+      },
+      {
+        "materialId": "MI0006",
+        "materialCode": "0006",
+        "materialName": "TF卡",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "512G",
+        "manufacturer": "闪迪",
+        "qty": 6,
+        "id": "0006",
+        "requestQty": 6,
+        "outboundQty": 0
+      },
+      {
+        "materialId": "MI0007",
+        "materialCode": "0007",
+        "materialName": "TF卡",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "1T",
+        "manufacturer": "闪迪",
+        "qty": 6,
+        "id": "0007",
+        "requestQty": 6,
+        "outboundQty": 0
+      },
+      {
+        "materialId": "MI0008",
+        "materialCode": "0008",
+        "materialName": "定位天线",
+        "attribute": "零配件",
+        "unit": "根",
+        "model": "GSG6-15M-SMA",
+        "manufacturer": "航易科技",
+        "qty": 6,
+        "id": "0008",
+        "requestQty": 6,
+        "outboundQty": 0
+      },
+      {
+        "materialId": "MI0009",
+        "materialCode": "0009",
+        "materialName": "通讯天线",
+        "attribute": "零配件",
+        "unit": "根",
+        "model": "GPRS-15M-SMA",
+        "manufacturer": "航易科技",
+        "qty": 6,
+        "id": "0009",
+        "requestQty": 6,
+        "outboundQty": 0
+      },
+      {
+        "materialId": "MI0010",
+        "materialCode": "0010",
+        "materialName": "通讯天线",
+        "attribute": "零配件",
+        "unit": "根",
+        "model": "4G通信阀",
+        "manufacturer": "航易科技",
+        "qty": 6,
+        "id": "0010",
+        "requestQty": 6,
+        "outboundQty": 0
+      },
+      {
+        "materialId": "MI0011",
+        "materialCode": "0011",
+        "materialName": "通讯天线",
+        "attribute": "零配件",
+        "unit": "根",
+        "model": "玻璃钢天线",
+        "manufacturer": "-",
+        "qty": 6,
+        "id": "0011",
+        "requestQty": 6,
+        "outboundQty": 0
+      }
     ]
   }
 ]

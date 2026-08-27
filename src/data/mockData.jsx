@@ -37,6 +37,8 @@ const TABLE_MAP = {
   salesApplies: 'salesApplies',
   users: 'users',
   implementationEvaluations: 'implementationEvaluations',
+  maintenanceOrders: 'maintenanceOrders',
+  requisitionTemplates: 'requisitionTemplates',
 };
 
 // 从后端获取所有数据，存入 localStorage 缓存

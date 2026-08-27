@@ -3,7 +3,7 @@
     "id": "MI0002",
     "categoryName": "终端主机",
     "name": "终端主机（3068-128g）",
-    "attribute": "半成品",
+    "attribute": "成品",
     "model": "128g",
     "version": "V1.0",
     "status": "启用",
@@ -44,7 +44,7 @@
       }
     ],
     "updater": "当前操作员",
-    "updateTime": "2026-08-19 13:53:27"
+    "updateTime": "2026-08-25 14:46:20"
   },
   {
     "id": "MI0003",

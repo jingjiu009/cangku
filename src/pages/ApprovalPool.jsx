@@ -90,6 +90,8 @@ export default function ApprovalPool() {
 
   // 关联的销售报价数据
   const quotations = getData('salesQuotations') || [];
+  // 报价模板（供赠送年费成本取年费底价）
+  const quotationTemplates = getData('quotationTemplates') || [];
   const quotationOf = (bizId) => quotations.find(q => q.id === bizId);
 
   // 关联的销售实施数据
@@ -275,8 +277,8 @@ export default function ApprovalPool() {
     let poolPatch = {};
 
     if (approveResult === 'reject') {
-      // 驳回 → 工单退回上一环节（维保期外→待维修报价；维保期内→工程部处理中）
-      const target = order.quoteRequired ? '待维修报价' : '工程部处理中';
+      // 驳回 → 工单退回上一环节（维保期外→待维修报价；维保期内按安装方式：航易安装→工程部处理中，客户自装→客服主管审批中）
+      const target = order.quoteRequired ? '待维修报价' : (order.installMethod === '客户自装' ? '客服主管审批中' : '工程部处理中');
       setData('maintenanceOrders', orders.map(t => t.id === order.id ? {
         ...t, status: target, updateTime: now,
         approveRecords: [...(t.approveRecords || []), { level, approver: approverName, result: '驳回', time: now, remark }],
@@ -299,16 +301,37 @@ export default function ApprovalPool() {
       };
       msgParts.push('已进入总经办（杨总）审批');
     } else {
-      // 总经办审批通过 → 工单进入待维修执行（派单施工队）
+      // 总经办审批通过 → 工单进入维修中（派单施工队）
       setData('maintenanceOrders', orders.map(t => t.id === order.id ? {
-        ...t, status: '待维修执行', updateTime: now,
+        ...t, status: '维修中', updateTime: now,
         approveRecords: [...(t.approveRecords || []), { level, approver: approverName, result: '通过', time: now, remark }],
       } : t));
       poolPatch = {
         status: '已通过', approver: approverName, approveTime: now, approveRemark: remark,
         countersignFlow: setFlowNode('总经办审批', { status: '完成', time: now, user: `审批人：${approverName}`, comment: `意见：${remark}` }),
       };
-      msgParts.push('审批通过，工单进入待维修执行');
+      msgParts.push('审批通过，工单进入维修中');
+      // 审批通过后，按客服所选维修物料自动生成一条物料出库申请单，推送至「出入库办理」（ioProcessQueue）
+      const matCodes = order.materialRefs || [];
+      if (matCodes.length > 0) {
+        const mInfos = getData('materialInfos') || [];
+        const items = matCodes.map(code => {
+          const m = mInfos.find(x => x.code === code) || {};
+          return { materialCode: code, materialName: m.name || code, model: m.model || '', qty: 1, requestQty: 1, outboundQty: 0 };
+        });
+        const ioQueue = getData('ioProcessQueue') || [];
+        ioQueue.push({
+          id: genId('IQ'),
+          orderNo: 'WXCK' + dayjs().format('YYYYMMDD') + Math.floor(Math.random() * 1000).toString().padStart(3, '0'),
+          direction: '出库', type: '维修领用出库',
+          source: '维修工单', quantity: items.length,
+          applicant: '总经办·杨总', applyTime: now, status: '待处理',
+          vesselName: order.vesselName,
+          items,
+        });
+        setData('ioProcessQueue', ioQueue);
+        msgParts.push('已生成物料出库申请单，请前往「出入库办理」办理');
+      }
     }
     save(list.map(r => r.id === current.id ? { ...r, ...poolPatch } : r));
     message.success(`审批${approveResult === 'pass' ? '通过' : '驳回'}：${msgParts.join('，')}`);
@@ -567,10 +590,19 @@ export default function ApprovalPool() {
     const drawingGrossRate = drawingQuoteTotal > 0 ? Math.round((drawingGross / drawingQuoteTotal) * 10000) / 100 : 0;
     // 实施成本预估 = 安装成本预估 + 耗材成本预估 + 图纸送审费
     const implementEst = installEst + materialEst + drawingFee;
-    // 项目成本合计 = 设备出厂价合计 + 项目实施成本
-    const costTotal = factoryTotal + implementEst;
-    // 销售毛利 = 实际销售额 − 出厂价合计 − 实施成本预估
-    const gross = saleAmount - factoryTotal - implementEst;
+    // 赠送年费成本：设备报价默认含1年年费，选含N年（N>1）时，多送的 (N-1) 年年费按年费底价计入成本（定制产品按年费报价×70%口径，与销售报价页一致）
+    const giftFee = (q.vessels || []).reduce((s, v) => {
+      const years = Number(v.feeIncludedYears) || 1;
+      if (years <= 1) return s;
+      const floor = (v.quoteType || 'general') === 'custom'
+        ? (parseFloat(v.annualFee) || 0) * 0.7
+        : (Number((quotationTemplates.find(t => t.name === v.productName) || {}).annualFeeFloor) || 0);
+      return s + (years - 1) * floor;
+    }, 0);
+    // 项目成本合计 = 设备出厂价合计 + 项目实施成本 + 赠送年费成本
+    const costTotal = factoryTotal + implementEst + giftFee;
+    // 销售毛利 = 实际销售额 − 出厂价合计 − 实施成本预估 − 赠送年费成本
+    const gross = saleAmount - factoryTotal - implementEst - giftFee;
     const grossRate = saleAmount > 0 ? Math.round((gross / saleAmount) * 10000) / 100 : 0;
     // 设备进货价合计 = Σ(进货价 × 数量)，无入库记录按 0 计
     const purchaseTotal = parts.reduce((s, r) => s + (r.purchasePrice != null ? r.purchasePrice : 0) * (r.qty || 0), 0);
@@ -630,7 +662,16 @@ export default function ApprovalPool() {
     { title: '销售毛利', dataIndex: 'gross', width: 100, align: 'right', render: v => <span style={{ color: v >= 0 ? '#52c41a' : '#ff4d4f' }}>{fmtMoney(v)}</span> },
     { title: '毛利率', dataIndex: 'grossRate', width: 80, align: 'right', render: v => <span style={{ color: v >= 0 ? '#52c41a' : '#ff4d4f' }}>{v}%</span> },
   ];
-  const renderVesselDetail = (v) => (
+  const renderVesselDetail = (v) => {
+    // 年费信息（与销售报价页同口径）：通用产品底价=模板全年底价、定制产品底价=报价×70%/毛利=报价×30%；通航情况仅作说明
+    const isCustomVessel = (v.quoteType || 'general') === 'custom';
+    const fee = Number(v.annualFee) || 0;
+    const feeFloor = isCustomVessel ? fee * 0.7 : (Number((quotationTemplates.find(t => t.name === v.productName) || {}).annualFeeFloor) || 0);
+    const annualGuide = Number((quotationTemplates.find(t => t.name === v.productName) || {}).annualFeeGuide) || 0;
+    const annualGross = isCustomVessel ? fee * 0.3 : fee - feeFloor;
+    const annualRate = isCustomVessel ? (fee > 0 ? 30 : 0) : (fee > 0 ? Math.round((annualGross / fee) * 10000) / 100 : 0);
+    const navKey = (v.navigationType || '全年通航') === '有冰封期' ? `通航${v.navigationMonths || 8}个月` : '全年通航';
+    return (
     <div style={{ background: '#fafafa', padding: '12px 16px' }}>
       <Descriptions column={4} size="small" bordered items={[
         { key: 'name', label: '船名', children: v.vesselName || '-' },
@@ -649,10 +690,23 @@ export default function ApprovalPool() {
         { key: 'drawq', label: '图纸费报价', children: v.drawingFeeQuote ? `${fmtMoney(v.drawingFeeQuote)} 元` : '-' },
         { key: 'draw', label: '图纸费成本', children: v.drawingFee ? `${fmtMoney(v.drawingFee)} 元` : '-' },
       ]} />
-      <div style={{ fontSize: 13, fontWeight: 600, margin: '12px 0 8px' }}>产品信息（配件明细）</div>
-      <Table size="small" rowKey="key" pagination={false} dataSource={getPartRowsOf(v)} columns={partColumns} scroll={{ x: 1040 }} />
+      <Table size="small" rowKey="key" pagination={false} dataSource={getPartRowsOf(v)} columns={partColumns} scroll={{ x: 1040 }} style={{ marginTop: 12 }} />
+      {/* 年费信息：与销售报价页填写的年费信息一致（只读展示） */}
+      <Table size="small" rowKey="key" pagination={false} tableLayout="fixed" dataSource={[{ key: 'annual' }]} style={{ marginTop: 12 }}
+        columns={[
+          { title: '通航情况', render: () => navKey },
+          { title: '含年费', render: () => `含${Number(v.feeIncludedYears) || 1}年` },
+          { title: '公司底价', align: 'right', render: () => `¥${feeFloor.toFixed(2)}` },
+          { title: '指导价', align: 'right', render: () => isCustomVessel ? '-' : `¥${annualGuide.toFixed(2)}` },
+          { title: '销售报价', align: 'right', render: () => v.annualFee || '-' },
+          { title: '毛利', align: 'right', render: () => <span style={{ color: annualGross >= 0 ? '#52c41a' : '#ff4d4f' }}>¥{annualGross.toFixed(2)}</span> },
+          { title: '毛利率', align: 'right', render: () => <span style={{ color: annualGross >= 0 ? '#52c41a' : '#ff4d4f' }}>{annualRate}%</span> },
+          { title: '年费说明', render: () => v.annualFeeDesc || '-' },
+        ]}
+      />
     </div>
-  );
+    );
+  };
 
   const columns = [
     { title: '序号', width: 60, render: (_, __, i) => i + 1 },
@@ -760,6 +814,7 @@ export default function ApprovalPool() {
                       { key: 'vessel', label: '船舶', children: maintenanceOrderOf(current.bizId)?.vesselName || '-' },
                       { key: 'customer', label: '客户单位', children: maintenanceOrderOf(current.bizId)?.customerName || '-' },
                       { key: 'equip', label: '故障设备', children: maintenanceOrderOf(current.bizId)?.faultEquipment || '-' },
+                      { key: 'install', label: '安装方式', children: maintenanceOrderOf(current.bizId)?.installMethod || '-' },
                       { key: 'plans', label: '维修方式', children: (maintenanceOrderOf(current.bizId)?.engPlans || []).join('、') || '-' },
                       { key: 'team', label: '施工队', children: maintenanceOrderOf(current.bizId)?.repairTeam || '-' },
                       { key: 'warranty', label: '维保情况', children: maintenanceOrderOf(current.bizId)?.quoteRequired ? <Tag color="orange">维保期外（需报价）</Tag> : <Tag color="green">维保期内</Tag> },
@@ -800,7 +855,7 @@ export default function ApprovalPool() {
                         ), '#1677ff', '折后价 = 原价 × 折扣；公司包时原价不含安装费')}
                         {metricRow('业务费', `${fmtMoney(m.businessFee)} 元`)}
                         {metricRow('实际销售额', `${fmtMoney(m.saleAmount)} 元`, '#1677ff', '实际销售额 = 折后价 − 业务费')}
-                        {metricRow('销售毛利', `${fmtMoney(m.gross)} 元`, m.gross >= 0 ? '#389e0d' : '#cf1322', '销售毛利 = 实际销售额 − 出厂价合计 − 实施成本预估', true)}
+                        {metricRow('销售毛利', `${fmtMoney(m.gross)} 元`, m.gross >= 0 ? '#389e0d' : '#cf1322', '销售毛利 = 实际销售额 − 出厂价合计 − 实施成本预估 − 赠送年费成本', true)}
                         {metricRow('销售毛利率', `${m.grossRate}% ${m.grossRate >= 0 ? '↗' : '↘'}`, m.grossRate >= 0 ? '#389e0d' : '#cf1322', '销售毛利率 = 销售毛利 ÷ 实际销售额 × 100%', true)}
                       </>
                     ), null, '0 0 380px')}
@@ -862,12 +917,17 @@ export default function ApprovalPool() {
                 const vesselSale = Math.round((equip + installFee + (parseFloat(qv.materialFee) || 0) + (parseFloat(qv.drawingFeeQuote) || 0)) * discount) / 10;
                 const factoryTotal = (qv.accessories || []).reduce((s, a) => s + ((a.factoryPrice || 0) * (a.qty || 0)), 0);
                 const implementEst = installCost + (parseFloat(qv.materialCostEstimate) || 0) + (parseFloat(qv.drawingFee) || 0);
-                return { vesselSale, factoryTotal, implementEst, gross: vesselSale - factoryTotal - implementEst };
+                // 赠送年费成本（与销售报价审批同口径）：选含N年时多送的 (N-1) 年按年费底价计成本，定制产品按年费报价×70%
+                const years = Number(qv.feeIncludedYears) || 1;
+                const giftFee = years <= 1 ? 0 : (years - 1) * ((qv.quoteType || 'general') === 'custom'
+                  ? (parseFloat(qv.annualFee) || 0) * 0.7
+                  : (Number((quotationTemplates.find(t => t.name === qv.productName) || {}).annualFeeFloor) || 0));
+                return { vesselSale, factoryTotal, implementEst, giftFee, gross: vesselSale - factoryTotal - implementEst - giftFee };
               };
               const totals = matched.reduce((s, qv) => {
                 const c = vesselCalc(qv);
-                return { sale: s.sale + c.vesselSale, factory: s.factory + c.factoryTotal, est: s.est + c.implementEst, gross: s.gross + c.gross };
-              }, { sale: 0, factory: 0, est: 0, gross: 0 });
+                return { sale: s.sale + c.vesselSale, factory: s.factory + c.factoryTotal, est: s.est + c.implementEst, gift: s.gift + c.giftFee, gross: s.gross + c.gross };
+              }, { sale: 0, factory: 0, est: 0, gift: 0, gross: 0 });
               const commission = Math.round(totals.gross * 0.25 * 100) / 100;
               return (
                 <>
@@ -895,7 +955,8 @@ export default function ApprovalPool() {
                         {metricCard('实际销售额（所选船）', `${fmtMoney(totals.sale)} 元`, '#1677ff')}
                         {metricCard('出厂价合计', `${fmtMoney(totals.factory)} 元`)}
                         {metricCard('实施成本预估', `${fmtMoney(totals.est)} 元`, undefined, '实施成本预估 = 安装成本预估 + 耗材成本预估 + 图纸费')}
-                        {metricCard('销售毛利合计', `${fmtMoney(totals.gross)} 元`, totals.gross >= 0 ? '#52c41a' : '#ff4d4f', '销售毛利 = 实际销售额 − 出厂价合计 − 实施成本预估')}
+                        {metricCard('赠送年费成本', `${fmtMoney(totals.gift)} 元`, undefined, '设备报价含年费超1年时，多送年数 × 年费底价')}
+                        {metricCard('销售毛利合计', `${fmtMoney(totals.gross)} 元`, totals.gross >= 0 ? '#52c41a' : '#ff4d4f', '销售毛利 = 实际销售额 − 出厂价合计 − 实施成本预估 − 赠送年费成本')}
                       </div>
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 10, marginBottom: 16 }}>
                         {metricCard('预估提成（毛利 × 25%）', `${fmtMoney(commission)} 元`, '#fa8c16', '提成 = 销售毛利 × 25%，设备邮寄完成后按实际成本结算校准')}

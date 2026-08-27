@@ -362,5 +362,33 @@
     "handler": "当前用户",
     "time": "2026-08-12 11:10:46",
     "remark": "采购入库 - CGRK20260812001"
+  },
+  {
+    "id": "IOmtb6xlojr3cpw",
+    "materialName": "TF卡",
+    "materialCode": "0005",
+    "model": "128G",
+    "quantity": 4,
+    "direction": "入库",
+    "type": "采购入库",
+    "warehouseName": "天河仓",
+    "relatedNo": "CG0001",
+    "handler": "666",
+    "time": "2026-08-27 15:17:51",
+    "remark": "采购入库 - CGRK20260812001"
+  },
+  {
+    "id": "IOmtb7uix995zsm",
+    "materialName": "DC电源",
+    "materialCode": "0003",
+    "model": "24V",
+    "quantity": 1,
+    "direction": "入库",
+    "type": "采购入库",
+    "warehouseName": "",
+    "relatedNo": "CG0006",
+    "handler": "当前用户",
+    "time": "2026-08-27 15:43:27",
+    "remark": "采购入库 - CGRK20260807001"
   }
 ]

@@ -33,10 +33,7 @@ import ProductClassify from './pages/ProductClassify'; // 产品分类
 import ProductModel from './pages/ProductModel'; // 产品型号管理
 import ApprovalPool from './pages/ApprovalPool'; // 审批池
 import CommissionManage from './pages/CommissionManage'; // 销售提成
-import FaultRegistration from './pages/FaultRegistration'; // 故障登记（客服）
-import FaultHandling from './pages/FaultHandling'; // 故障处理（工程部）
-import RepairQuotation from './pages/RepairQuotation'; // 维修报价（销售）
-import RepairWork from './pages/RepairWork'; // 维修施工（工程队）
+import FaultRepair from './pages/FaultRepair'; // 故障报修（统一维修工单页，所有角色共用）
 
 function App() {
   const [ready, setReady] = useState(false);
@@ -79,10 +76,7 @@ function App() {
             <Route path="product-model" element={<ProductModel />} />
             <Route path="approval-pool" element={<ApprovalPool />} />
             <Route path="commission-manage" element={<CommissionManage />} />
-            <Route path="fault-registration" element={<FaultRegistration />} />
-            <Route path="fault-handling" element={<FaultHandling />} />
-            <Route path="repair-quotation" element={<RepairQuotation />} />
-            <Route path="repair-work" element={<RepairWork />} />
+            <Route path="fault-repair" element={<FaultRepair />} />
           </Route>
         </Routes>
       </BrowserRouter>

@@ -1402,5 +1402,71 @@
     "remark": "",
     "createTime": "2026-08-12 14:47:44",
     "updateTime": "2026-08-18 15:53:41"
+  },
+  {
+    "id": "DEMANDmt8f8bj50wc90",
+    "demandNo": "CGXQ0007",
+    "requestId": "CGSQ0009",
+    "requestTitle": "测试",
+    "requester": "当前用户",
+    "arrivalDate": "2026-08-05",
+    "status": "总经办审批",
+    "materials": [
+      {
+        "id": "MRmt8f8ah11s3ef",
+        "materialId": "MI0005",
+        "materialCode": "0005",
+        "materialName": "TF卡",
+        "model": "128G",
+        "manufacturer": "闪迪",
+        "unit": "个",
+        "demandQty": 1,
+        "fastestArrivalDays": "3",
+        "quotes": [
+          {
+            "id": "Qmt8f8fqtr4t5m",
+            "supplierId": "GYS011",
+            "supplierName": "海康威视",
+            "unitPrice": 1000,
+            "deliveryDays": "3",
+            "minOrder": 0,
+            "remark": ""
+          },
+          {
+            "id": "Qmt8f8fqtks3xs",
+            "supplierId": "GYS012",
+            "supplierName": "闪迪",
+            "unitPrice": 900,
+            "deliveryDays": "7",
+            "minOrder": 0,
+            "remark": ""
+          },
+          {
+            "id": "Qmt8f8fqtu22k7",
+            "supplierId": "GYS010",
+            "supplierName": "航易科技",
+            "unitPrice": 800,
+            "deliveryDays": "1",
+            "minOrder": 0,
+            "remark": ""
+          }
+        ],
+        "finalSupplierId": "",
+        "selectedSupplierId": "GYS011"
+      }
+    ],
+    "childOrders": [],
+    "remark": "",
+    "createTime": "2026-08-25 16:46:49",
+    "updateTime": "2026-08-25 16:47:14",
+    "approveRecords": [
+      {
+        "level": "总经理审批",
+        "approver": "刘总",
+        "result": "通过",
+        "time": "2026-08-25 16:47:14",
+        "remark": "同意"
+      }
+    ]
   }
 ]

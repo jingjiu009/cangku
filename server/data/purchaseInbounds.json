@@ -225,7 +225,7 @@
         "unitPrice": 1000,
         "expectedQty": 1,
         "actualQty": 0,
-        "inboundQty": 1,
+        "inboundQty": 2,
         "returnedQty": 0
       },
       {
@@ -277,15 +277,15 @@
         "returnedQty": 0
       }
     ],
-    "totalInboundQty": 1,
+    "totalInboundQty": 2,
     "totalQty": 0,
-    "inboundDate": "2026-08-07",
+    "inboundDate": "2026-08-27",
     "warehouse": "黄埔大道仓库",
-    "handler": "钟玲",
+    "handler": "当前用户",
     "status": "部分入库",
     "creator": "当前用户",
     "createTime": "2026-08-07 16:29:06",
-    "updateTime": "2026-08-07 16:29:53",
+    "updateTime": "2026-08-27 15:43:27",
     "scanDetails": [
       {
         "id": "SDmsiop7583jrn5",
@@ -297,6 +297,17 @@
         "unitPrice": 1000,
         "warehouse": "黄埔大道仓库",
         "scanTime": "2026-08-07 16:29:53"
+      },
+      {
+        "id": "SDmtb7uix9or7nq",
+        "materialCode": "0003",
+        "materialName": "DC电源",
+        "barcode": "4638453",
+        "model": "24V",
+        "supplierName": "海康威视",
+        "unitPrice": 1000,
+        "warehouse": "",
+        "scanTime": "2026-08-27 15:43:27"
       }
     ]
   },
@@ -340,7 +351,7 @@
         "unitPrice": 1000,
         "expectedQty": 5,
         "actualQty": 0,
-        "inboundQty": 0,
+        "inboundQty": 4,
         "returnedQty": 0
       },
       {
@@ -368,15 +379,15 @@
         "returnedQty": 0
       }
     ],
-    "totalInboundQty": 5,
+    "totalInboundQty": 9,
     "totalQty": 0,
-    "inboundDate": "2026-08-12",
-    "warehouse": "黄埔大道仓库",
-    "handler": "当前用户",
+    "inboundDate": "2026-08-20",
+    "warehouse": "天河仓",
+    "handler": "666",
     "status": "部分入库",
     "creator": "当前用户",
     "createTime": "2026-08-12 10:54:17",
-    "updateTime": "2026-08-12 11:10:46",
+    "updateTime": "2026-08-27 15:17:51",
     "scanDetails": [
       {
         "id": "SDmspid2herj1y8",
@@ -432,6 +443,50 @@
         "unitPrice": 1000,
         "warehouse": "",
         "scanTime": "2026-08-12 11:10:46"
+      },
+      {
+        "id": "SDmtb6xloivn27p",
+        "materialCode": "0005",
+        "materialName": "TF卡",
+        "barcode": "546545",
+        "model": "128G",
+        "supplierName": "海康威视",
+        "unitPrice": 1000,
+        "warehouse": "天河仓",
+        "scanTime": "2026-08-27 15:17:51"
+      },
+      {
+        "id": "SDmtb6xloip948y",
+        "materialCode": "0005",
+        "materialName": "TF卡",
+        "barcode": "sdf857s4d",
+        "model": "128G",
+        "supplierName": "海康威视",
+        "unitPrice": 1000,
+        "warehouse": "天河仓",
+        "scanTime": "2026-08-27 15:17:51"
+      },
+      {
+        "id": "SDmtb6xloi8n7il",
+        "materialCode": "0005",
+        "materialName": "TF卡",
+        "barcode": "5456",
+        "model": "128G",
+        "supplierName": "海康威视",
+        "unitPrice": 1000,
+        "warehouse": "天河仓",
+        "scanTime": "2026-08-27 15:17:51"
+      },
+      {
+        "id": "SDmtb6xloi07suw",
+        "materialCode": "0005",
+        "materialName": "TF卡",
+        "barcode": "55245",
+        "model": "128G",
+        "supplierName": "海康威视",
+        "unitPrice": 1000,
+        "warehouse": "天河仓",
+        "scanTime": "2026-08-27 15:17:51"
       }
     ]
   }

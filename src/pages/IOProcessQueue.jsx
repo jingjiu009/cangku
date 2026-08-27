@@ -1067,6 +1067,7 @@ export default function IOProcessQueue() {
           <span style={{ color: 'red' }}>*</span>出库类型：
           <Select value={qsOutType} onChange={setQsOutType} style={{ width: 200 }}>
             <Select.Option value="装配领用出库">装配领用出库</Select.Option>
+            <Select.Option value="出厂领用出库">出厂领用出库</Select.Option>
             <Select.Option value="销售发货出库">销售发货出库</Select.Option>
             <Select.Option value="维修出库">维修出库</Select.Option>
             <Select.Option value="施工领用出库">施工领用出库</Select.Option>

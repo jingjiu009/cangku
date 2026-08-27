@@ -105,6 +105,9 @@ export default function QuotationTemplate() {
         factoryPrice: 0,
         guidePrice: 0,
         quantity: 0,
+        // 配件级配置/备注：随配件带出到销售报价，业务员不可修改
+        config: '',
+        remark: '',
       });
     });
     if (added.length === 0) {
@@ -279,6 +282,22 @@ export default function QuotationTemplate() {
       ),
     },
     {
+      title: '配置', width: 130,
+      render: (_, record) => (
+        <Input size="small" value={record.config || ''} placeholder="随配件带出到报价"
+          onChange={e => { const idx = getItemIdx(record.id); if (idx >= 0) handleUpdateItem(idx, 'config', e.target.value); }}
+          style={{ width: '100%' }} />
+      ),
+    },
+    {
+      title: '备注', width: 130,
+      render: (_, record) => (
+        <Input size="small" value={record.remark || ''} placeholder="随配件带出到报价"
+          onChange={e => { const idx = getItemIdx(record.id); if (idx >= 0) handleUpdateItem(idx, 'remark', e.target.value); }}
+          style={{ width: '100%' }} />
+      ),
+    },
+    {
       title: '操作', width: 60, align: 'center',
       render: (_, record) => <Button type="link" size="small" danger onClick={() => handleDeleteItem(getItemIdx(record.id))}>删除</Button>,
     },
@@ -309,6 +328,22 @@ export default function QuotationTemplate() {
       ),
     },
     {
+      title: '配置', width: 130,
+      render: (_, record) => (
+        <Input size="small" value={record.config || ''} placeholder="随配件带出到报价"
+          onChange={e => { const idx = getItemIdx(record.id); if (idx >= 0) handleUpdateItem(idx, 'config', e.target.value); }}
+          style={{ width: '100%' }} />
+      ),
+    },
+    {
+      title: '备注', width: 130,
+      render: (_, record) => (
+        <Input size="small" value={record.remark || ''} placeholder="随配件带出到报价"
+          onChange={e => { const idx = getItemIdx(record.id); if (idx >= 0) handleUpdateItem(idx, 'remark', e.target.value); }}
+          style={{ width: '100%' }} />
+      ),
+    },
+    {
       title: '操作', width: 60, align: 'center',
       render: (_, record) => <Button type="link" size="small" danger onClick={() => handleDeleteItem(getItemIdx(record.id))}>删除</Button>,
     },
@@ -324,6 +359,8 @@ export default function QuotationTemplate() {
     { title: '进货价', dataIndex: 'purchasePrice', width: 90, align: 'right', render: v => v || '-' },
     { title: '出厂价', dataIndex: 'factoryPrice', width: 110, align: 'right', render: v => v || '-' },
     { title: '销售指导价', dataIndex: 'guidePrice', width: 110, align: 'right', render: v => v || '-' },
+    { title: '配置', dataIndex: 'config', width: 120, render: v => v || '-' },
+    { title: '备注', dataIndex: 'remark', width: 120, render: v => v || '-' },
   ];
 
   const viewColumns = [
@@ -335,6 +372,8 @@ export default function QuotationTemplate() {
     { title: '进货价', dataIndex: 'purchasePrice', width: 90, align: 'right', render: v => v || '-' },
     { title: '出厂价', dataIndex: 'factoryPrice', width: 110, align: 'right', render: v => v || '-' },
     { title: '销售指导价', dataIndex: 'guidePrice', width: 110, align: 'right', render: v => v || '-' },
+    { title: '配置', dataIndex: 'config', width: 120, render: v => v || '-' },
+    { title: '备注', dataIndex: 'remark', width: 120, render: v => v || '-' },
   ];
 
   return (

@@ -5,7 +5,7 @@ import { getData, setData, genId } from '../data/mockData';
 import dayjs from 'dayjs';
 
 /**
- * 成品装配弹窗（由「部门库存」页面打开）
+ * 主机装配弹窗（由「部门库存」页面打开）
  * 原为装配库页面的成品装配功能：成品条码 + 零部件条码双扫码组装。
  * 组装完成后写入 assemblyOutbounds（方向=入库，类型=成品入库），
  * 并同步扣减装配部库存（assemblyStock）。
@@ -120,7 +120,7 @@ export default function ProductAssembleModal({ open, onCancel }) {
 
   return (
     <>
-      <Modal title={<span style={{ fontSize: 16, fontWeight: 600 }}>成品装配</span>} open={open} onCancel={onCancel} width={1200} footer={null} styles={{ body: { maxHeight: '70vh', overflowY: 'auto' } }}>
+      <Modal title={<span style={{ fontSize: 16, fontWeight: 600 }}>主机装配</span>} open={open} onCancel={onCancel} width={1200} footer={null} styles={{ body: { maxHeight: '70vh', overflowY: 'auto' } }}>
         <Form form={assembleForm} layout="vertical">
           {/* 基本信息 */}
           <div style={{ marginBottom: 20 }}>
