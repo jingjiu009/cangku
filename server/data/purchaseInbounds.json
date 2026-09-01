@@ -225,7 +225,7 @@
         "unitPrice": 1000,
         "expectedQty": 1,
         "actualQty": 0,
-        "inboundQty": 2,
+        "inboundQty": 1,
         "returnedQty": 0
       },
       {
@@ -277,15 +277,15 @@
         "returnedQty": 0
       }
     ],
-    "totalInboundQty": 2,
+    "totalInboundQty": 1,
     "totalQty": 0,
-    "inboundDate": "2026-08-27",
+    "inboundDate": "2026-08-07",
     "warehouse": "黄埔大道仓库",
-    "handler": "当前用户",
+    "handler": "钟玲",
     "status": "部分入库",
     "creator": "当前用户",
     "createTime": "2026-08-07 16:29:06",
-    "updateTime": "2026-08-27 15:43:27",
+    "updateTime": "2026-08-07 16:29:53",
     "scanDetails": [
       {
         "id": "SDmsiop7583jrn5",
@@ -297,17 +297,6 @@
         "unitPrice": 1000,
         "warehouse": "黄埔大道仓库",
         "scanTime": "2026-08-07 16:29:53"
-      },
-      {
-        "id": "SDmtb7uix9or7nq",
-        "materialCode": "0003",
-        "materialName": "DC电源",
-        "barcode": "4638453",
-        "model": "24V",
-        "supplierName": "海康威视",
-        "unitPrice": 1000,
-        "warehouse": "",
-        "scanTime": "2026-08-27 15:43:27"
       }
     ]
   },
@@ -327,7 +316,7 @@
         "unitPrice": 1000,
         "expectedQty": 5,
         "actualQty": 0,
-        "inboundQty": 5,
+        "inboundQty": 6,
         "returnedQty": 0
       },
       {
@@ -379,15 +368,15 @@
         "returnedQty": 0
       }
     ],
-    "totalInboundQty": 9,
+    "totalInboundQty": 10,
     "totalQty": 0,
-    "inboundDate": "2026-08-20",
+    "inboundDate": "2026-08-27",
     "warehouse": "天河仓",
-    "handler": "666",
+    "handler": "当前用户",
     "status": "部分入库",
     "creator": "当前用户",
     "createTime": "2026-08-12 10:54:17",
-    "updateTime": "2026-08-27 15:17:51",
+    "updateTime": "2026-08-27 17:00:37",
     "scanDetails": [
       {
         "id": "SDmspid2herj1y8",
@@ -487,7 +476,90 @@
         "unitPrice": 1000,
         "warehouse": "天河仓",
         "scanTime": "2026-08-27 15:17:51"
+      },
+      {
+        "id": "SDmtbalrk2eec7p",
+        "materialCode": "0001",
+        "materialName": "终端机箱",
+        "barcode": "水电费费",
+        "model": "1T算力",
+        "supplierName": "海康威视",
+        "unitPrice": 1000,
+        "warehouse": "",
+        "scanTime": "2026-08-27 17:00:37"
       }
     ]
+  },
+  {
+    "inboundNo": "CGRK20260828001",
+    "orderNo": "CG0002",
+    "demandNo": "CGXQ0001",
+    "requestId": "CGSQ0001",
+    "supplierName": "航易科技",
+    "items": [
+      {
+        "id": "IRmtcm26nvknwfs",
+        "materialId": "MI0002",
+        "materialCode": "0002",
+        "materialName": "AI盒子",
+        "model": "1T算力",
+        "unitPrice": 800,
+        "expectedQty": 5,
+        "actualQty": 0,
+        "inboundQty": 0,
+        "returnedQty": 0
+      },
+      {
+        "id": "IRmtcm26nvg3a4s",
+        "materialId": "MI0003",
+        "materialCode": "0003",
+        "materialName": "DC电源",
+        "model": "24V",
+        "unitPrice": 800,
+        "expectedQty": 5,
+        "actualQty": 0,
+        "inboundQty": 0,
+        "returnedQty": 0
+      }
+    ],
+    "totalInboundQty": 0,
+    "totalQty": 0,
+    "inboundDate": "",
+    "warehouse": "",
+    "handler": "",
+    "status": "待入库",
+    "creator": "当前用户",
+    "createTime": "2026-08-28 15:09:05",
+    "updateTime": "2026-08-28 15:09:05"
+  },
+  {
+    "inboundNo": "CGRK20260828002",
+    "orderNo": "CG0007",
+    "demandNo": "CGXQ0002",
+    "requestId": "CGSQ0002",
+    "supplierName": "航易科技",
+    "items": [
+      {
+        "id": "IRmtcm2w2rqe6sv",
+        "materialId": "MI0007",
+        "materialCode": "0007",
+        "materialName": "TF卡",
+        "model": "1T",
+        "unitPrice": 800,
+        "expectedQty": 1,
+        "actualQty": 0,
+        "inboundQty": 0,
+        "returnedQty": 0
+      }
+    ],
+    "totalInboundQty": 0,
+    "totalQty": 0,
+    "inboundDate": "",
+    "warehouse": "",
+    "handler": "",
+    "status": "待入库",
+    "creator": "当前用户",
+    "createTime": "2026-08-28 15:09:38",
+    "updateTime": "2026-08-28 15:09:38"
   }
 ]

@@ -92,6 +92,8 @@ export default function MaterialCartModal({ open, onCancel, onConfirm, existing 
     onConfirm(cart);
   };
 
+  // antd 6：普通 Modal 默认 zIndex = zIndexPopupBase(1000) + 容器偏移(100) = 1100，
+  // 必须再高 100（1200）才能盖住从任何弹窗内打开的父弹窗
   return (
     <Modal
       title={title}
@@ -101,6 +103,7 @@ export default function MaterialCartModal({ open, onCancel, onConfirm, existing 
       okText="确认添加"
       cancelText="取消"
       width={1180}
+      zIndex={1200}
       styles={{ body: { maxHeight: '78vh', overflowY: 'auto', padding: '8px 16px' } }}
     >
       <div style={{ display: 'flex', gap: 16 }}>

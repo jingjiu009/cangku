@@ -567,5 +567,49 @@
     "approver": "刘总",
     "approveTime": "2026-08-25 16:47:14",
     "approveRemark": "同意"
+  },
+  {
+    "id": "APmtgudb0jrjlxn",
+    "approvalNo": "WX20260831710",
+    "bizType": "维修工单审批",
+    "bizId": "MTmt84kadl3at39",
+    "summary": "远海1号-中远海运-WX20260825114812",
+    "applicant": "当前用户",
+    "submitTime": "2026-08-31 14:12:45",
+    "status": "待审批",
+    "approveLevel": "总经理审批",
+    "approver": "",
+    "approveTime": "",
+    "approveRemark": "",
+    "countersignFlow": [
+      {
+        "name": "流程发起",
+        "status": "发起",
+        "time": "2026-08-31 14:12:45",
+        "user": "发起人：当前用户"
+      },
+      {
+        "name": "客服主管审批",
+        "status": "完成",
+        "time": "2026-08-31 14:12:45",
+        "user": "客服主管"
+      },
+      {
+        "name": "销售报价",
+        "status": "完成",
+        "time": "2026-08-31 14:12:45",
+        "user": "销售：当前用户，报价 800 元"
+      },
+      {
+        "name": "总经理审批",
+        "status": "进行中",
+        "time": "2026-08-31 14:12:45",
+        "user": "审批人：刘总"
+      },
+      {
+        "name": "总经办审批",
+        "status": "待处理"
+      }
+    ]
   }
 ]

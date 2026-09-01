@@ -26,7 +26,7 @@ export default function IOProcessQueue() {
     const matchDir = !directionFilter || r.direction === directionFilter;
     const matchDate = !dateRange || dayjs(r.applyTime).isBetween(dateRange[0], dateRange[1], 'day', '[]');
     return matchTab && matchOrder && matchDir && matchDate;
-  });
+  }).sort((a, b) => (b.applyTime || '').localeCompare(a.applyTime || ''));
 
   const pendingCount = list.filter(r => r.status === '待处理').length;
   const doneCount = list.filter(r => r.status === '已处理').length;

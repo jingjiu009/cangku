@@ -5,6 +5,7 @@ import { getData, setData, genId } from '../data/mockData';
 import dayjs from 'dayjs';
 import MaterialCartModal from '../components/MaterialCartModal';
 import ProductAssembleModal from '../components/ProductAssembleModal';
+import AssemblyTestRegister from '../components/AssemblyTestRegister';
 
 const FLOW_STATUSES = ['待处理', '已处理', '草稿'];
 
@@ -55,7 +56,10 @@ export default function RequisitionApply() {
   const [noFilter, setNoFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
 
-  const requisitionList = list.filter(r => r.direction === '出库');
+  // 领用申请列表：按发起时间倒序（最新单在最上面）
+  const requisitionList = list
+    .filter(r => r.direction === '出库')
+    .sort((a, b) => (b.createTime || '').localeCompare(a.createTime || ''));
   const filteredList = requisitionList.filter(r => {
     const matchNo = !noFilter || r.orderNo.includes(noFilter);
     const matchStatus = statusFilter === 'all' || r.status === statusFilter;
@@ -67,8 +71,6 @@ export default function RequisitionApply() {
     { title: '发起时间', dataIndex: 'createTime', width: 170 },
     { title: '领用单号', dataIndex: 'orderNo', width: 170 },
     { title: '类型', dataIndex: 'type', width: 120, render: v => <Tag color={TYPE_COLOR[v] || 'default'} style={{ margin: 0 }}>{v}</Tag> },
-    { title: '产品分类', dataIndex: 'category', width: 120, render: v => v || '-' },
-    { title: '产品版本', dataIndex: 'version', width: 120, render: v => v || '-' },
     { title: '设备型号', dataIndex: 'deviceModel', width: 110, render: v => v || '-' },
     {
       title: '领用物料', width: 240,
@@ -419,10 +421,11 @@ export default function RequisitionApply() {
           <Button onClick={() => { setNoFilter(''); setStatusFilter('all'); }}>重置</Button>
         </Space>
         <Space>
-          <Button type="primary" icon={<PlusOutlined />} onClick={() => openOutboundModal('assemble')}>装配领料单</Button>
-          <Button type="primary" style={{ background: '#13c2c2', borderColor: '#13c2c2' }} icon={<PlusOutlined />} onClick={() => openOutboundModal('factory')}>出厂领料单</Button>
-          <Button type="primary" style={{ background: '#fa8c16', borderColor: '#fa8c16' }} icon={<PlusOutlined />} onClick={openReturnModal}>物料退库</Button>
-          <Button type="primary" style={{ background: '#722ed1', borderColor: '#722ed1' }} icon={<PlusOutlined />} onClick={() => setAssembleOpen(true)}>主机装配</Button>
+          <Button type="primary" onClick={() => openOutboundModal('assemble')}>装配领料单</Button>
+          <Button type="primary" style={{ background: '#722ed1', borderColor: '#722ed1' }} onClick={() => setAssembleOpen(true)}>组件装配</Button>
+          <Button type="primary" style={{ background: '#13c2c2', borderColor: '#13c2c2' }} onClick={() => openOutboundModal('factory')}>出厂领料单</Button>
+          <AssemblyTestRegister />
+          <Button type="primary" style={{ background: '#fa8c16', borderColor: '#fa8c16' }} onClick={openReturnModal}>物料退库</Button>
           <Button icon={<SettingOutlined />} onClick={() => setView('template')}>领料模版设置</Button>
         </Space>
       </div>
@@ -531,7 +534,10 @@ export default function RequisitionApply() {
         <div style={{ marginBottom: 16 }}>
           <div style={{ marginBottom: 12, fontWeight: 600 }}><span style={{ color: 'red' }}>*</span>申领物料：</div>
           <Button type="primary" size="small" icon={<PlusOutlined />} onClick={openSelectMaterial} style={{ marginBottom: 12 }}>物料领用</Button>
-          <Button size="small" onClick={addOneSet} style={{ marginLeft: 8, marginBottom: 12 }}>加1套</Button>
+          {/* 加1套仅装配领料单保留，出厂领料单不展示 */}
+          {outboundMode !== 'factory' && (
+            <Button size="small" onClick={addOneSet} style={{ marginLeft: 8, marginBottom: 12 }}>加1套</Button>
+          )}
           {outboundItems.length > 0 ? (
             outboundMode === 'factory' && selectedVesselIds.length > 0 ? (
               // 出厂领料单且已关联船舶：物料按船舶分组展示，手工添加的物料单独一组
@@ -761,7 +767,7 @@ export default function RequisitionApply() {
         title="选择模版物料"
       />
 
-      {/* 主机装配弹窗 */}
+      {/* 主控箱装配弹窗 */}
       <ProductAssembleModal open={assembleOpen} onCancel={() => setAssembleOpen(false)} />
     </Card>
   );

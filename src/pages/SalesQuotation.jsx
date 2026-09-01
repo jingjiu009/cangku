@@ -167,8 +167,10 @@ export default function SalesQuotation() {
   const fmtMoney = (v) => (v == null || isNaN(v) ? '0' : Number(v).toLocaleString('zh-CN', { minimumFractionDigits: 0, maximumFractionDigits: 2 }));
   // 毛利率：毛利 ÷ 实际售价，保留两位小数
   const grossRateOf = (gross, sale) => (sale > 0 ? Math.round((gross / sale) * 10000) / 100 : 0);
-  // 单船出厂价合计 = Σ(配件出厂价 × 数量)
-  const vesselFactoryTotal = (v) => (v.accessories || []).reduce((s, a) => s + ((Number(a.factoryPrice) || 0) * (a.qty || 0)), 0);
+  // 单船出厂价合计 = Σ(配件出厂价 × 数量)，耗材不计入设备成本（模板耗材组物料带 isConsumable 标记）
+  const vesselFactoryTotal = (v) => (v.accessories || []).filter(a => !a.isConsumable).reduce((s, a) => s + ((Number(a.factoryPrice) || 0) * (a.qty || 0)), 0);
+  // 单船耗材总价（销售价侧）：项目毛利计算时剔除，避免与工程部会签耗材重复计毛利
+  const vesselConsumableTotal = (v) => (v.accessories || []).filter(a => a.isConsumable).reduce((s, a) => s + (a.totalPrice || 0), 0);
   // 单船实施成本预估 = 安装成本预估 + 耗材成本预估 + 图纸送审费（公司包时安装成本不计入毛利）
   const vesselImplementEst = (v) => ((editData?.installFeeScope === '公司包') ? 0 : (parseFloat(v.installCostEstimate) || 0)) + (parseFloat(v.materialCostEstimate) || 0) + (parseFloat(v.drawingFee) || 0);
   // 赠送年费成本：设备报价默认含1年年费，选含N年（N>1）时，多送的 (N-1) 年年费作为成本计入项目毛利；定制产品按年费底价口径（报价×70%）
@@ -354,6 +356,7 @@ export default function SalesQuotation() {
       guidePrice: i.guidePrice || 0,
       config: i.config || '',
       remark: i.remark || '',
+      isConsumable: !!i.isConsumable,
     }));
     if (optionalList.length === 0) { message.info('该模板没有可选购设备'); return; }
     // 过滤已添加的
@@ -385,6 +388,7 @@ export default function SalesQuotation() {
       remark: i.remark || '',
       fromTemplate: true,
       isKit: false,
+      isConsumable: !!i.isConsumable,
     }));
     const vessel = editData.vessels.find(v => v.id === currentVesselId);
     updateVessel(currentVesselId, 'accessories', [...(vessel.accessories || []), ...newAccs]);
@@ -739,10 +743,12 @@ export default function SalesQuotation() {
                       ]}
                       summary={() => {
                         const accs = vessel.accessories || [];
-                        const totalFactory = accs.reduce((s, a) => s + (Number(a.factoryPrice) || 0) * (a.qty || 1), 0);
+                        // 耗材不计入设备毛利：出厂价合计与毛利合计均剔除耗材行（耗材行级毛利仍照常展示）
+                        const equipAccs = accs.filter(a => !a.isConsumable);
+                        const totalFactory = equipAccs.reduce((s, a) => s + (Number(a.factoryPrice) || 0) * (a.qty || 1), 0);
                         const totalGuide = accs.reduce((s, a) => s + (Number(a.guidePrice) || 0) * (a.qty || 1), 0);
                         const totalPrice = accs.reduce((s, a) => s + (a.totalPrice || 0), 0);
-                        const grossSum = totalPrice - totalFactory;
+                        const grossSum = equipAccs.reduce((s, a) => s + (a.totalPrice || 0), 0) - totalFactory;
                         return (
                           <Table.Summary.Row style={{ background: '#fafafa' }}>
                             <Table.Summary.Cell index={0} colSpan={2}><b>合计</b></Table.Summary.Cell>
@@ -866,13 +872,15 @@ export default function SalesQuotation() {
                 const factoryTotalAll = (editData.vessels || []).reduce((s, v) => s + vesselFactoryTotal(v), 0);
                 const implementEstAll = (editData.vessels || []).reduce((s, v) => s + vesselImplementEst(v), 0);
                 const giftFeeAll = (editData.vessels || []).reduce((s, v) => s + vesselGiftFeeCost(v), 0);
-                const grossAll = (editData.actualPrice || 0) - factoryTotalAll - implementEstAll - giftFeeAll;
-                const rateAll = grossRateOf(grossAll, editData.actualPrice || 0);
+                // 耗材剔除：销售价（耗材总价）与成本（出厂价合计）两边都不计入设备毛利，避免与工程部会签耗材重复计毛利
+                const consumableAll = (editData.vessels || []).reduce((s, v) => s + vesselConsumableTotal(v), 0);
+                const grossAll = (editData.actualPrice || 0) - consumableAll - factoryTotalAll - implementEstAll - giftFeeAll;
+                const rateAll = grossRateOf(grossAll, (editData.actualPrice || 0) - consumableAll);
                 return (
                   <div style={{ marginTop: 12, padding: 12, borderRadius: 6, background: '#fffbe6' }}>
-                    <div style={{ fontSize: 12, color: '#666', marginBottom: 4 }}>销售毛利：实际售价 − 出厂价合计 − 实施成本预估 − 赠送年费成本</div>
+                    <div style={{ fontSize: 12, color: '#666', marginBottom: 4 }}>销售毛利：实际售价 − 设备费 − 耗材费 − 实施成本预估 − 赠送年费成本</div>
                     <div style={{ fontSize: 22, fontWeight: 700, color: grossAll >= 0 ? '#52c41a' : '#ff4d4f', textAlign: 'right' }}>{fmtMoney(grossAll)} 元</div>
-                    <div style={{ fontSize: 12, color: '#999', marginTop: 4, textAlign: 'right' }}>出厂价合计 {fmtMoney(factoryTotalAll)} 元 ｜ 实施成本 {fmtMoney(implementEstAll)} 元 ｜ 赠送年费成本 {fmtMoney(giftFeeAll)} 元 ｜ 毛利率 {rateAll}%</div>
+                    <div style={{ fontSize: 12, color: '#999', marginTop: 4, textAlign: 'right' }}>设备费 {fmtMoney(factoryTotalAll)} 元 ｜ 耗材费 {fmtMoney(consumableAll)} 元 ｜ 实施成本 {fmtMoney(implementEstAll)} 元 ｜ 额外赠送年费成本 {fmtMoney(giftFeeAll)} 元 ｜ 毛利率 {rateAll}%</div>
                   </div>
                 );
               })()}

@@ -210,15 +210,33 @@
     "qty": -1
   },
   {
-    "orderNo": "202608071632159284-asm",
-    "materialCode": "0002",
-    "materialName": "AI盒子",
+    "orderNo": "202608311619193348-asm",
+    "materialCode": "4563456",
+    "materialName": "未登记物料",
     "qty": -1
   },
   {
-    "orderNo": "202608071632159284-asm",
-    "materialCode": "0001",
-    "materialName": "终端机箱",
+    "orderNo": "202608311619193348-asm",
+    "materialCode": "453656",
+    "materialName": "未登记物料",
+    "qty": -1
+  },
+  {
+    "orderNo": "202608311658573360-asm",
+    "materialCode": "0007",
+    "materialName": "TF卡",
+    "qty": -1
+  },
+  {
+    "orderNo": "202608311701457108-asm",
+    "materialCode": "0007",
+    "materialName": "TF卡",
+    "qty": -1
+  },
+  {
+    "orderNo": "202608311701558260-asm",
+    "materialCode": "0007",
+    "materialName": "TF卡",
     "qty": -1
   }
 ]

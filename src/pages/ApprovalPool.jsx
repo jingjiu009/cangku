@@ -553,6 +553,7 @@ export default function ApprovalPool() {
       name: a.name || '-',
       model: a.config || a.model || '-',
       qty, factory, guide: a.guidePrice || 0, quote, total, purchasePrice,
+      isConsumable: !!a.isConsumable,
       costTotal: factory * qty,
       gross: total - factory * qty,
       grossRate: total > 0 ? Math.round(((total - factory * qty) / total) * 10000) / 100 : 0,
@@ -604,27 +605,34 @@ export default function ApprovalPool() {
     // 销售毛利 = 实际销售额 − 出厂价合计 − 实施成本预估 − 赠送年费成本
     const gross = saleAmount - factoryTotal - implementEst - giftFee;
     const grossRate = saleAmount > 0 ? Math.round((gross / saleAmount) * 10000) / 100 : 0;
-    // 设备进货价合计 = Σ(进货价 × 数量)，无入库记录按 0 计
-    const purchaseTotal = parts.reduce((s, r) => s + (r.purchasePrice != null ? r.purchasePrice : 0) * (r.qty || 0), 0);
-    // 设备报价合计（未折扣）→ 设备销售价（× 折扣）
-    const equipQuoteTotal = parts.reduce((s, r) => s + r.total, 0);
+    // 设备组毛利剔除标准耗材：设备销售价、进货价、出厂价均只统计非耗材行（销售毛利/出厂价合计等其余口径不变）
+    const equipParts = parts.filter(r => !r.isConsumable);
+    // 设备报价合计（未折扣，不含耗材）→ 设备销售价（× 折扣）
+    const equipQuoteTotal = equipParts.reduce((s, r) => s + r.total, 0);
     const equipSaleTotal = Math.round(equipQuoteTotal * discount) / 10;
-    // 进货毛利 = 设备销售价 − 进货价；出厂毛利 = 设备销售价 − 出厂价
-    const purchaseGross = equipSaleTotal - purchaseTotal;
+    // 设备组进货价 / 出厂价（不含耗材）
+    const equipPurchaseTotal = equipParts.reduce((s, r) => s + (r.purchasePrice != null ? r.purchasePrice : 0) * (r.qty || 0), 0);
+    const equipFactoryTotal = equipParts.reduce((s, r) => s + r.costTotal, 0);
+    // 进货毛利 = 设备销售价 − 进货价；出厂毛利 = 设备销售价 − 出厂价（均已剔除耗材）
+    const purchaseGross = equipSaleTotal - equipPurchaseTotal;
     const purchaseGrossRate = equipSaleTotal > 0 ? Math.round((purchaseGross / equipSaleTotal) * 10000) / 100 : 0;
-    const factoryGross = equipSaleTotal - factoryTotal;
+    const factoryGross = equipSaleTotal - equipFactoryTotal;
     const factoryGrossRate = equipSaleTotal > 0 ? Math.round((factoryGross / equipSaleTotal) * 10000) / 100 : 0;
     // 安装费报价合计 / 安装成本预估合计（公司包时不计入毛利，单独返回供审批展示）
     const installQuoteTotal = (q.vessels || []).reduce((s, v) => s + (parseFloat(v.installFee) || 0), 0);
     const installEstTotal = (q.vessels || []).reduce((s, v) => s + (parseFloat(v.installCostEstimate) || 0), 0);
     // 耗材费报价合计 / 耗材成本预估合计
     const materialQuoteTotal = (q.vessels || []).reduce((s, v) => s + (parseFloat(v.materialFee) || 0), 0);
-    // 安装毛利 = 安装费报价 − 安装成本；耗材毛利 = 耗材费报价 − 耗材成本
+    // 标准耗材（配件明细表中带耗材标记 isConsumable 的行）的销售价/出厂价
+    const stdConsumSale = (q.vessels || []).reduce((s, v) => s + (v.accessories || []).filter(a => a.isConsumable).reduce((x, a) => x + (a.totalPrice || 0), 0), 0);
+    const stdConsumFactory = (q.vessels || []).reduce((s, v) => s + (v.accessories || []).filter(a => a.isConsumable).reduce((x, a) => x + ((Number(a.factoryPrice) || 0) * (a.qty || 0)), 0), 0);
+    // 安装毛利 = 安装费报价 − 安装成本；耗材毛利 = 标准耗材销售价 + 会签耗材费报价 − 标准耗材出厂价 − 会签耗材成本预估
     const installGross = installQuoteTotal - installEstTotal;
     const installGrossRate = installQuoteTotal > 0 ? Math.round((installGross / installQuoteTotal) * 10000) / 100 : 0;
-    const materialGross = materialQuoteTotal - materialEst;
-    const materialGrossRate = materialQuoteTotal > 0 ? Math.round((materialGross / materialQuoteTotal) * 10000) / 100 : 0;
-    return { originalPrice, discount, quoteTotal, businessFee, saleAmount, factoryTotal, implementEst, costTotal, gross, grossRate, purchaseTotal, equipSaleTotal, purchaseGross, purchaseGrossRate, factoryGross, factoryGrossRate, installQuoteTotal, installEstTotal, materialQuoteTotal, materialEst, drawingFee, drawingQuoteTotal, drawingGross, drawingGrossRate, installGross, installGrossRate, materialGross, materialGrossRate, installFeeScope: q.installFeeScope };
+    const materialGross = stdConsumSale + materialQuoteTotal - stdConsumFactory - materialEst;
+    const materialBase = stdConsumSale + materialQuoteTotal;
+    const materialGrossRate = materialBase > 0 ? Math.round((materialGross / materialBase) * 10000) / 100 : 0;
+    return { originalPrice, discount, quoteTotal, businessFee, saleAmount, factoryTotal, implementEst, costTotal, gross, grossRate, purchaseTotal: equipPurchaseTotal, equipFactoryTotal, equipSaleTotal, purchaseGross, purchaseGrossRate, factoryGross, factoryGrossRate, installQuoteTotal, installEstTotal, materialQuoteTotal, materialEst, drawingFee, drawingQuoteTotal, drawingGross, drawingGrossRate, installGross, installGrossRate, materialGross, materialGrossRate, installFeeScope: q.installFeeScope };
   };
 
   const vesselColumns = [
@@ -859,13 +867,13 @@ export default function ApprovalPool() {
                         {metricRow('销售毛利率', `${m.grossRate}% ${m.grossRate >= 0 ? '↗' : '↘'}`, m.grossRate >= 0 ? '#389e0d' : '#cf1322', '销售毛利率 = 销售毛利 ÷ 实际销售额 × 100%', true)}
                       </>
                     ), null, '0 0 380px')}
-                    {metricGroupV('设备费用', '设备销售价 − 进货价 / 出厂价', '#52c41a', (
+                    {metricGroupV('设备费用', '设备销售价 − 进货价 / 出厂价（均已剔除耗材）', '#52c41a', (
                       <>
-                        {metricRow('设备销售价', `${fmtMoney(m.equipSaleTotal)} 元`, '#1677ff', '设备销售价 = 设备报价合计 × 折扣')}
-                        {metricRow('进货价', `${fmtMoney(m.purchaseTotal)} 元`, undefined, '进货价 = Σ(最新入库单价 × 数量)，无入库记录按 0 计')}
-                        {metricRow('出厂价', `${fmtMoney(m.factoryTotal)} 元`)}
-                        {metricRow('进货毛利', <span>{fmtMoney(m.purchaseGross)} 元<span style={{ marginLeft: 5, fontSize: 12, fontWeight: 600, color: '#fff', background: m.purchaseGrossRate >= 0 ? '#52c41a' : '#ff4d4f', borderRadius: 4, padding: '0 5px', fontVariantNumeric: 'tabular-nums' }}>{m.purchaseGrossRate}%</span></span>, m.purchaseGross >= 0 ? '#389e0d' : '#cf1322', '进货毛利 = 设备销售价 − 进货价')}
-                        {metricRow('出厂毛利', <span>{fmtMoney(m.factoryGross)} 元<span style={{ marginLeft: 5, fontSize: 12, fontWeight: 600, color: '#fff', background: m.factoryGrossRate >= 0 ? '#52c41a' : '#ff4d4f', borderRadius: 4, padding: '0 5px', fontVariantNumeric: 'tabular-nums' }}>{m.factoryGrossRate}%</span></span>, m.factoryGross >= 0 ? '#389e0d' : '#cf1322', '出厂毛利 = 设备销售价 − 出厂价')}
+                        {metricRow('设备销售价', `${fmtMoney(m.equipSaleTotal)} 元`, '#1677ff', '设备销售价 = 设备报价合计（不含耗材）× 折扣')}
+                        {metricRow('进货价', `${fmtMoney(m.purchaseTotal)} 元`, undefined, '进货价 = Σ(最新入库单价 × 数量)，不含耗材，无入库记录按 0 计')}
+                        {metricRow('出厂价', `${fmtMoney(m.equipFactoryTotal)} 元`, undefined, '出厂价 = Σ(配件出厂价 × 数量)，不含耗材')}
+                        {metricRow('进货毛利', <span>{fmtMoney(m.purchaseGross)} 元<span style={{ marginLeft: 5, fontSize: 12, fontWeight: 600, color: '#fff', background: m.purchaseGrossRate >= 0 ? '#52c41a' : '#ff4d4f', borderRadius: 4, padding: '0 5px', fontVariantNumeric: 'tabular-nums' }}>{m.purchaseGrossRate}%</span></span>, m.purchaseGross >= 0 ? '#389e0d' : '#cf1322', '进货毛利 = 设备销售价 − 进货价（均已剔除耗材）')}
+                        {metricRow('出厂毛利', <span>{fmtMoney(m.factoryGross)} 元<span style={{ marginLeft: 5, fontSize: 12, fontWeight: 600, color: '#fff', background: m.factoryGrossRate >= 0 ? '#52c41a' : '#ff4d4f', borderRadius: 4, padding: '0 5px', fontVariantNumeric: 'tabular-nums' }}>{m.factoryGrossRate}%</span></span>, m.factoryGross >= 0 ? '#389e0d' : '#cf1322', '出厂毛利 = 设备销售价 − 出厂价（均已剔除耗材）')}
                       </>
                     ), null, '0 0 300px')}
                     {metricGroupV('实施费用', '实施成本预估 = 安装成本 + 耗材成本 + 图纸费；公司包时安装成本不计入项目毛利', '#722ed1', (
@@ -877,10 +885,10 @@ export default function ApprovalPool() {
                         {metricRow('耗材成本', `${fmtMoney(m.materialEst)} 元`)}
                         {metricRow('图纸费成本', `${fmtMoney(m.drawingFee)} 元`)}
                         {metricRow('安装毛利', `${fmtMoney(m.installGross)} 元`, m.installGross >= 0 ? '#389e0d' : '#cf1322', '安装毛利 = 安装费报价 − 安装成本')}
-                        {metricRow('耗材毛利', `${fmtMoney(m.materialGross)} 元`, m.materialGross >= 0 ? '#389e0d' : '#cf1322', '耗材毛利 = 耗材费报价 − 耗材成本')}
+                        {metricRow('耗材毛利', `${fmtMoney(m.materialGross)} 元`, m.materialGross >= 0 ? '#389e0d' : '#cf1322', '耗材毛利 = 标准耗材销售价 + 会签耗材费报价 − 标准耗材出厂价 − 会签耗材成本预估')}
                         {metricRow('图纸费毛利', `${fmtMoney(m.drawingGross)} 元`, m.drawingGross >= 0 ? '#389e0d' : '#cf1322', '图纸费毛利 = 图纸费报价 − 图纸费成本')}
                         {metricRow('安装毛利率', `${m.installGrossRate}%`, m.installGrossRate >= 0 ? '#389e0d' : '#cf1322', '安装毛利率 = 安装毛利 ÷ 安装费报价 × 100%')}
-                        {metricRow('耗材毛利率', `${m.materialGrossRate}%`, m.materialGrossRate >= 0 ? '#389e0d' : '#cf1322', '耗材毛利率 = 耗材毛利 ÷ 耗材费报价 × 100%')}
+                        {metricRow('耗材毛利率', `${m.materialGrossRate}%`, m.materialGrossRate >= 0 ? '#389e0d' : '#cf1322', '耗材毛利率 = 耗材毛利 ÷（标准耗材销售价 + 会签耗材费报价）× 100%')}
                         {metricRow('图纸费毛利率', `${m.drawingGrossRate}%`, m.drawingGrossRate >= 0 ? '#389e0d' : '#cf1322', '图纸费毛利率 = 图纸费毛利 ÷ 图纸费报价 × 100%')}
                       </div>
                     ), q.installFeeScope ? (

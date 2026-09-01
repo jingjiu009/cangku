@@ -378,17 +378,340 @@
     "remark": "采购入库 - CGRK20260812001"
   },
   {
-    "id": "IOmtb7uix995zsm",
-    "materialName": "DC电源",
-    "materialCode": "0003",
-    "model": "24V",
+    "id": "IOmtbalrk3hirth",
+    "materialName": "终端机箱",
+    "materialCode": "0001",
+    "model": "1T算力",
     "quantity": 1,
     "direction": "入库",
     "type": "采购入库",
     "warehouseName": "",
-    "relatedNo": "CG0006",
+    "relatedNo": "CG0001",
     "handler": "当前用户",
-    "time": "2026-08-27 15:43:27",
-    "remark": "采购入库 - CGRK20260807001"
+    "time": "2026-08-27 17:00:37",
+    "remark": "采购入库 - CGRK20260812001"
+  },
+  {
+    "id": "IOmtgwyegpfb0zt",
+    "materialName": "终端主机（3068-128g）",
+    "materialCode": "0002",
+    "model": "128g",
+    "quantity": 1,
+    "direction": "入库",
+    "type": "盘点入库",
+    "warehouseName": "黄埔大道仓库",
+    "relatedNo": "",
+    "handler": "当前操作员",
+    "time": "2026-08-31 15:25:09",
+    "remark": "快捷扫码入库 - 盘点入库",
+    "barcodes": [
+      "1"
+    ]
+  },
+  {
+    "id": "IOmtgwyegpstgp9",
+    "materialName": "终端主机（3068-128g）",
+    "materialCode": "0002",
+    "model": "128g",
+    "quantity": 1,
+    "direction": "入库",
+    "type": "盘点入库",
+    "warehouseName": "黄埔大道仓库",
+    "relatedNo": "",
+    "handler": "当前操作员",
+    "time": "2026-08-31 15:25:09",
+    "remark": "快捷扫码入库 - 盘点入库",
+    "barcodes": [
+      "2"
+    ]
+  },
+  {
+    "id": "IOmtgwyegp0zv3w",
+    "materialName": "终端主机（3068-128g）",
+    "materialCode": "0002",
+    "model": "128g",
+    "quantity": 1,
+    "direction": "入库",
+    "type": "盘点入库",
+    "warehouseName": "黄埔大道仓库",
+    "relatedNo": "",
+    "handler": "当前操作员",
+    "time": "2026-08-31 15:25:09",
+    "remark": "快捷扫码入库 - 盘点入库",
+    "barcodes": [
+      "3"
+    ]
+  },
+  {
+    "id": "IOmtgwyegpicjgo",
+    "materialName": "终端主机（3068-128g）",
+    "materialCode": "0002",
+    "model": "128g",
+    "quantity": 1,
+    "direction": "入库",
+    "type": "盘点入库",
+    "warehouseName": "黄埔大道仓库",
+    "relatedNo": "",
+    "handler": "当前操作员",
+    "time": "2026-08-31 15:25:09",
+    "remark": "快捷扫码入库 - 盘点入库",
+    "barcodes": [
+      "4"
+    ]
+  },
+  {
+    "id": "IOmtgwyegpotzjx",
+    "materialName": "终端主机（3068-128g）",
+    "materialCode": "0002",
+    "model": "128g",
+    "quantity": 1,
+    "direction": "入库",
+    "type": "盘点入库",
+    "warehouseName": "黄埔大道仓库",
+    "relatedNo": "",
+    "handler": "当前操作员",
+    "time": "2026-08-31 15:25:09",
+    "remark": "快捷扫码入库 - 盘点入库",
+    "barcodes": [
+      "5"
+    ]
+  },
+  {
+    "id": "IOmtgwyegpqpifs",
+    "materialName": "终端主机（3068-128g）",
+    "materialCode": "0002",
+    "model": "128g",
+    "quantity": 1,
+    "direction": "入库",
+    "type": "盘点入库",
+    "warehouseName": "黄埔大道仓库",
+    "relatedNo": "",
+    "handler": "当前操作员",
+    "time": "2026-08-31 15:25:09",
+    "remark": "快捷扫码入库 - 盘点入库",
+    "barcodes": [
+      "6"
+    ]
+  },
+  {
+    "id": "IOmtgwyegp6gb7u",
+    "materialName": "终端主机（3068-128g）",
+    "materialCode": "0002",
+    "model": "128g",
+    "quantity": 1,
+    "direction": "入库",
+    "type": "盘点入库",
+    "warehouseName": "黄埔大道仓库",
+    "relatedNo": "",
+    "handler": "当前操作员",
+    "time": "2026-08-31 15:25:09",
+    "remark": "快捷扫码入库 - 盘点入库",
+    "barcodes": [
+      "7"
+    ]
+  },
+  {
+    "id": "IOmtgwyegpevo3l",
+    "materialName": "终端主机（3068-128g）",
+    "materialCode": "0002",
+    "model": "128g",
+    "quantity": 1,
+    "direction": "入库",
+    "type": "盘点入库",
+    "warehouseName": "黄埔大道仓库",
+    "relatedNo": "",
+    "handler": "当前操作员",
+    "time": "2026-08-31 15:25:09",
+    "remark": "快捷扫码入库 - 盘点入库",
+    "barcodes": [
+      "8"
+    ]
+  },
+  {
+    "id": "IOmtgwyegp4audb",
+    "materialName": "终端主机（3068-128g）",
+    "materialCode": "0002",
+    "model": "128g",
+    "quantity": 1,
+    "direction": "入库",
+    "type": "盘点入库",
+    "warehouseName": "黄埔大道仓库",
+    "relatedNo": "",
+    "handler": "当前操作员",
+    "time": "2026-08-31 15:25:09",
+    "remark": "快捷扫码入库 - 盘点入库",
+    "barcodes": [
+      "9"
+    ]
+  },
+  {
+    "id": "IOmtgwz8q9w4s47",
+    "materialName": "硬盘录像机",
+    "materialCode": "0027",
+    "model": "DS-7816N-Q1",
+    "quantity": 1,
+    "direction": "入库",
+    "type": "盘点入库",
+    "warehouseName": "黄埔大道仓库",
+    "relatedNo": "",
+    "handler": "当前操作员",
+    "time": "2026-08-31 15:25:48",
+    "remark": "快捷扫码入库 - 盘点入库",
+    "barcodes": [
+      "20"
+    ]
+  },
+  {
+    "id": "IOmtgwz8q9bbkei",
+    "materialName": "硬盘录像机",
+    "materialCode": "0027",
+    "model": "DS-7816N-Q1",
+    "quantity": 1,
+    "direction": "入库",
+    "type": "盘点入库",
+    "warehouseName": "黄埔大道仓库",
+    "relatedNo": "",
+    "handler": "当前操作员",
+    "time": "2026-08-31 15:25:48",
+    "remark": "快捷扫码入库 - 盘点入库",
+    "barcodes": [
+      "21"
+    ]
+  },
+  {
+    "id": "IOmtgwz8q9wlinv",
+    "materialName": "硬盘录像机",
+    "materialCode": "0027",
+    "model": "DS-7816N-Q1",
+    "quantity": 1,
+    "direction": "入库",
+    "type": "盘点入库",
+    "warehouseName": "黄埔大道仓库",
+    "relatedNo": "",
+    "handler": "当前操作员",
+    "time": "2026-08-31 15:25:48",
+    "remark": "快捷扫码入库 - 盘点入库",
+    "barcodes": [
+      "22"
+    ]
+  },
+  {
+    "id": "IOmtgwz8q9bbidi",
+    "materialName": "硬盘录像机",
+    "materialCode": "0027",
+    "model": "DS-7816N-Q1",
+    "quantity": 1,
+    "direction": "入库",
+    "type": "盘点入库",
+    "warehouseName": "黄埔大道仓库",
+    "relatedNo": "",
+    "handler": "当前操作员",
+    "time": "2026-08-31 15:25:48",
+    "remark": "快捷扫码入库 - 盘点入库",
+    "barcodes": [
+      "23"
+    ]
+  },
+  {
+    "id": "IOmtgwz8q9t3n78",
+    "materialName": "硬盘录像机",
+    "materialCode": "0027",
+    "model": "DS-7816N-Q1",
+    "quantity": 1,
+    "direction": "入库",
+    "type": "盘点入库",
+    "warehouseName": "黄埔大道仓库",
+    "relatedNo": "",
+    "handler": "当前操作员",
+    "time": "2026-08-31 15:25:48",
+    "remark": "快捷扫码入库 - 盘点入库",
+    "barcodes": [
+      "24"
+    ]
+  },
+  {
+    "id": "IOmtgwz8qajranu",
+    "materialName": "硬盘录像机",
+    "materialCode": "0027",
+    "model": "DS-7816N-Q1",
+    "quantity": 1,
+    "direction": "入库",
+    "type": "盘点入库",
+    "warehouseName": "黄埔大道仓库",
+    "relatedNo": "",
+    "handler": "当前操作员",
+    "time": "2026-08-31 15:25:48",
+    "remark": "快捷扫码入库 - 盘点入库",
+    "barcodes": [
+      "25"
+    ]
+  },
+  {
+    "id": "IOmtgwz8qajq7vi",
+    "materialName": "硬盘录像机",
+    "materialCode": "0027",
+    "model": "DS-7816N-Q1",
+    "quantity": 1,
+    "direction": "入库",
+    "type": "盘点入库",
+    "warehouseName": "黄埔大道仓库",
+    "relatedNo": "",
+    "handler": "当前操作员",
+    "time": "2026-08-31 15:25:48",
+    "remark": "快捷扫码入库 - 盘点入库",
+    "barcodes": [
+      "26"
+    ]
+  },
+  {
+    "id": "IOmtgwz8qa1pqxh",
+    "materialName": "硬盘录像机",
+    "materialCode": "0027",
+    "model": "DS-7816N-Q1",
+    "quantity": 1,
+    "direction": "入库",
+    "type": "盘点入库",
+    "warehouseName": "黄埔大道仓库",
+    "relatedNo": "",
+    "handler": "当前操作员",
+    "time": "2026-08-31 15:25:48",
+    "remark": "快捷扫码入库 - 盘点入库",
+    "barcodes": [
+      "27"
+    ]
+  },
+  {
+    "id": "IOmtgwz8qay8di3",
+    "materialName": "硬盘录像机",
+    "materialCode": "0027",
+    "model": "DS-7816N-Q1",
+    "quantity": 1,
+    "direction": "入库",
+    "type": "盘点入库",
+    "warehouseName": "黄埔大道仓库",
+    "relatedNo": "",
+    "handler": "当前操作员",
+    "time": "2026-08-31 15:25:48",
+    "remark": "快捷扫码入库 - 盘点入库",
+    "barcodes": [
+      "28"
+    ]
+  },
+  {
+    "id": "IOmtgwz8qaxbcmb",
+    "materialName": "硬盘录像机",
+    "materialCode": "0027",
+    "model": "DS-7816N-Q1",
+    "quantity": 1,
+    "direction": "入库",
+    "type": "盘点入库",
+    "warehouseName": "黄埔大道仓库",
+    "relatedNo": "",
+    "handler": "当前操作员",
+    "time": "2026-08-31 15:25:48",
+    "remark": "快捷扫码入库 - 盘点入库",
+    "barcodes": [
+      "29"
+    ]
   }
 ]

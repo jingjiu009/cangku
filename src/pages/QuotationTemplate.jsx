@@ -99,6 +99,8 @@ export default function QuotationTemplate() {
         model: m.model || '',
         manufacturer: m.manufacturerShort || '',
         isKit: curType === 'general' ? equipTarget === 'kit' : undefined,
+        // 通用模板耗材组：加入耗材组的物料标记为耗材（销售报价计算设备毛利时剔除）
+        isConsumable: curType === 'general' ? equipTarget === 'consumable' : undefined,
         // 定制产品：物料归入点击按钮所在的分组（不按类别自动映射）
         group: curType === 'custom' ? (equipGroup || '组件') : undefined,
         purchasePrice,
@@ -239,7 +241,9 @@ export default function QuotationTemplate() {
 
   // 配件表数据源（无筛选）
   const kitAll = items.filter(i => i.isKit);
-  const optionalAll = items.filter(i => !i.isKit);
+  const optionalAll = items.filter(i => !i.isKit && !i.isConsumable);
+  // 耗材组：加入该组的物料标记为耗材，仅在耗材区展示
+  const consumableAll = items.filter(i => i.isConsumable);
   // 定制产品清单按物料自带的分组字段归组（旧数据无 group 字段统一归入组件组）
   const groupCustomBy = (src) => ({
     '主机': src.filter(i => i.group === '主机'),
@@ -544,11 +548,30 @@ export default function QuotationTemplate() {
                 locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="点击右上角「选择配件」从物料信息中添加" style={{ padding: '16px 0' }} /> }}
               />
 
+              {/* 耗材：加入该组的物料标记为耗材，销售报价计算设备毛利时剔除 */}
+              <SectionTitle icon={<InboxOutlined />} extra={<Button size="small" type="primary" icon={<PlusOutlined />} onClick={() => openEquipModal('consumable')}>选择配件</Button>}>
+                耗材
+                <Tag color="green" style={{ marginLeft: 8, borderRadius: 10, fontSize: 12 }}>
+                  {consumableAll.length}
+                </Tag>
+              </SectionTitle>
+              <Table
+                columns={buildItemColumns(false)}
+                dataSource={consumableAll}
+                rowKey="id"
+                pagination={false}
+                size="small"
+                bordered
+                scroll={{ x: 1000 }}
+                style={{ marginBottom: 8 }}
+                locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="暂无耗材，点击右上角「选择配件」添加" style={{ padding: '16px 0' }} /> }}
+              />
+
               {/* 可选购 */}
               <SectionTitle icon={<InboxOutlined />} extra={<Button size="small" type="primary" icon={<PlusOutlined />} onClick={() => openEquipModal('optional')}>选择配件</Button>}>
                 可选购
                 <Tag color="orange" style={{ marginLeft: 8, borderRadius: 10, fontSize: 12 }}>
-                  {items.filter(i => !i.isKit).length}
+                  {items.filter(i => !i.isKit && !i.isConsumable).length}
                 </Tag>
               </SectionTitle>
               <Table
@@ -579,7 +602,7 @@ export default function QuotationTemplate() {
         open={equipModalOpen}
         onCancel={() => setEquipModalOpen(false)}
         onConfirm={confirmEquip}
-        title={equipTarget === 'kit' ? '选择配件（加入产品配件表）' : equipTarget === 'optional' ? '选择配件（加入可选购）' : `选择配件（加入${equipGroup || '组件'}）`}
+        title={equipTarget === 'kit' ? '选择配件（加入产品配件表）' : equipTarget === 'optional' ? '选择配件（加入可选购）' : equipTarget === 'consumable' ? '选择配件（加入耗材）' : `选择配件（加入${equipGroup || '组件'}）`}
         hideStock
         hideQty
       />
@@ -620,16 +643,35 @@ export default function QuotationTemplate() {
             locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="暂无产品配件" style={{ padding: '16px 0' }} /> }}
           />
 
-          {/* 可选购 */}
+          {/* 耗材（销售报价计算设备毛利时剔除） */}
           <SectionTitle icon={<InboxOutlined />}>
-            可选购
-            <Tag color="orange" style={{ marginLeft: 8, borderRadius: 10, fontSize: 12 }}>
-              {items.filter(i => !i.isKit).length}
+            耗材
+            <Tag color="green" style={{ marginLeft: 8, borderRadius: 10, fontSize: 12 }}>
+              {items.filter(i => i.isConsumable).length}
             </Tag>
           </SectionTitle>
           <Table
             columns={viewColumns}
-            dataSource={items.filter(i => !i.isKit)}
+            dataSource={items.filter(i => i.isConsumable)}
+            rowKey="id"
+            pagination={false}
+            size="small"
+            bordered
+            scroll={{ x: 1000 }}
+            style={{ marginBottom: 8 }}
+            locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="暂无耗材" style={{ padding: '16px 0' }} /> }}
+          />
+
+          {/* 可选购 */}
+          <SectionTitle icon={<InboxOutlined />}>
+            可选购
+            <Tag color="orange" style={{ marginLeft: 8, borderRadius: 10, fontSize: 12 }}>
+              {items.filter(i => !i.isKit && !i.isConsumable).length}
+            </Tag>
+          </SectionTitle>
+          <Table
+            columns={viewColumns}
+            dataSource={items.filter(i => !i.isKit && !i.isConsumable)}
             rowKey="id"
             pagination={false}
             size="small"
@@ -731,16 +773,35 @@ export default function QuotationTemplate() {
                   locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="暂无产品配件" style={{ padding: '16px 0' }} /> }}
                 />
 
-                {/* 可选购 */}
+                {/* 耗材（销售报价计算设备毛利时剔除） */}
                 <SectionTitle icon={<InboxOutlined />}>
-                  可选购
-                  <Tag color="orange" style={{ marginLeft: 8, borderRadius: 10, fontSize: 12 }}>
-                    {(viewRecord.items || []).filter(i => !i.isKit).length}
+                  耗材
+                  <Tag color="green" style={{ marginLeft: 8, borderRadius: 10, fontSize: 12 }}>
+                    {(viewRecord.items || []).filter(i => i.isConsumable).length}
                   </Tag>
                 </SectionTitle>
                 <Table
                   columns={viewColumns}
-                  dataSource={(viewRecord.items || []).filter(i => !i.isKit)}
+                  dataSource={(viewRecord.items || []).filter(i => i.isConsumable)}
+                  rowKey="id"
+                  pagination={false}
+                  size="small"
+                  bordered
+                  scroll={{ x: 1000 }}
+                  style={{ marginBottom: 8 }}
+                  locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="暂无耗材" style={{ padding: '16px 0' }} /> }}
+                />
+
+                {/* 可选购 */}
+                <SectionTitle icon={<InboxOutlined />}>
+                  可选购
+                  <Tag color="orange" style={{ marginLeft: 8, borderRadius: 10, fontSize: 12 }}>
+                    {(viewRecord.items || []).filter(i => !i.isKit && !i.isConsumable).length}
+                  </Tag>
+                </SectionTitle>
+                <Table
+                  columns={viewColumns}
+                  dataSource={(viewRecord.items || []).filter(i => !i.isKit && !i.isConsumable)}
                   rowKey="id"
                   pagination={false}
                   size="small"

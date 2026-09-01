@@ -82,11 +82,12 @@ export default function AssemblyOutbound() {
   };
 
   const finishedProducts = list.filter(r => r.direction === '入库' && r.type === '成品入库' && !r.transferred);
+  // 成品列表：按组装时间倒序（最新组装在最上面）
   const filteredFP = finishedProducts.filter(r => {
     const matchName = !fpNameFilter || r.productName?.includes(fpNameFilter);
     const matchStatus = fpStatusFilter === 'all' || getInboundStatus(r).label === fpStatusFilter;
     return matchName && matchStatus;
-  });
+  }).sort((a, b) => (b.assemblyTime || '').localeCompare(a.assemblyTime || ''));
 
   const fpColumns = [
     { title: '序号', width: 50, render: (_, __, i) => i + 1 },
@@ -177,7 +178,7 @@ export default function AssemblyOutbound() {
     <Card>
       <Tabs activeKey={activeTab} onChange={setActiveTab} items={[
         { key: 'material', label: '物料库存' },
-        { key: 'product', label: '成品库存' },
+        { key: 'product', label: '装配成品库存' },
       ]} />
 
       {activeTab === 'material' && (
