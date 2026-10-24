@@ -60,42 +60,6 @@
     "qty": 1
   },
   {
-    "orderNo": "202607311652063675-asm",
-    "materialCode": "0002",
-    "materialName": "AI盒子",
-    "qty": -1
-  },
-  {
-    "orderNo": "202607311652063675-asm",
-    "materialCode": "0001",
-    "materialName": "终端机箱",
-    "qty": -1
-  },
-  {
-    "orderNo": "202607311701577612-asm",
-    "materialCode": "0002",
-    "materialName": "AI盒子",
-    "qty": -1
-  },
-  {
-    "orderNo": "202607311701577612-asm",
-    "materialCode": "0001",
-    "materialName": "终端机箱",
-    "qty": -1
-  },
-  {
-    "orderNo": "202607311701577612-asm",
-    "materialCode": "0004",
-    "materialName": "AC电源",
-    "qty": -1
-  },
-  {
-    "orderNo": "202607311701577612-asm",
-    "materialCode": "0015",
-    "materialName": "交换机POE",
-    "qty": -1
-  },
-  {
     "orderNo": "202607311704142587-asm",
     "materialCode": "0002",
     "materialName": "AI盒子",
@@ -117,36 +81,12 @@
     "orderNo": "202607311704142587-asm",
     "materialCode": "0015",
     "materialName": "交换机POE",
-    "qty": -1
-  },
-  {
-    "orderNo": "202607311816415161-asm",
-    "materialCode": "0001",
-    "materialName": "终端机箱",
-    "qty": -1
-  },
-  {
-    "orderNo": "202607311816415161-asm",
-    "materialCode": "0002",
-    "materialName": "AI盒子",
-    "qty": -1
-  },
-  {
-    "orderNo": "202607311820323337-asm",
-    "materialCode": "0002",
-    "materialName": "AI盒子",
     "qty": -1
   },
   {
     "orderNo": "202607311820506217-asm",
     "materialCode": "0002",
     "materialName": "AI盒子",
-    "qty": -1
-  },
-  {
-    "orderNo": "202607311831189114-asm",
-    "materialCode": "0001",
-    "materialName": "终端机箱",
     "qty": -1
   },
   {
@@ -210,32 +150,20 @@
     "qty": -1
   },
   {
-    "orderNo": "202608311619193348-asm",
-    "materialCode": "4563456",
-    "materialName": "未登记物料",
-    "qty": -1
-  },
-  {
-    "orderNo": "202608311619193348-asm",
-    "materialCode": "453656",
-    "materialName": "未登记物料",
-    "qty": -1
-  },
-  {
     "orderNo": "202608311658573360-asm",
     "materialCode": "0007",
     "materialName": "TF卡",
     "qty": -1
   },
   {
-    "orderNo": "202608311701457108-asm",
-    "materialCode": "0007",
+    "orderNo": "202609111411122435-tk",
+    "materialCode": "0005",
     "materialName": "TF卡",
     "qty": -1
   },
   {
-    "orderNo": "202608311701558260-asm",
-    "materialCode": "0007",
+    "orderNo": "202609111411122435-tk",
+    "materialCode": "0006",
     "materialName": "TF卡",
     "qty": -1
   }

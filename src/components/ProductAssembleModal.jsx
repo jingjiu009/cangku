@@ -23,7 +23,8 @@ export default function ProductAssembleModal({ open, onCancel }) {
   const outs = getData('assemblyOutbounds') || [];
   outs.filter(r => r.direction === '出库' && r.type === '装配领用出库' && r.status === '已处理')
     .forEach(r => (r.items || []).forEach(i => assemblyStockRows.push({ orderNo: r.orderNo, materialCode: i.materialCode, materialName: i.materialName, qty: i.outboundQty || i.qty || 0 })));
-  outs.filter(r => r.direction === '入库' && r.type === '成品入库' && r.status !== '草稿')
+  // 已装配完成的成品（非草稿、未转移）→ 消耗扣减（同一组装批次只由当前有效记录扣一次）
+  outs.filter(r => r.direction === '入库' && r.type === '成品入库' && r.status !== '草稿' && !r.transferred)
     .forEach(r => (r.items || []).forEach(i => assemblyStockRows.push({ orderNo: r.orderNo + '-asm', materialCode: i.materialCode, materialName: i.materialName, qty: -(i.qty || 0) })));
   // 已提交的物料退库（非草稿）→ 扣减（提交即减少部门库存）
   outs.filter(r => r.direction === '入库' && r.type === '物料退库' && r.status !== '草稿')

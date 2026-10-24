@@ -19,10 +19,11 @@ import Reports from './pages/Reports';
 import MaterialInfo from './pages/MaterialInfo';
 import Warehouse from './pages/Warehouse';
 import AssemblyOutbound from './pages/AssemblyOutbound';
-import RequisitionApply from './pages/RequisitionApply';
+import RequisitionApply from './pages/RequisitionApply'; // 领料管理（装配领料 + 出厂领料/出厂测试合并页）
 import SalesDelivery from './pages/SalesDelivery';
 import EquipmentMailing from './pages/EquipmentMailing';
 import SalesImplementation from './pages/SalesImplementation';
+import EquipmentPreparation from './pages/EquipmentPreparation'; // 销售管理-设备准备（项目实施船舶设备准备）
 import PurchaseReturn from './pages/PurchaseReturn';
 import IOProcessQueue from './pages/IOProcessQueue';
 import OtherIO from './pages/OtherIO';
@@ -34,6 +35,14 @@ import ProductModel from './pages/ProductModel'; // 产品型号管理
 import ApprovalPool from './pages/ApprovalPool'; // 审批池
 import CommissionManage from './pages/CommissionManage'; // 销售提成
 import FaultRepair from './pages/FaultRepair'; // 故障报修（统一维修工单页，所有角色共用）
+import FaceLibrary from './pages/FaceLibrary'; // 值班室监控-人脸库管理
+import VesselInfo from './pages/VesselInfo'; // 船舶营运管理-船舶信息（含营运时间设置弹窗）
+import SalesRevenueStat from './pages/SalesRevenueStat'; // 销售管理-销售额统计
+import SalesDetail from './pages/SalesDetail'; // 销售管理-销售明细（成交台账）
+import PaymentManage from './pages/PaymentManage'; // 财务管理-收款管理
+import ProductRenewal from './pages/ProductRenewal'; // 销售管理-产品续费
+import DutyServiceRenewal from './pages/DutyServiceRenewal'; // 销售管理-代值班服务
+import ServiceRevenueDetail from './pages/ServiceRevenueDetail'; // 销售管理-服务收入明细
 
 function App() {
   const [ready, setReady] = useState(false);
@@ -66,6 +75,7 @@ function App() {
             <Route path="sales-delivery" element={<SalesDelivery />} />
             <Route path="equipment-mailing" element={<EquipmentMailing />} />
             <Route path="sales-implementation" element={<SalesImplementation />} />
+            <Route path="equipment-preparation" element={<EquipmentPreparation />} />
             <Route path="purchase-return" element={<PurchaseReturn />} />
             <Route path="io-process" element={<IOProcessQueue />} />
             <Route path="other-io" element={<OtherIO />} />
@@ -76,7 +86,16 @@ function App() {
             <Route path="product-model" element={<ProductModel />} />
             <Route path="approval-pool" element={<ApprovalPool />} />
             <Route path="commission-manage" element={<CommissionManage />} />
+            <Route path="payment-manage" element={<PaymentManage />} />
+            <Route path="sales-detail" element={<SalesDetail />} />
+            <Route path="sales-revenue-stat" element={<SalesRevenueStat />} />
+            <Route path="service-revenue-detail" element={<ServiceRevenueDetail />} />
+            <Route path="product-renewal" element={<ProductRenewal />} />
+            <Route path="duty-service" element={<DutyServiceRenewal />} />
             <Route path="fault-repair" element={<FaultRepair />} />
+            <Route path="face-library" element={<FaceLibrary />} />
+            <Route path="vessel-info" element={<VesselInfo />} />
+            <Route path="vessel-operating-time" element={<Navigate to="/vessel-info" replace />} />
           </Route>
         </Routes>
       </BrowserRouter>

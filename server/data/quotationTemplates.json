@@ -123,20 +123,6 @@
         "quantity": 0
       },
       {
-        "id": "QImt0xxkgsyo3r9",
-        "materialId": "MImt0xnymjx75gn",
-        "materialName": "6068耗材",
-        "materialCode": "0047",
-        "categoryName": "耗材",
-        "model": "",
-        "manufacturer": "",
-        "isKit": true,
-        "purchasePrice": 0,
-        "factoryPrice": 2800,
-        "guidePrice": 3500,
-        "quantity": 0
-      },
-      {
         "id": "QImt0yc5c4pbika",
         "materialId": "MI0030",
         "materialName": "硬盘",
@@ -219,10 +205,27 @@
         "factoryPrice": 2800,
         "guidePrice": 3500,
         "quantity": 0
+      },
+      {
+        "id": "QImts0y2d974js6",
+        "materialId": "MImt0xnymjx75gn",
+        "materialName": "6068耗材",
+        "materialCode": "0047",
+        "categoryName": "耗材",
+        "model": "",
+        "manufacturer": "",
+        "isKit": false,
+        "isConsumable": true,
+        "purchasePrice": 0,
+        "factoryPrice": 200,
+        "guidePrice": 400,
+        "quantity": 0,
+        "config": "",
+        "remark": ""
       }
     ],
     "updater": "当前操作员",
-    "updateTime": "2026-08-20 11:30:36"
+    "updateTime": "2026-09-08 10:06:12"
   },
   {
     "id": "QT002",

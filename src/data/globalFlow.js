@@ -1,6 +1,6 @@
 /**
  * 全局业务流程图配置
- * 4 条主流程泳道（采购 / 装配 / 销售 / 库存枢纽）
+ * 5 条主流程泳道（采购 / 装配 / 销售 / 库存枢纽 / 售后流程）
  * 每个环节：title 环节名、path 对应功能路由、role 负责角色、desc 说明
  */
 
@@ -56,6 +56,23 @@ export const FLOW_LANES = [
       { title: '仓库流水', path: '/inbound-outbound', role: 'keeper', desc: '记录全部出入库流水，可追溯' },
       { title: '库存查询', path: '/material-info', role: 'keeper', desc: '库存列表实时查询各物料库存' },
       { title: '溯源查询', path: '/traceability', role: 'keeper', desc: '成品条码关联零部件，扫码溯源' },
+    ],
+  },
+  {
+    key: 'aftersales',
+    name: '售后流程（故障报修）',
+    color: '#eb2f96',
+    desc: '客服受理、审批到维修施工的完整链路',
+    nodes: [
+      { title: '新建工单', path: '/fault-repair', role: 'customer-service', desc: '客服登记故障、拟定维修方案（选物料及数量、安装方式）；远程恢复可直接结案' },
+      { title: '客服主管审批', path: '/fault-repair', role: 'service-supervisor', desc: '同意后按安装方式分流（航易安装→施工成本评估）；驳回退回客服' },
+      { title: '施工成本评估', path: '/fault-repair', role: 'engineer', desc: '工程部确定施工队、评估维修费用（仅航易安装）' },
+      { title: '销售报价', path: '/fault-repair', role: 'sales', desc: '维保期外与客户商定维修报价，客户同意后提交审批' },
+      { title: '维修工单审批', path: '/approval-pool', role: 'approver', desc: '审批池中总经理 → 总经办 两级会签' },
+      { title: '维修领用出库', path: '/io-process', role: 'keeper', desc: '审批通过后自动生成出库申请，仓管扫码办理' },
+      { title: '工程部派单', path: '/fault-repair', role: 'engineer', desc: '将维修单派给施工队，进入施工中' },
+      { title: '维修施工', path: '/fault-repair', role: 'repair-team', desc: '回填维修结果，未用耗材可在物料表格直接退回' },
+      { title: '结案归档', path: '/fault-repair', role: 'customer-service', desc: '施工提交结果后工单结案，仅可查看' },
     ],
   },
 ];

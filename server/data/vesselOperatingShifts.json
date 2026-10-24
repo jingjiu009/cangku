@@ -1,0 +1,123 @@
+[
+  {
+    "category": "special",
+    "name": "2026-10-01 等7天",
+    "weekdays": [],
+    "dates": [
+      "2026-10-01",
+      "2026-10-02",
+      "2026-10-03",
+      "2026-10-04",
+      "2026-10-05",
+      "2026-10-06",
+      "2026-10-07"
+    ],
+    "timeRanges": [],
+    "vesselNames": [
+      "远海1号",
+      "搅拌船01"
+    ],
+    "remark": "",
+    "updateTime": "2026-10-14 10:08:13",
+    "id": "VOSmv7fhs6hrtgyv",
+    "createTime": "2026-10-14 09:25:49",
+    "status": "启用",
+    "daySchedules": [],
+    "allDaySuspend": true
+  },
+  {
+    "category": "regular",
+    "name": "白班",
+    "daySchedules": [
+      {
+        "weekday": 1,
+        "suspend": false,
+        "ranges": [
+          {
+            "start": "02:10",
+            "end": "03:20"
+          },
+          {
+            "start": "03:00",
+            "end": "06:00"
+          }
+        ]
+      },
+      {
+        "weekday": 2,
+        "suspend": false,
+        "ranges": [
+          {
+            "start": "02:00",
+            "end": "03:25"
+          },
+          {
+            "start": "03:00",
+            "end": "06:25"
+          }
+        ]
+      },
+      {
+        "weekday": 3,
+        "suspend": false,
+        "ranges": [
+          {
+            "start": "08:00",
+            "end": "19:00"
+          },
+          {
+            "start": "16:00",
+            "end": "19:00"
+          }
+        ]
+      },
+      {
+        "weekday": 4,
+        "suspend": true,
+        "ranges": []
+      },
+      {
+        "weekday": 5,
+        "suspend": true,
+        "ranges": []
+      },
+      {
+        "weekday": 6,
+        "suspend": true,
+        "ranges": []
+      },
+      {
+        "weekday": 7,
+        "suspend": true,
+        "ranges": []
+      }
+    ],
+    "weekdays": [
+      1,
+      2,
+      3
+    ],
+    "dates": [],
+    "timeRanges": [],
+    "allDaySuspend": false,
+    "vesselNames": [
+      "远海1号",
+      "搅拌船01",
+      "招商货轮01",
+      "长荣201",
+      "长荣202",
+      "海洋石油981",
+      "中远01",
+      "0802船试测",
+      "99",
+      "航易88",
+      "航易99",
+      "远海3号"
+    ],
+    "remark": "",
+    "updateTime": "2026-10-14 10:08:06",
+    "id": "VOSmv7gsusr5ohzp",
+    "status": "停用",
+    "createTime": "2026-10-14 10:02:25"
+  }
+]

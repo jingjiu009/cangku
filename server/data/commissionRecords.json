@@ -39,9 +39,10 @@
     "commissionRate": 0.25,
     "commissionAmount": 10250,
     "occurTime": "2026-06-07 09:10:00",
-    "status": "待核算",
+    "status": "已冲销",
     "createTime": "2026-06-03 10:00:00",
-    "settleTime": "2026-06-10 14:00:00"
+    "settleTime": "2026-10-14 16:58:08",
+    "reversalTime": "2026-10-14 16:58:17"
   },
   {
     "id": "TC003",
@@ -711,7 +712,7 @@
     "commissionRate": 0.25,
     "commissionAmount": 1408.75,
     "occurTime": "2026-08-02 18:39:19",
-    "status": "已冲销",
+    "status": "已取消",
     "createTime": "2026-08-02 18:38:38",
     "settleTime": "2026-08-02 18:39:47",
     "reversalTime": "2026-08-02 18:40:35"
@@ -734,11 +735,36 @@
     "commissionRate": 0.25,
     "commissionAmount": -1408.75,
     "occurTime": "2026-08-02 18:40:35",
-    "status": "已核算",
+    "status": "已取消",
     "createTime": "2026-08-02 18:40:35",
     "settleTime": "2026-08-02 18:40:49",
     "reversalOfId": "TCmsbo3ifh9b0dx",
     "reversalReason": "测试：客户退货",
+    "isReversal": true
+  },
+  {
+    "id": "TCmv7vnnmskyi9e",
+    "commissionNo": "TC20261014358",
+    "implementationId": "SI002",
+    "quotationId": "SQ002",
+    "applicant": "吴红柳",
+    "projectName": "搅拌船01油耗监控改造",
+    "companyName": "广东航道局",
+    "vesselName": "搅拌船01",
+    "productName": "船舶油耗监控套装(3068)",
+    "deviceModels": "CGY-3068 终端主机；油耗传感器 CGY-L1",
+    "vesselSale": -145000,
+    "factoryTotal": 0,
+    "implementEst": 0,
+    "grossProfit": -41000,
+    "commissionRate": 0.25,
+    "commissionAmount": -10250,
+    "occurTime": "2026-10-14 16:58:17",
+    "status": "待核算",
+    "createTime": "2026-10-14 16:58:17",
+    "settleTime": "",
+    "reversalOfId": "TC002",
+    "reversalReason": "wv",
     "isReversal": true
   }
 ]

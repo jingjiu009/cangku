@@ -8,6 +8,7 @@ import {
   PartitionOutlined, StockOutlined, DollarOutlined, SendOutlined, CarOutlined,
   EditOutlined, CheckOutlined, FileProtectOutlined,
   AppstoreAddOutlined, AuditOutlined, ToolOutlined,
+  IdcardOutlined, FieldTimeOutlined,
 } from '@ant-design/icons';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { BookOutlined, UserOutlined } from '@ant-design/icons';
@@ -31,19 +32,25 @@ const menuItems = [
       { key: '/purchase-demand', icon: <UnorderedListOutlined />, label: '采购管理' },
       { key: '/material-info', icon: <DatabaseOutlined />, label: '库存' },
       { key: '/io-process', icon: <CheckOutlined />, label: '出入库办理' },
-      { key: '/requisition-apply', icon: <ExportOutlined />, label: '部门库存' },
+      { key: '/requisition-apply', icon: <ExportOutlined />, label: '领料管理' },
       { key: '/assembly-outbound', icon: <ExportOutlined />, label: '装配库' },
     ],
   },
   {
     key: 'sales', label: '销售管理', type: 'group',
     children: [
-      { key: '/quotation-template', icon: <FileProtectOutlined />, label: '产品报价管理' },
+      { key: '/quotation-template', icon: <FileProtectOutlined />, label: '报价管理' },
       { key: '/sales-quotation', icon: <FileTextOutlined />, label: '销售报价' },
       { key: '/implementation-evaluation', icon: <ToolOutlined />, label: '实施报价评估' },
       { key: '/approval-pool', icon: <AuditOutlined />, label: '审批池' },
-      { key: '/sales-implementation', icon: <EditOutlined />, label: '销售实施申请单' },
+      { key: '/sales-implementation', icon: <EditOutlined />, label: '项目发起（实施）' },
+      { key: '/equipment-preparation', icon: <AppstoreAddOutlined />, label: '设备准备' },
       { key: '/equipment-mailing', icon: <SendOutlined />, label: '设备邮寄' },
+      { key: '/sales-detail', icon: <UnorderedListOutlined />, label: '销售明细' },
+      { key: '/service-revenue-detail', icon: <StockOutlined />, label: '服务收入明细' },
+      { key: '/sales-revenue-stat', icon: <BarChartOutlined />, label: '销售额统计' },
+      { key: '/product-renewal', icon: <CalendarOutlined />, label: '产品续费' },
+      { key: '/duty-service', icon: <TeamOutlined />, label: '代值班服务' },
     ],
   },
   {
@@ -53,8 +60,21 @@ const menuItems = [
     ],
   },
   {
+    key: 'duty-monitor', label: '值班室监控', type: 'group',
+    children: [
+      { key: '/face-library', icon: <IdcardOutlined />, label: '人脸库管理' },
+    ],
+  },
+  {
+    key: 'vessel-ops', label: '船舶营运管理', type: 'group',
+    children: [
+      { key: '/vessel-info', icon: <FieldTimeOutlined />, label: '船舶信息' },
+    ],
+  },
+  {
     key: 'finance', label: '财务管理', type: 'group',
     children: [
+      { key: '/payment-manage', icon: <FileProtectOutlined />, label: '收款管理' },
       { key: '/commission-manage', icon: <DollarOutlined />, label: '销售提成' },
     ],
   },
@@ -89,7 +109,7 @@ export default function AppLayout() {
           theme="dark"
           mode="inline"
           selectedKeys={[location.pathname]}
-          defaultOpenKeys={['material-mgmt', 'supply-chain', 'sales', 'after-sales', 'finance', 'backup']}
+          defaultOpenKeys={['material-mgmt', 'supply-chain', 'sales', 'after-sales', 'duty-monitor', 'finance', 'backup']}
           items={menuItems}
           onClick={({ key }) => navigate(key)}
         />

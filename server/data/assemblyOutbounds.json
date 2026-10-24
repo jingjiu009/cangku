@@ -1,140 +1,5 @@
 [
   {
-    "orderNo": "202607311515016286",
-    "direction": "出库",
-    "type": "组装产品",
-    "materialQty": 8,
-    "applicant": "装配人员",
-    "status": "草稿",
-    "createTime": "2026-07-31 15:15:01",
-    "items": [
-      {
-        "id": "MI0001",
-        "materialName": "终端机箱",
-        "materialCode": "0001",
-        "attribute": "零配件",
-        "unit": "个",
-        "model": "1T算力",
-        "manufacturer": "航易科技",
-        "qty": 1
-      },
-      {
-        "id": "MI0002",
-        "materialName": "AI盒子",
-        "materialCode": "0002",
-        "attribute": "零配件",
-        "unit": "个",
-        "model": "1T算力",
-        "manufacturer": "航易科技",
-        "qty": 1
-      },
-      {
-        "id": "MI0003",
-        "materialName": "DC电源",
-        "materialCode": "0003",
-        "attribute": "零配件",
-        "unit": "个",
-        "model": "24V",
-        "manufacturer": "航易科技",
-        "qty": 1
-      },
-      {
-        "id": "MI0004",
-        "materialName": "AC电源",
-        "materialCode": "0004",
-        "attribute": "零配件",
-        "unit": "个",
-        "model": "24V",
-        "manufacturer": "航易科技",
-        "qty": 1
-      },
-      {
-        "id": "MI0005",
-        "materialName": "TF卡",
-        "materialCode": "0005",
-        "attribute": "零配件",
-        "unit": "个",
-        "model": "128G",
-        "manufacturer": "闪迪",
-        "qty": 1
-      },
-      {
-        "id": "MI0006",
-        "materialName": "TF卡",
-        "materialCode": "0006",
-        "attribute": "零配件",
-        "unit": "个",
-        "model": "512G",
-        "manufacturer": "闪迪",
-        "qty": 1
-      },
-      {
-        "id": "MI0007",
-        "materialName": "TF卡",
-        "materialCode": "0007",
-        "attribute": "零配件",
-        "unit": "个",
-        "model": "1T",
-        "manufacturer": "闪迪",
-        "qty": 1
-      },
-      {
-        "id": "MI0008",
-        "materialName": "定位天线",
-        "materialCode": "0008",
-        "attribute": "零配件",
-        "unit": "根",
-        "model": "GSG6-15M-SMA",
-        "manufacturer": "航易科技",
-        "qty": 1
-      }
-    ]
-  },
-  {
-    "orderNo": "202607311523356062",
-    "direction": "出库",
-    "type": "组装产品",
-    "materialQty": 1,
-    "applicant": "装配人员",
-    "status": "待处理",
-    "createTime": "2026-07-31 15:23:35",
-    "items": [
-      {
-        "id": "MI0003",
-        "materialName": "DC电源",
-        "materialCode": "0003",
-        "attribute": "零配件",
-        "unit": "个",
-        "model": "24V",
-        "manufacturer": "航易科技",
-        "qty": 1
-      }
-    ]
-  },
-  {
-    "orderNo": "202607311622096394",
-    "direction": "出库",
-    "type": "组装产品",
-    "materialQty": 1,
-    "applicant": "装配人员",
-    "status": "已处理",
-    "createTime": "2026-07-31 16:22:09",
-    "items": [
-      {
-        "id": "MI0002",
-        "materialName": "AI盒子",
-        "materialCode": "0002",
-        "attribute": "零配件",
-        "unit": "个",
-        "model": "1T算力",
-        "manufacturer": "航易科技",
-        "qty": 1
-      }
-    ],
-    "processTime": "2026-07-31 16:23:02",
-    "processor": "当前操作员"
-  },
-  {
     "orderNo": "202607311652063675",
     "direction": "入库",
     "type": "成品入库",
@@ -559,97 +424,6 @@
         "barcodes": [
           "0002000001"
         ]
-      }
-    ]
-  },
-  {
-    "orderNo": "202608031529383526",
-    "direction": "出库",
-    "type": "组装产品",
-    "materialQty": 8,
-    "applicant": "装配人员",
-    "status": "待处理",
-    "createTime": "2026-08-03 15:29:38",
-    "items": [
-      {
-        "id": "MI0001",
-        "materialName": "终端机箱",
-        "materialCode": "0001",
-        "attribute": "零配件",
-        "unit": "个",
-        "model": "1T算力",
-        "manufacturer": "航易科技",
-        "qty": 1
-      },
-      {
-        "id": "MI0002",
-        "materialName": "AI盒子",
-        "materialCode": "0002",
-        "attribute": "零配件",
-        "unit": "个",
-        "model": "1T算力",
-        "manufacturer": "航易科技",
-        "qty": 1
-      },
-      {
-        "id": "MI0003",
-        "materialName": "DC电源",
-        "materialCode": "0003",
-        "attribute": "零配件",
-        "unit": "个",
-        "model": "24V",
-        "manufacturer": "航易科技",
-        "qty": 1
-      },
-      {
-        "id": "MI0004",
-        "materialName": "AC电源",
-        "materialCode": "0004",
-        "attribute": "零配件",
-        "unit": "个",
-        "model": "24V",
-        "manufacturer": "航易科技",
-        "qty": 1
-      },
-      {
-        "id": "MI0005",
-        "materialName": "TF卡",
-        "materialCode": "0005",
-        "attribute": "零配件",
-        "unit": "个",
-        "model": "128G",
-        "manufacturer": "闪迪",
-        "qty": 1
-      },
-      {
-        "id": "MI0006",
-        "materialName": "TF卡",
-        "materialCode": "0006",
-        "attribute": "零配件",
-        "unit": "个",
-        "model": "512G",
-        "manufacturer": "闪迪",
-        "qty": 1
-      },
-      {
-        "id": "MI0007",
-        "materialName": "TF卡",
-        "materialCode": "0007",
-        "attribute": "零配件",
-        "unit": "个",
-        "model": "1T",
-        "manufacturer": "闪迪",
-        "qty": 1
-      },
-      {
-        "id": "MI0008",
-        "materialName": "定位天线",
-        "materialCode": "0008",
-        "attribute": "零配件",
-        "unit": "根",
-        "model": "GSG6-15M-SMA",
-        "manufacturer": "航易科技",
-        "qty": 1
       }
     ]
   },
@@ -1316,7 +1090,7 @@
     "type": "装配领用出库",
     "materialQty": 10,
     "applicant": "装配人员",
-    "status": "待处理",
+    "status": "草稿",
     "createTime": "2026-08-31 15:20:53",
     "items": [
       {
@@ -1790,7 +1564,7 @@
     "assemblyTime": "2026-08-31 17:01:33",
     "inspector": "4",
     "inspectTime": "2026-08-31 17:01:33",
-    "status": "待处理",
+    "status": "草稿",
     "createTime": "2026-08-31 17:01:55",
     "items": [
       {
@@ -1803,6 +1577,788 @@
         "model": "1T",
         "manufacturer": "闪迪",
         "qty": 1
+      }
+    ]
+  },
+  {
+    "orderNo": "202609011617270532",
+    "direction": "出库",
+    "type": "出厂领用出库",
+    "materialQty": 10,
+    "applicant": "装配人员",
+    "status": "待处理",
+    "createTime": "2026-09-01 16:17:27",
+    "items": [
+      {
+        "id": "0002::SImthyfparude5g::Vmthyfkd6ooycf",
+        "materialId": "MI0002",
+        "materialCode": "0002",
+        "materialName": "终端主机（3068-128g）",
+        "attribute": "成品",
+        "unit": "个",
+        "model": "128g",
+        "manufacturer": "航易科技",
+        "qty": 1,
+        "vessels": [
+          "航易66"
+        ]
+      },
+      {
+        "id": "0003::SImthyfparude5g::Vmthyfkd6ooycf",
+        "materialId": "MI0003",
+        "materialCode": "0003",
+        "materialName": "DC电源",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "24V",
+        "manufacturer": "航易科技",
+        "qty": 1,
+        "vessels": [
+          "航易66"
+        ]
+      },
+      {
+        "id": "0004::SImthyfparude5g::Vmthyfkd6ooycf",
+        "materialId": "MI0004",
+        "materialCode": "0004",
+        "materialName": "AC电源",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "24V",
+        "manufacturer": "航易科技",
+        "qty": 1,
+        "vessels": [
+          "航易66"
+        ]
+      },
+      {
+        "id": "0005::SImthyfparude5g::Vmthyfkd6ooycf",
+        "materialId": "MI0005",
+        "materialCode": "0005",
+        "materialName": "TF卡",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "128G",
+        "manufacturer": "闪迪",
+        "qty": 1,
+        "vessels": [
+          "航易66"
+        ]
+      },
+      {
+        "id": "0006::SImthyfparude5g::Vmthyfkd6ooycf",
+        "materialId": "MI0006",
+        "materialCode": "0006",
+        "materialName": "TF卡",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "512G",
+        "manufacturer": "闪迪",
+        "qty": 1,
+        "vessels": [
+          "航易66"
+        ]
+      },
+      {
+        "id": "0007::SImthyfparude5g::Vmthyfkd6ooycf",
+        "materialId": "MI0007",
+        "materialCode": "0007",
+        "materialName": "TF卡",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "1T",
+        "manufacturer": "闪迪",
+        "qty": 1,
+        "vessels": [
+          "航易66"
+        ]
+      },
+      {
+        "id": "0008::SImthyfparude5g::Vmthyfkd6ooycf",
+        "materialId": "MI0008",
+        "materialCode": "0008",
+        "materialName": "定位天线",
+        "attribute": "零配件",
+        "unit": "根",
+        "model": "GSG6-15M-SMA",
+        "manufacturer": "航易科技",
+        "qty": 1,
+        "vessels": [
+          "航易66"
+        ]
+      },
+      {
+        "id": "0009::SImthyfparude5g::Vmthyfkd6ooycf",
+        "materialId": "MI0009",
+        "materialCode": "0009",
+        "materialName": "通讯天线",
+        "attribute": "零配件",
+        "unit": "根",
+        "model": "GPRS-15M-SMA",
+        "manufacturer": "航易科技",
+        "qty": 1,
+        "vessels": [
+          "航易66"
+        ]
+      },
+      {
+        "id": "0010::SImthyfparude5g::Vmthyfkd6ooycf",
+        "materialId": "MI0010",
+        "materialCode": "0010",
+        "materialName": "通讯天线",
+        "attribute": "零配件",
+        "unit": "根",
+        "model": "4G通信阀",
+        "manufacturer": "航易科技",
+        "qty": 1,
+        "vessels": [
+          "航易66"
+        ]
+      },
+      {
+        "id": "0011::SImthyfparude5g::Vmthyfkd6ooycf",
+        "materialId": "MI0011",
+        "materialCode": "0011",
+        "materialName": "通讯天线",
+        "attribute": "零配件",
+        "unit": "根",
+        "model": "玻璃钢天线",
+        "manufacturer": "-",
+        "qty": 1,
+        "vessels": [
+          "航易66"
+        ]
+      }
+    ],
+    "implementationName": "货舱视频监控监控系统-珠电",
+    "vesselNames": [
+      "航易66"
+    ],
+    "vesselTemplates": [
+      {
+        "vesselName": "航易66",
+        "templateName": "3068领料"
+      }
+    ]
+  },
+  {
+    "orderNo": "202609021650574239",
+    "direction": "出库",
+    "type": "装配领用出库",
+    "materialQty": 64,
+    "applicant": "装配人员",
+    "status": "待处理",
+    "createTime": "2026-09-02 16:50:57",
+    "items": [
+      {
+        "id": "0002",
+        "materialId": "MI0002",
+        "materialCode": "0002",
+        "materialName": "终端主机（3068-128g）",
+        "attribute": "成品",
+        "unit": "个",
+        "model": "128g",
+        "manufacturer": "航易科技",
+        "qty": 6,
+        "vessels": []
+      },
+      {
+        "id": "0003",
+        "materialId": "MI0003",
+        "materialCode": "0003",
+        "materialName": "DC电源",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "24V",
+        "manufacturer": "航易科技",
+        "qty": 6,
+        "vessels": []
+      },
+      {
+        "id": "0004",
+        "materialId": "MI0004",
+        "materialCode": "0004",
+        "materialName": "AC电源",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "24V",
+        "manufacturer": "航易科技",
+        "qty": 6,
+        "vessels": []
+      },
+      {
+        "id": "0005",
+        "materialId": "MI0005",
+        "materialCode": "0005",
+        "materialName": "TF卡",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "128G",
+        "manufacturer": "闪迪",
+        "qty": 6,
+        "vessels": []
+      },
+      {
+        "id": "0006",
+        "materialId": "MI0006",
+        "materialCode": "0006",
+        "materialName": "TF卡",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "512G",
+        "manufacturer": "闪迪",
+        "qty": 6,
+        "vessels": []
+      },
+      {
+        "id": "0007",
+        "materialId": "MI0007",
+        "materialCode": "0007",
+        "materialName": "TF卡",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "1T",
+        "manufacturer": "闪迪",
+        "qty": 6,
+        "vessels": []
+      },
+      {
+        "id": "0008",
+        "materialId": "MI0008",
+        "materialCode": "0008",
+        "materialName": "定位天线",
+        "attribute": "零配件",
+        "unit": "根",
+        "model": "GSG6-15M-SMA",
+        "manufacturer": "航易科技",
+        "qty": 6,
+        "vessels": []
+      },
+      {
+        "id": "0009",
+        "materialId": "MI0009",
+        "materialCode": "0009",
+        "materialName": "通讯天线",
+        "attribute": "零配件",
+        "unit": "根",
+        "model": "GPRS-15M-SMA",
+        "manufacturer": "航易科技",
+        "qty": 6,
+        "vessels": []
+      },
+      {
+        "id": "0010",
+        "materialId": "MI0010",
+        "materialCode": "0010",
+        "materialName": "通讯天线",
+        "attribute": "零配件",
+        "unit": "根",
+        "model": "4G通信阀",
+        "manufacturer": "航易科技",
+        "qty": 6,
+        "vessels": []
+      },
+      {
+        "id": "0011",
+        "materialId": "MI0011",
+        "materialCode": "0011",
+        "materialName": "通讯天线",
+        "attribute": "零配件",
+        "unit": "根",
+        "model": "玻璃钢天线",
+        "manufacturer": "-",
+        "qty": 6,
+        "vessels": []
+      },
+      {
+        "id": "MI0003",
+        "materialName": "DC电源",
+        "materialCode": "0003",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "24V",
+        "manufacturer": "航易科技",
+        "qty": 2
+      },
+      {
+        "id": "MI0008",
+        "materialName": "定位天线",
+        "materialCode": "0008",
+        "attribute": "零配件",
+        "unit": "根",
+        "model": "GSG6-15M-SMA",
+        "manufacturer": "航易科技",
+        "qty": 2
+      }
+    ],
+    "category": "船舶智能监控系统",
+    "version": "初级版",
+    "deviceModel": "5068",
+    "templateName": "3068领料"
+  },
+  {
+    "orderNo": "202609111405398435",
+    "direction": "出库",
+    "type": "装配领用出库",
+    "materialQty": 25,
+    "applicant": "装配人员",
+    "status": "待处理",
+    "createTime": "2026-09-11 14:05:39",
+    "items": [
+      {
+        "id": "0002",
+        "materialId": "MI0002",
+        "materialCode": "0002",
+        "materialName": "终端主机（3068-128g）",
+        "attribute": "成品",
+        "unit": "个",
+        "model": "128g",
+        "manufacturer": "航易科技",
+        "qty": 2,
+        "vessels": []
+      },
+      {
+        "id": "0003",
+        "materialId": "MI0003",
+        "materialCode": "0003",
+        "materialName": "DC电源",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "24V",
+        "manufacturer": "航易科技",
+        "qty": 2,
+        "vessels": []
+      },
+      {
+        "id": "0004",
+        "materialId": "MI0004",
+        "materialCode": "0004",
+        "materialName": "AC电源",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "24V",
+        "manufacturer": "航易科技",
+        "qty": 2,
+        "vessels": []
+      },
+      {
+        "id": "0005",
+        "materialId": "MI0005",
+        "materialCode": "0005",
+        "materialName": "TF卡",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "128G",
+        "manufacturer": "闪迪",
+        "qty": 2,
+        "vessels": []
+      },
+      {
+        "id": "0006",
+        "materialId": "MI0006",
+        "materialCode": "0006",
+        "materialName": "TF卡",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "512G",
+        "manufacturer": "闪迪",
+        "qty": 2,
+        "vessels": []
+      },
+      {
+        "id": "0007",
+        "materialId": "MI0007",
+        "materialCode": "0007",
+        "materialName": "TF卡",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "1T",
+        "manufacturer": "闪迪",
+        "qty": 2,
+        "vessels": []
+      },
+      {
+        "id": "0008",
+        "materialId": "MI0008",
+        "materialCode": "0008",
+        "materialName": "定位天线",
+        "attribute": "零配件",
+        "unit": "根",
+        "model": "GSG6-15M-SMA",
+        "manufacturer": "航易科技",
+        "qty": 2,
+        "vessels": []
+      },
+      {
+        "id": "0009",
+        "materialId": "MI0009",
+        "materialCode": "0009",
+        "materialName": "通讯天线",
+        "attribute": "零配件",
+        "unit": "根",
+        "model": "GPRS-15M-SMA",
+        "manufacturer": "航易科技",
+        "qty": 2,
+        "vessels": []
+      },
+      {
+        "id": "0010",
+        "materialId": "MI0010",
+        "materialCode": "0010",
+        "materialName": "通讯天线",
+        "attribute": "零配件",
+        "unit": "根",
+        "model": "4G通信阀",
+        "manufacturer": "航易科技",
+        "qty": 2,
+        "vessels": []
+      },
+      {
+        "id": "0011",
+        "materialId": "MI0011",
+        "materialCode": "0011",
+        "materialName": "通讯天线",
+        "attribute": "零配件",
+        "unit": "根",
+        "model": "玻璃钢天线",
+        "manufacturer": "-",
+        "qty": 2,
+        "vessels": []
+      },
+      {
+        "id": "MI0003",
+        "materialName": "DC电源",
+        "materialCode": "0003",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "24V",
+        "manufacturer": "航易科技",
+        "qty": 1
+      },
+      {
+        "id": "MI0005",
+        "materialName": "TF卡",
+        "materialCode": "0005",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "128G",
+        "manufacturer": "闪迪",
+        "qty": 1
+      },
+      {
+        "id": "MI0006",
+        "materialName": "TF卡",
+        "materialCode": "0006",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "512G",
+        "manufacturer": "闪迪",
+        "qty": 1
+      },
+      {
+        "id": "MI0009",
+        "materialName": "通讯天线",
+        "materialCode": "0009",
+        "attribute": "零配件",
+        "unit": "根",
+        "model": "GPRS-15M-SMA",
+        "manufacturer": "航易科技",
+        "qty": 1
+      },
+      {
+        "id": "MI0011",
+        "materialName": "通讯天线",
+        "materialCode": "0011",
+        "attribute": "零配件",
+        "unit": "根",
+        "model": "玻璃钢天线",
+        "manufacturer": "-",
+        "qty": 1
+      }
+    ],
+    "category": "船舶智能监控系统",
+    "version": "简易版",
+    "deviceModel": "6068",
+    "templateName": "3068领料"
+  },
+  {
+    "orderNo": "202609111410390088",
+    "direction": "出库",
+    "type": "装配领用出库",
+    "materialQty": 10,
+    "applicant": "装配人员",
+    "status": "待处理",
+    "createTime": "2026-09-11 14:10:39",
+    "items": [
+      {
+        "id": "0002",
+        "materialId": "MI0002",
+        "materialCode": "0002",
+        "materialName": "终端主机（3068-128g）",
+        "attribute": "成品",
+        "unit": "个",
+        "model": "128g",
+        "manufacturer": "航易科技",
+        "qty": 1,
+        "vessels": []
+      },
+      {
+        "id": "0003",
+        "materialId": "MI0003",
+        "materialCode": "0003",
+        "materialName": "DC电源",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "24V",
+        "manufacturer": "航易科技",
+        "qty": 1,
+        "vessels": []
+      },
+      {
+        "id": "0004",
+        "materialId": "MI0004",
+        "materialCode": "0004",
+        "materialName": "AC电源",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "24V",
+        "manufacturer": "航易科技",
+        "qty": 1,
+        "vessels": []
+      },
+      {
+        "id": "0005",
+        "materialId": "MI0005",
+        "materialCode": "0005",
+        "materialName": "TF卡",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "128G",
+        "manufacturer": "闪迪",
+        "qty": 1,
+        "vessels": []
+      },
+      {
+        "id": "0006",
+        "materialId": "MI0006",
+        "materialCode": "0006",
+        "materialName": "TF卡",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "512G",
+        "manufacturer": "闪迪",
+        "qty": 1,
+        "vessels": []
+      },
+      {
+        "id": "0007",
+        "materialId": "MI0007",
+        "materialCode": "0007",
+        "materialName": "TF卡",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "1T",
+        "manufacturer": "闪迪",
+        "qty": 1,
+        "vessels": []
+      },
+      {
+        "id": "0008",
+        "materialId": "MI0008",
+        "materialCode": "0008",
+        "materialName": "定位天线",
+        "attribute": "零配件",
+        "unit": "根",
+        "model": "GSG6-15M-SMA",
+        "manufacturer": "航易科技",
+        "qty": 1,
+        "vessels": []
+      },
+      {
+        "id": "0009",
+        "materialId": "MI0009",
+        "materialCode": "0009",
+        "materialName": "通讯天线",
+        "attribute": "零配件",
+        "unit": "根",
+        "model": "GPRS-15M-SMA",
+        "manufacturer": "航易科技",
+        "qty": 1,
+        "vessels": []
+      },
+      {
+        "id": "0010",
+        "materialId": "MI0010",
+        "materialCode": "0010",
+        "materialName": "通讯天线",
+        "attribute": "零配件",
+        "unit": "根",
+        "model": "4G通信阀",
+        "manufacturer": "航易科技",
+        "qty": 1,
+        "vessels": []
+      },
+      {
+        "id": "0011",
+        "materialId": "MI0011",
+        "materialCode": "0011",
+        "materialName": "通讯天线",
+        "attribute": "零配件",
+        "unit": "根",
+        "model": "玻璃钢天线",
+        "manufacturer": "-",
+        "qty": 1,
+        "vessels": []
+      }
+    ],
+    "category": "船舶货舱监控系统",
+    "version": "多镜头分体式",
+    "deviceModel": "3168",
+    "templateName": "3068领料"
+  },
+  {
+    "orderNo": "202609111411122435",
+    "direction": "入库",
+    "type": "物料退库",
+    "materialQty": 2,
+    "applicant": "装配人员",
+    "status": "待处理",
+    "createTime": "2026-09-11 14:11:12",
+    "items": [
+      {
+        "materialCode": "0005",
+        "materialName": "TF卡",
+        "model": "128G",
+        "unit": "个",
+        "qty": 1
+      },
+      {
+        "materialCode": "0006",
+        "materialName": "TF卡",
+        "model": "512G",
+        "unit": "个",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "orderNo": "202609181105404226",
+    "direction": "出库",
+    "type": "出厂领用出库",
+    "materialQty": 10,
+    "applicant": "装配人员",
+    "status": "草稿",
+    "createTime": "2026-09-18 11:05:40",
+    "items": [
+      {
+        "id": "MI0002",
+        "materialName": "终端主机（3068-128g）",
+        "materialCode": "0002",
+        "attribute": "成品",
+        "unit": "个",
+        "model": "128g",
+        "manufacturer": "航易科技",
+        "qty": 1
+      },
+      {
+        "id": "MI0003",
+        "materialName": "DC电源",
+        "materialCode": "0003",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "24V",
+        "manufacturer": "航易科技",
+        "qty": 1
+      },
+      {
+        "id": "MI0004",
+        "materialName": "AC电源",
+        "materialCode": "0004",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "24V",
+        "manufacturer": "航易科技",
+        "qty": 1
+      },
+      {
+        "id": "MI0005",
+        "materialName": "TF卡",
+        "materialCode": "0005",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "128G",
+        "manufacturer": "闪迪",
+        "qty": 1
+      },
+      {
+        "id": "MI0006",
+        "materialName": "TF卡",
+        "materialCode": "0006",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "512G",
+        "manufacturer": "闪迪",
+        "qty": 1
+      },
+      {
+        "id": "MI0007",
+        "materialName": "TF卡",
+        "materialCode": "0007",
+        "attribute": "零配件",
+        "unit": "个",
+        "model": "1T",
+        "manufacturer": "闪迪",
+        "qty": 1
+      },
+      {
+        "id": "MI0008",
+        "materialName": "定位天线",
+        "materialCode": "0008",
+        "attribute": "零配件",
+        "unit": "根",
+        "model": "GSG6-15M-SMA",
+        "manufacturer": "航易科技",
+        "qty": 1
+      },
+      {
+        "id": "MI0009",
+        "materialName": "通讯天线",
+        "materialCode": "0009",
+        "attribute": "零配件",
+        "unit": "根",
+        "model": "GPRS-15M-SMA",
+        "manufacturer": "航易科技",
+        "qty": 1
+      },
+      {
+        "id": "MI0010",
+        "materialName": "通讯天线",
+        "materialCode": "0010",
+        "attribute": "零配件",
+        "unit": "根",
+        "model": "4G通信阀",
+        "manufacturer": "航易科技",
+        "qty": 1
+      },
+      {
+        "id": "MI0011",
+        "materialName": "通讯天线",
+        "materialCode": "0011",
+        "attribute": "零配件",
+        "unit": "根",
+        "model": "玻璃钢天线",
+        "manufacturer": "-",
+        "qty": 1
+      }
+    ],
+    "implementationName": "货舱视频监控监控系统-珠电",
+    "vesselNames": [
+      "航易66"
+    ],
+    "vesselTemplates": [
+      {
+        "vesselName": "航易66",
+        "templateName": ""
       }
     ]
   }

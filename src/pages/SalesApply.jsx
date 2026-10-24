@@ -8,7 +8,7 @@ import { getData, setData, genId } from '../data/mockData';
 import dayjs from 'dayjs';
 
 // 销售内容类型
-const SALES_CONTENTS = ['值班室监控系统', '代值班服务', '组件销售', '定制项目'];
+const SALES_CONTENTS = ['值班室监控系统', '代值班服务', '配件销售', '定制项目'];
 const SALES_COMPANIES = ['广州市航易信息科技有限公司', '广州航易科技', '贵港公司'];
 
 // 报价说明（公共底部区块，只读说明）
@@ -125,43 +125,24 @@ export default function SalesApplyModal({ open, defaultType, onClose }) {
   // ===== 设备/项目报价 =====
   const [equipModalOpen, setEquipModalOpen] = useState(false);
   const [equipSelectedKeys, setEquipSelectedKeys] = useState([]);
+  // 选择设备弹窗：先选产品名称，再勾选该产品内的配件
+  const [equipPickProduct, setEquipPickProduct] = useState(null);
+  const [equipPickSearch, setEquipPickSearch] = useState('');
   // 报价说明行内编辑状态
   const [editingNoteIndex, setEditingNoteIndex] = useState(-1);
   const [editingNoteValue, setEditingNoteValue] = useState('');
-  const materials = (getData('materialInfos') || []).filter(m => m.status === '启用');
-  // 报价模板设备映射（按设备名称匹配出厂价/销售指导价）
-  const templateItemMap = {};
-  (getData('quotationTemplates') || []).forEach(t => (t.items || []).forEach(i => {
-    if (i.materialName && !templateItemMap[i.materialName]) templateItemMap[i.materialName] = i;
-  }));
-  // 出厂价校验：物料未填写出厂价的不可选择
-  const hasFactoryPrice = (m) => {
-    const t = templateItemMap[m.name];
-    return !!t && Number(t.factoryPrice) > 0;
-  };
-  const factoryPriceOf = (m) => (templateItemMap[m.name]?.factoryPrice) || 0;
 
   const openEquipModal = () => {
     setEquipSelectedKeys([]);
+    setEquipPickProduct(null);
+    setEquipPickSearch('');
     setEquipModalOpen(true);
   };
 
   const confirmEquip = () => {
-    if (equipSelectedKeys.length === 0) { message.warning('请至少选择一个设备'); return; }
-    const selected = materials.filter(m => equipSelectedKeys.includes(m.id) && hasFactoryPrice(m));
-    if (selected.length === 0) { message.warning('请选择已填写出厂价的物料'); return; }
-    const items = selected.map(m => {
-      const t = templateItemMap[m.name] || {};
-      return {
-        id: genId('EQ'),
-        name: m.name,
-        model: m.model || '',
-        qty: 1,
-        factoryPrice: t.factoryPrice || 0,
-        guidePrice: t.guidePrice || 0,
-        price: t.guidePrice || parseFloat(m.suppliers?.[0]?.quote || 0) || 0,
-      };
-    });
+    if (!equipPickProduct) { message.warning('请先选择产品名称'); return; }
+    if (equipSelectedKeys.length === 0) { message.warning('请至少选择一个配件'); return; }
+    const items = equipPickItems.filter(i => equipSelectedKeys.includes(i.id)).map(mapTemplateItem);
     updateEditData('equipmentItems', [...(editData.equipmentItems || []), ...items]);
     setEquipModalOpen(false);
     message.success(`已添加 ${items.length} 个设备`);
@@ -177,6 +158,11 @@ export default function SalesApplyModal({ open, defaultType, onClose }) {
   const [optionalItems, setOptionalItems] = useState([]);
   const [optionalSelectedKeys, setOptionalSelectedKeys] = useState([]);
   const quotationTemplates = getData('quotationTemplates') || [];
+  // 当前所选产品的配件列表（出厂价已填写的才可选）
+  const equipPickItems = (() => {
+    const t = quotationTemplates.find(x => x.name === equipPickProduct);
+    return t ? (t.items || []).filter(i => i.materialName && Number(i.factoryPrice) > 0) : [];
+  })();
   // 模板 item → 设备行（对齐设备报价表格字段）
   const mapTemplateItem = (i) => ({
     id: genId('EQ'),
@@ -270,7 +256,7 @@ export default function SalesApplyModal({ open, defaultType, onClose }) {
 
   // ===== 服务报价 =====
   const getServiceItems = (tabKey) => (editData.serviceItems?.[tabKey] || []);
-  // 服务列表（值班室监控系统/组件销售用，无标签页）：合并所有分组行，新增统一存到首个分组
+  // 服务列表（值班室监控系统/配件销售用，无标签页）：合并所有分组行，新增统一存到首个分组
   const allServiceRows = () => Object.values(editData?.serviceItems || {}).flat();
   const addServiceRow = () => {
     updateEditData('serviceItems', {
@@ -368,12 +354,14 @@ export default function SalesApplyModal({ open, defaultType, onClose }) {
   // ===== 合同管理 =====
   const addContract = () => updateEditData('contracts', [...(editData.contracts || []), { id: genId('C'), name: '' }]);
   const updateContract = (cid, key, value) => updateEditData('contracts', (editData.contracts || []).map(c => c.id === cid ? { ...c, [key]: value } : c));
+  const removeContract = (cid) => updateEditData('contracts', (editData.contracts || []).filter(c => c.id !== cid));
 
   // ===== 保存/提交 =====
   const persist = (status) => {
     const now = dayjs().format('YYYY-MM-DD HH:mm:ss');
     const listNow = getData('salesApplies') || [];
-    const updated = { ...editData, status, updateTime: now };
+    // 持久化实际销售额（总报价−业务费），供实施单带出后计算成交明细折扣系数 k
+    const updated = { ...editData, status, updateTime: now, actualPrice: actualPrice() };
     const existIdx = listNow.findIndex(x => x.id === updated.id);
     const newList = existIdx >= 0 ? [...listNow.slice(0, existIdx), updated, ...listNow.slice(existIdx + 1)] : [...listNow, updated];
     setData('salesApplies', newList);
@@ -468,9 +456,9 @@ export default function SalesApplyModal({ open, defaultType, onClose }) {
     />
   );
 
-  // 服务列表（值班室监控系统 / 组件销售用，服务类型/服务项目/开始时间/结束时间/服务单价（元/年）/毛利/毛利率，全部可编辑；底价固定取模板全年底价）
+  // 服务列表（值班室监控系统 / 配件销售用，服务类型/服务项目/开始时间/结束时间/服务单价（元/年）/毛利/毛利率，全部可编辑；底价固定取模板全年底价）
   const renderServiceList = (rows, onChange, onRemove) => {
-    // 值班室监控系统：列结构对齐整套销售年费表（公司底价/指导价/销售报价/年费说明）；组件销售保持旧结构
+    // 值班室监控系统：列结构对齐整套销售年费表（公司底价/指导价/销售报价/年费说明）；配件销售保持旧结构
     const isMonitor = editData?.salesContent === '值班室监控系统';
     return (
       <Table size="small" pagination={false} rowKey="id" dataSource={rows} scroll={{ x: isMonitor ? 1180 : 930 }}
@@ -481,7 +469,6 @@ export default function SalesApplyModal({ open, defaultType, onClose }) {
             onChange(r.id, { serviceType: val, floorPrice: isAnnual ? annualFeeFloor : 0, ...(isMonitor ? { guidePrice: isAnnual ? annualFeeGuide : 0 } : {}) });
           }} style={{ width: '100%' }}>
             <Select.Option value="数据服务年费">数据服务年费</Select.Option>
-            <Select.Option value="其它服务">其它服务</Select.Option>
           </Select> },
           { title: '服务项目', dataIndex: 'name', width: 160, render: (v, r) => isView ? (v || '-') : <Input size="small" value={v} placeholder="请输入服务项目" onChange={e => onChange(r.id, 'name', e.target.value)} /> },
           { title: '开始时间', dataIndex: 'startDate', width: 120, render: (v, r) => isView ? (v || '-') : <DatePicker size="small" value={v ? dayjs(v) : null} onChange={d => onChange(r.id, 'startDate', d ? d.format('YYYY-MM-DD') : '')} style={{ width: '100%' }} /> },
@@ -522,7 +509,7 @@ export default function SalesApplyModal({ open, defaultType, onClose }) {
     </div>
   );
 
-  // 报价单字段（值班室监控系统 / 组件销售用，3列：客户联系人/客户联系电话/销售公司）
+  // 报价单字段（值班室监控系统 / 配件销售用，3列：客户联系人/客户联系电话/销售公司）
   const renderQuoteFields = () => (
     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '6px 16px' }}>
       <FieldRow label="项目名称" required><Input value={editData.projectName} onChange={e => updateEditData('projectName', e.target.value)} disabled={isView} placeholder="请输入项目名称" /></FieldRow>
@@ -555,7 +542,7 @@ export default function SalesApplyModal({ open, defaultType, onClose }) {
     <Modal
       open={open}
       onCancel={onClose}
-      width="min(1440px, 96%)"
+      width={1440}
       footer={null}
       destroyOnClose
       styles={{
@@ -601,8 +588,8 @@ export default function SalesApplyModal({ open, defaultType, onClose }) {
           </div>
         )}
 
-        {/* 值班室监控系统 / 组件销售 专属表单（结构与代值班服务对齐：销售内容+报价单字段 → 设备报价 → 服务报价） */}
-        {['值班室监控系统', '组件销售'].includes(editData?.salesContent) && (
+        {/* 值班室监控系统 / 配件销售 专属表单（结构与代值班服务对齐：销售内容+报价单字段 → 设备报价 → 服务报价） */}
+        {['值班室监控系统', '配件销售'].includes(editData?.salesContent) && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <Card>
               {renderSalesContentBar()}
@@ -676,12 +663,10 @@ export default function SalesApplyModal({ open, defaultType, onClose }) {
               {renderEquipTable(editData.equipmentItems || [], updateEquipItem, removeEquipItem)}
             </Card>
 
-            <Card>
-              <SectionTitle index="2" title="服务报价" extra={
-                !isView && <Button size="small" type="primary" icon={<PlusOutlined />} onClick={addServiceRow}>添加服务</Button>
-              } />
+            {editData.salesContent === '值班室监控系统' && <Card>
+              <SectionTitle index="2" title="服务报价" />
               {renderServiceList(allServiceRows(), updateServiceRow, removeServiceRow)}
-            </Card>
+            </Card>}
           </div>
         )}
 
@@ -703,14 +688,14 @@ export default function SalesApplyModal({ open, defaultType, onClose }) {
             <Card>
               <SectionTitle index="2" title="项目合同" extra={
                 !isView && (editData.contracts || []).length > 0 && <Space size={4}>
-                  <Button size="small" type="link" danger style={{ padding: 0 }} disabled>删除</Button>
-                  <Button size="small" type="link" style={{ padding: 0 }} disabled>下载</Button>
+                  <Button size="small" type="link" danger style={{ padding: 0 }}>删除</Button>
+                  <Button size="small" type="link" style={{ padding: 0 }}>下载</Button>
                 </Space>
               } />
               <div style={{ width: 110, height: 110, color: '#c0c4cc', textAlign: 'center', border: '1px dashed #e5e8ee', borderRadius: 8, fontSize: 12, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
                 <FileTextOutlined style={{ fontSize: 22 }} />
                 <span>未创建合同</span>
-                {!isView && <Button size="small" type="primary" icon={<UploadOutlined />} disabled>上传文件</Button>}
+                {!isView && <Button size="small" type="primary" icon={<UploadOutlined />}>上传文件</Button>}
               </div>
             </Card>
           </div>
@@ -759,11 +744,11 @@ export default function SalesApplyModal({ open, defaultType, onClose }) {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
                   <span style={{ fontSize: 14, fontWeight: 600 }}>项目合同</span>
                   {!isView && <Space size={4}>
-                    <Button size="small" type="primary" icon={<PlusOutlined />} onClick={addContract} disabled>创建</Button>
+                    <Button size="small" type="primary" icon={<PlusOutlined />} onClick={addContract}>创建</Button>
                     {(editData.contracts || []).length > 0 && <>
-                      <Button size="small" disabled>编辑</Button>
-                      <Button size="small" disabled>删除</Button>
-                      <Button size="small" disabled>下载</Button>
+                      <Button size="small">编辑</Button>
+                      <Button size="small">删除</Button>
+                      <Button size="small">下载</Button>
                     </>}
                   </Space>}
                 </div>
@@ -773,8 +758,8 @@ export default function SalesApplyModal({ open, defaultType, onClose }) {
                     </div>
                   : (editData.contracts || []).map(c => (
                     <div key={c.id} style={{ padding: '8px 12px', background: '#fafafa', border: `1px solid ${BORDER}`, borderRadius: 8, marginBottom: 8, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                      {isView ? <span>{c.name}</span> : <Input size="small" value={c.name} onChange={e => updateContract(c.id, 'name', e.target.value)} disabled style={{ width: 200 }} placeholder="合同名称" />}
-                      {!isView && <Button type="link" size="small" danger disabled>删除</Button>}
+                      {isView ? <span>{c.name}</span> : <Input size="small" value={c.name} onChange={e => updateContract(c.id, 'name', e.target.value)} style={{ width: 200 }} placeholder="合同名称" />}
+                      {!isView && <Button type="link" size="small" danger onClick={() => removeContract(c.id)}>删除</Button>}
                     </div>
                   ))}
               </Card>
@@ -786,8 +771,8 @@ export default function SalesApplyModal({ open, defaultType, onClose }) {
               {[
                 ['设备/项目报价', equipmentTotal()],
                 ['其它费用', otherFeeTotal()],
-                ['服务报价', serviceTotal()],
-                ...(['值班室监控系统', '组件销售'].includes(editData.salesContent)
+                ...(editData.salesContent !== '配件销售' ? [['服务报价', serviceTotal()]] : []),
+                ...(['值班室监控系统', '配件销售'].includes(editData.salesContent)
                   ? [['安装费', installFeeInQuote()], ['耗材费', Number(editData.materialFee) || 0]]
                   : []),
               ].map(([label, val]) => (
@@ -826,27 +811,46 @@ export default function SalesApplyModal({ open, defaultType, onClose }) {
         </div>
       </div>
 
-      {/* 选择物料弹窗（组件销售：选择设备 / 值班室监控系统：全部组件；出厂价未填写的物料不可选） */}
-      <Modal title="选择物料" open={equipModalOpen} onOk={confirmEquip} onCancel={() => setEquipModalOpen(false)} width={900} okText="确认添加" cancelText="取消">
-        <Table
-          rowSelection={{
-            type: 'checkbox',
-            selectedRowKeys: equipSelectedKeys,
-            onChange: (keys) => setEquipSelectedKeys(keys),
-            getCheckboxProps: (m) => ({ disabled: !hasFactoryPrice(m) }),
-          }}
-          columns={[
-            { title: '物料名称', dataIndex: 'name', width: 160 },
-            { title: '型号规格', dataIndex: 'model', width: 120, render: v => v || '-' },
-            { title: '分类', dataIndex: 'categoryName', width: 100 },
-            { title: '单位', dataIndex: 'unit', width: 80 },
-            { title: '出厂价', width: 110, align: 'right', render: (_, m) => hasFactoryPrice(m) ? `¥${Number(factoryPriceOf(m)).toFixed(2)}` : <span style={{ color: '#bfbfbf' }}>未填写</span> },
-          ]}
-          dataSource={materials}
-          rowKey="id"
-          pagination={{ pageSize: 8 }}
-          scroll={{ x: 700 }}
-        />
+      {/* 选择设备弹窗（配件销售：左侧选产品名称 → 右侧勾选该产品配件） */}
+      <Modal title="选择设备" open={equipModalOpen} onOk={confirmEquip} onCancel={() => setEquipModalOpen(false)} width={1000} okText="确认添加" cancelText="取消">
+        <div style={{ display: 'flex', gap: 16, minHeight: 380 }}>
+          {/* 左侧：产品列表 */}
+          <div style={{ width: 260, flexShrink: 0, borderRight: '1px solid #f0f0f0', paddingRight: 12, display: 'flex', flexDirection: 'column' }}>
+            <div style={{ marginBottom: 10, fontWeight: 600, fontSize: 13 }}>产品列表</div>
+            <Input allowClear placeholder="搜索产品名称" value={equipPickSearch} onChange={e => setEquipPickSearch(e.target.value)} style={{ marginBottom: 10 }} />
+            <div style={{ flex: 1, overflowY: 'auto', maxHeight: 430, paddingRight: 4 }}>
+            {(() => {
+              const shown = quotationTemplates.filter(t => t.status === '启用' && (!equipPickSearch || (t.name || '').includes(equipPickSearch)));
+              return shown.length === 0 ? (
+                <div style={{ color: '#bbb', textAlign: 'center', padding: 32 }}>{equipPickSearch ? '无匹配的产品' : '暂无可用产品'}</div>
+              ) : shown.map(t => (
+                <div key={t.id} onClick={() => { setEquipPickProduct(t.name); setEquipSelectedKeys([]); }}
+                  style={{ padding: '8px 10px', border: '1px solid ' + (equipPickProduct === t.name ? '#1677ff' : '#f0f0f0'), borderRadius: 6, marginBottom: 6, cursor: 'pointer', background: equipPickProduct === t.name ? '#e6f4ff' : '#fff', fontSize: 13 }}>
+                  {t.name}
+                </div>
+              ));
+            })()}
+            </div>
+          </div>
+          {/* 右侧：所选产品的配件列表（可多选） */}
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ marginBottom: 10, fontWeight: 600, fontSize: 13 }}>配件列表（可多选）</div>
+            {!equipPickProduct ? (
+              <div style={{ color: '#bbb', textAlign: 'center', padding: 32 }}>请先在左侧选择产品名称</div>
+            ) : (
+              <Table size="small" rowKey="id" pagination={{ pageSize: 8 }} dataSource={equipPickItems}
+                rowSelection={{ selectedRowKeys: equipSelectedKeys, onChange: (ks) => setEquipSelectedKeys(ks) }}
+                locale={{ emptyText: <span style={{ color: '#c0c4cc', fontSize: 12 }}>该产品暂无可选配件（出厂价未填写的不显示）</span> }}
+                columns={[
+                  { title: '配件名称', dataIndex: 'materialName', width: 160 },
+                  { title: '配件编码', dataIndex: 'materialCode', width: 110, render: v => v || '-' },
+                  { title: '型号规格', dataIndex: 'model', width: 140, render: v => v || '-' },
+                  { title: '出厂价', dataIndex: 'factoryPrice', width: 90, align: 'right', render: v => `¥${Number(v || 0).toFixed(2)}` },
+                  { title: '销售指导价', dataIndex: 'guidePrice', width: 100, align: 'right', render: v => v ? `¥${Number(v).toFixed(2)}` : '-' },
+                ]} />
+            )}
+          </div>
+        </div>
       </Modal>
 
       {/* 选择船舶弹窗（船舶代值班委托：搜索 → 选择 → 设置委托周期） */}

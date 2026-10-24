@@ -22,6 +22,7 @@ const TABLE_MAP = {
   salesOutbounds: 'salesOutbounds',
   salesDeliveries: 'salesDeliveries',
   salesImplementations: 'salesImplementations',
+  equipmentPreparations: 'equipmentPreparations',
   purchaseReturns: 'purchaseReturns',
   ioProcessQueue: 'ioProcessQueue',
   quotationTemplates: 'quotationTemplates',
@@ -29,6 +30,7 @@ const TABLE_MAP = {
   purchaseDemands: 'purchaseDemands',
   paymentTemplates: 'paymentTemplates',
   salesQuotations: 'salesQuotations',
+  salesDetails: 'salesDetails',
   productCategories: 'productCategories',
   productModels: 'productModels',
   approvalPool: 'approvalPool',
@@ -39,6 +41,8 @@ const TABLE_MAP = {
   implementationEvaluations: 'implementationEvaluations',
   maintenanceOrders: 'maintenanceOrders',
   requisitionTemplates: 'requisitionTemplates',
+  faceLibrary: 'faceLibrary',
+  vesselOperatingShifts: 'vesselOperatingShifts',
 };
 
 // 从后端获取所有数据，存入 localStorage 缓存

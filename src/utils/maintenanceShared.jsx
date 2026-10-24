@@ -1,14 +1,15 @@
 import { getData, genId } from '../data/mockData';
 import dayjs from 'dayjs';
 
-// 状态流转顺序与颜色（线下维修流程：客服评估上船维修+选物料/安装方式→客服主管审批→客户自装按维保期直分流/航易安装经工程部（工程队+费用预估）→审批池两级会签→维修施工→直接归档结案）
+// 状态流转顺序与颜色（线下维修流程：客服评估上船维修+选物料/安装方式→客服主管审批→客户自装按维保期直分流/航易安装经工程部（工程队+费用预估）→审批池两级会签→工程部派单→施工中→直接归档结案）
 export const STATUS_COLORS = {
   '客服处理中': 'blue',
   '客服主管审批中': 'purple',
-  '工程部处理中': 'gold',
+  '施工成本评估': 'gold',
   '待维修报价': 'orange',
   '审批中': 'geekblue',
-  '维修中': 'volcano',
+  '工程部派单': 'magenta',
+  '施工中': 'volcano',
   '已结案': 'green',
 };
 export const ALL_STATUSES = Object.keys(STATUS_COLORS);
@@ -33,7 +34,7 @@ export const createEmptyOrder = () => ({
   quoteAmount: 0, quoteRequired: false,
   deptOpinion: '', deptSigner: '', deptSignDate: '',
   gmOpinion: '', gmSigner: '', gmSignDate: '',
-  repairPerson: '', repairTime: '', repairResult: '', usedMaterials: '',
+  repairPerson: '', repairTime: '', repairResult: '', usedMaterials: '', materialReturns: [],
   closeTime: '',
   status: '客服处理中',
   updater: '当前用户', updateTime: dayjs().format('YYYY-MM-DD HH:mm:ss'),
@@ -63,15 +64,15 @@ export const warrantyInfo = (order) => {
 // 工单阶段（决定显示哪些区块，随状态推进逐步解锁）
 // 0 客服处理中：基本信息+故障情况
 // 1 客服主管审批中：+客服主管审批签字区（在故障登记页内展示）
-// 2 工程部处理中：+工程部处理（含维保信息）
+// 2 施工成本评估：+施工成本评估（含维保信息）
 // 3 待维修报价/审批中：+报价记录（仅维保期外）
-// 4 维修中：+维修执行结果（历史状态「待维修执行/待归档」兼容归入本阶段）
+// 4 工程部派单/施工中：+工程部派单（选施工队）+维修执行结果（历史状态「维修中/待维修执行/待归档」兼容归入本阶段）
 // 5 已结案：全部显示（历史状态「维修评估中/部门审批中/总经理审批中/待报价确认」兼容归入对应阶段）
 export const stageOf = (status) => {
   if (status === '客服处理中') return 0;
   if (status === '客服主管审批中') return 1;
-  if (status === '工程部处理中' || status === '维修评估中') return 2;
+  if (status === '施工成本评估' || status === '工程部方案中' || status === '工程部处理中' || status === '维修评估中') return 2;
   if (status === '待维修报价' || status === '审批中' || status === '待报价确认' || status === '部门审批中' || status === '总经理审批中') return 3;
-  if (status === '维修中' || status === '待维修执行' || status === '待归档') return 4;
+  if (status === '工程部派单' || status === '施工中' || status === '维修中' || status === '待维修执行' || status === '待归档') return 4;
   return 5;
 };

@@ -49,7 +49,7 @@ function FormRow({ label, required, span, labelWidth = 88, align = 'center', chi
 }
 
 // 故障报修（统一工单页）：所有角色看同一张维修单，区块随工单状态逐步解锁，当前环节对应区块可编辑，底部按钮随状态变化
-// 流程：客服处理中 → 客服主管审批中 →（航易安装：工程部处理中）→（维保期内：审批中 / 维保期外：待维修报价→审批中）→ 维修中 → 已结案
+// 流程：客服处理中 → 客服主管审批中 →（航易安装：施工成本评估）→（维保期内：审批中 / 维保期外：待维修报价→审批中）→ 工程部派单 → 施工中 → 已结案
 export default function FaultRepair() {
   const [list, setList] = useState(getData('maintenanceOrders') || []);
   const [vesselFilter, setVesselFilter] = useState('');
@@ -58,6 +58,8 @@ export default function FaultRepair() {
   // 列表 Tab：进行中（未结案）/ 已结案
   const [tabKey, setTabKey] = useState('ongoing');
   const [editData, setEditData] = useState(null);
+  // 物料表格行内退回数量（施工环节，key=物料编码）
+  const [returnQtys, setReturnQtys] = useState({});
   const [newOpen, setNewOpen] = useState(false);
   const [isView, setIsView] = useState(false);
   const [materialPickerOpen, setMaterialPickerOpen] = useState(false);
@@ -139,7 +141,8 @@ export default function FaultRepair() {
     if (!editData.supervisorResult) { message.warning('请先选择同意或驳回'); return; }
     if (editData.supervisorResult === '驳回' && !editData.supervisorOpinion) { message.warning('驳回时请填写审批意见'); return; }
     if (editData.supervisorResult === '驳回') {
-      Modal.confirm({ title: '主管驳回', content: '工单将退回客服处理环节，是否确认？', onOk: () => changeStatus('客服处理中') });
+      // 主管驳回后回列表：退回客服处理环节，由客服重新处理（不在主管视角展示客服编辑区）
+      Modal.confirm({ title: '主管驳回', content: '工单将退回客服处理环节，是否确认？', onOk: () => { changeStatus('客服处理中'); backToList(); } });
       return;
     }
     if (editData.installMethod === '客户自装') {
@@ -150,7 +153,7 @@ export default function FaultRepair() {
         Modal.confirm({ title: '主管审批通过', content: '客户自装且不在维保期内，先流转给销售与客户商定维修报价，是否确认？', onOk: () => { changeStatus('待维修报价', { quoteRequired: true }); backToList(); } });
       }
     } else {
-      Modal.confirm({ title: '主管审批通过', content: '航易安装，流转给工程部确定工程队并评估维修费用，是否确认？', onOk: () => { changeStatus('工程部处理中'); backToList(); } });
+      Modal.confirm({ title: '主管审批通过', content: '航易安装，流转给工程部确定工程队并评估维修费用，是否确认？', onOk: () => { changeStatus('施工成本评估'); backToList(); } });
     }
   };
   // 客户自装维保期内：主管审批通过后直接写入审批池（总经理 → 总经办两级会签）
@@ -193,9 +196,10 @@ export default function FaultRepair() {
     if (!editData.repairCostEstimate) { message.warning('请先填写维修费用预估'); return; }
     if (wInWarranty === null) { message.warning('工单缺少维保信息（安装时间/质保月数），请退回客服补充后再提交审批'); return; }
     if (wInWarranty === true) {
-      Modal.confirm({ title: '提交审批', content: '在维保期内，直接提交审批池（总经理、总经办审批），是否确认？', onOk: () => submitEngToApprovalPool() });
+      // 工程部提交后保存结果回列表（后续由审批池/销售角色接手，不再停留在当前工单编辑视图）
+      Modal.confirm({ title: '提交审批', content: '在维保期内，直接提交审批池（总经理、总经办审批），是否确认？', onOk: () => { submitEngToApprovalPool(); backToList(); } });
     } else {
-      Modal.confirm({ title: '提交审批', content: '不在维保期内，先流转给销售与客户商定维修报价，报价确认后提交审批池，是否确认？', onOk: () => changeStatus('待维修报价', { quoteRequired: true }) });
+      Modal.confirm({ title: '提交审批', content: '不在维保期内，先流转给销售与客户商定维修报价，报价确认后提交审批池，是否确认？', onOk: () => { changeStatus('待维修报价', { quoteRequired: true }); backToList(); } });
     }
   };
   // 航易安装维保期内：工程部提交后写入审批池（会签流含工程部出方案节点）
@@ -280,6 +284,39 @@ export default function FaultRepair() {
     Modal.confirm({ title: '客户拒绝报价', content: '工单将结案（不再维修），是否确认？', onOk: () => changeStatus('已结案', { closeTime: dayjs().format('YYYY-MM-DD') }) });
   };
 
+  // ===== 工程部派单环节：选施工队后进入施工中 =====
+  const actDispatch = () => {
+    if (!editData.repairTeam) { message.warning('请先选择施工队'); return; }
+    // 派单是工程部操作：确认后保存回列表，由施工队接手填维修结果（不在工程部视角展示施工输入框）
+    Modal.confirm({ title: '确认派单', content: `将维修单派给「${editData.repairTeam}」，确认后工单进入施工中，是否确认？`, onOk: () => { changeStatus('施工中'); backToList(); } });
+  };
+
+  // ===== 耗材退回：施工时在物料表格中直接退回未使用的耗材（写入库流水，库存自动加回） =====
+  const handleReturnMaterial = (row, qty) => {
+    const remaining = row.qty - row.retQty;
+    const n = qty || remaining;
+    if (!n || n < 1 || n > remaining) { message.warning(`退回数量需在 1 ~ ${remaining} 之间`); return; }
+    Modal.confirm({
+      title: '耗材退回',
+      content: `确认将「${row.name}」退回 ${n} 件？退回后库存自动增加。`,
+      onOk: () => {
+        const now = dayjs().format('YYYY-MM-DD HH:mm:ss');
+        const mInfo = materialInfos.find(x => x.code === row.code) || {};
+        setData('ioRecords', [...(getData('ioRecords') || []), {
+          id: genId('IO'), materialName: row.name, materialCode: row.code, model: mInfo.model || '',
+          quantity: n, direction: '入库', type: '维修耗材退回',
+          warehouseName: '', relatedNo: editData.orderNo, handler: '当前用户', time: now,
+          remark: '维修未用耗材退回',
+        }]);
+        const updated = { ...editData, materialReturns: [...(editData.materialReturns || []), { materialCode: row.code, materialName: row.name, qty: n, time: now }] };
+        save(list.map(x => x.id === editData.id ? updated : x));
+        setEditData(updated);
+        setReturnQtys({ ...returnQtys, [row.code]: undefined });
+        message.success(`「${row.name}」已退回 ${n} 件，库存自动增加`);
+      },
+    });
+  };
+
   // ===== 施工环节：回填维修结果后直接结案 =====
   const actSubmitResult = () => {
     if (!editData.repairPerson) { message.warning('请填写维修人员'); return; }
@@ -323,7 +360,8 @@ export default function FaultRepair() {
     {
       title: '操作', width: 160, render: (_, r) => (
         <Space>
-          <Button type="link" onClick={() => (r.status === '已结案' ? handleView(r) : handleEdit(r))}>{r.status === '已结案' ? '查看' : '处理'}</Button>
+          <Button type="link" onClick={() => handleView(r)}>查看</Button>
+          {r.status !== '已结案' && <Button type="link" onClick={() => handleEdit(r)}>处理</Button>}
           <Popconfirm title="确认删除该维修工单？" onConfirm={() => handleDelete(r)}>
             <Button type="link" danger>删除</Button>
           </Popconfirm>
@@ -338,9 +376,11 @@ export default function FaultRepair() {
   const { expire: wExpire, inWarranty: wInWarranty } = warrantyInfo(editData || {});
   const canCS = !isView && st === '客服处理中';
   const canSupervisor = !isView && st === '客服主管审批中';
-  const canEng = !isView && (st === '工程部处理中' || st === '维修评估中');
+  const canEng = !isView && (st === '施工成本评估' || st === '工程部方案中' || st === '工程部处理中' || st === '维修评估中');
   const canQuote = !isView && st === '待维修报价';
-  const canWork = !isView && st === '维修中';
+  const canWork = !isView && (st === '施工中' || st === '维修中');
+  // 工程部派单：审批通过后由工程部选施工队，确认后进入施工中
+  const canDispatch = !isView && st === '工程部派单';
 
   // 新建弹窗保存：校验船舶必选，保存后关闭弹窗回列表（后续流转从列表点进工单操作）
   const handleNewSave = () => {
@@ -351,8 +391,37 @@ export default function FaultRepair() {
     setNewOpen(false); setEditData(null);
   };
 
+  // 新建弹窗快捷结案：选「远程调试恢复」时显示「保存并结案」，保存后直接结案归档（无审批流）
+  const handleNewSaveAndClose = () => {
+    if (!editData.vesselName) { message.warning('请先选择船舶'); return; }
+    if (editData.engPlan !== '远程调试恢复') { message.warning('仅远程调试恢复的工单可直接结案'); return; }
+    const now = dayjs().format('YYYY-MM-DD HH:mm:ss');
+    const next = [...list, { ...editData, status: '已结案', closeTime: dayjs().format('YYYY-MM-DD'), updateTime: now }];
+    save(next);
+    message.success('工单已保存并结案');
+    setNewOpen(false); setEditData(null);
+  };
+
   // 编辑表单内容（页面编辑视图与新建弹窗共用）：区块随状态逐步解锁，当前环节对应区块可编辑；hideTags 时隐藏区块旁的角色/提示标签（新建弹窗用）
-  const materialRows = (editData?.materialRefs || []).map(code => materialInfos.find(m => m.code === code) || { code });
+  // materialRefs 兼容两种结构：旧版字符串编码数组 / 新版 { code, qty } 对象数组
+  const updateMaterialQty = (code, qty) => {
+    update('materialRefs', (editData.materialRefs || []).map(r => {
+      const c = typeof r === 'string' ? r : r.code;
+      return c === code ? { code, qty } : (typeof r === 'string' ? { code: r, qty: 1 } : r);
+    }));
+  };
+  // 出厂价：从报价模板分类物料项按物料编码取（同一编码出现在多个模板时取首个非空）
+  const priceMap = {};
+  (getData('quotationTemplates') || []).forEach(tp => (tp.items || []).forEach(c => {
+    if (c.materialCode && c.factoryPrice != null && !(c.materialCode in priceMap)) priceMap[c.materialCode] = c.factoryPrice;
+  }));
+  const materialRows = (editData?.materialRefs || []).map(r => {
+    const code = typeof r === 'string' ? r : r.code;
+    const qty = typeof r === 'string' ? 1 : (r.qty || 1);
+    const retQty = (editData.materialReturns || []).filter(ret => ret.materialCode === code).reduce((s, x) => s + (x.qty || 0), 0);
+    const m = materialInfos.find(x => x.code === code) || {};
+    return { code, qty, retQty, name: m.name || code, model: m.model || '', price: priceMap[code], returned: retQty >= qty };
+  });
   const materialTable = (
     <Table
       size="small"
@@ -363,6 +432,26 @@ export default function FaultRepair() {
         { title: '物料编号', dataIndex: 'code', width: 100 },
         { title: '物料名称', dataIndex: 'name', render: v => v || '-' },
         { title: '规格型号', dataIndex: 'model', render: v => v || '-' },
+        { title: '出厂价', dataIndex: 'price', width: 100, align: 'right', render: v => v != null ? `¥${Number(v).toLocaleString()}` : '-' },
+        {
+          title: '数量', dataIndex: 'qty', width: 110, align: 'center',
+          render: (v, r) => canCS
+            ? <InputNumber size="small" min={1} precision={0} value={v} onChange={n => updateMaterialQty(r.code, n || 1)} style={{ width: 70 }} />
+            : <span>{v}{r.retQty > 0 && <span style={{ color: '#999', fontSize: 12 }}>（已退{r.retQty}）</span>}</span>,
+        },
+        ...(canWork ? [{
+          title: '操作', width: 190, align: 'center',
+          render: (_, r) => {
+            const remaining = r.qty - r.retQty;
+            if (remaining <= 0) return <Tag color="green" style={{ margin: 0 }}>已退回</Tag>;
+            return (
+              <Space size={4}>
+                <InputNumber size="small" min={1} max={remaining} precision={0} value={returnQtys[r.code] ?? remaining} onChange={n => setReturnQtys({ ...returnQtys, [r.code]: n })} style={{ width: 64 }} title={`可退 ${remaining}`} />
+                <Button type="link" size="small" danger onClick={() => handleReturnMaterial(r, returnQtys[r.code] ?? remaining)}>退回</Button>
+              </Space>
+            );
+          },
+        }] : []),
       ]}
     />
   );
@@ -446,7 +535,7 @@ export default function FaultRepair() {
                     <FormRow label="维修物料" span="1 / 5">
                       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                         <Button icon={<PlusOutlined />} onClick={() => setMaterialPickerOpen(true)}>选择物料</Button>
-                        <span style={{ fontSize: 12, color: '#595959' }}>已选 {(editData.materialRefs || []).length} 项</span>
+                        <span style={{ fontSize: 12, color: '#595959' }}>已选 {materialRows.length} 种，共 {materialRows.reduce((s, r) => s + (r.qty || 0), 0)} 件</span>
                       </div>
                     </FormRow>
                     {materialRows.length > 0 && <div style={{ gridColumn: '1 / 5' }}>{materialTable}</div>}
@@ -479,9 +568,9 @@ export default function FaultRepair() {
             </Section>
           )}
 
-          {/* 工程部处理（仅航易安装工单经过） */}
+          {/* 施工成本评估（仅航易安装工单经过） */}
           {editData.installMethod === '航易安装' && stage >= 2 && (
-            <Section title="工程部处理" active={canEng} muted={!canEng} hideTags={hideTags}>
+            <Section title="施工成本评估" active={canEng} muted={!canEng} hideTags={hideTags}>
               {canEng ? (
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: '8px 16px' }}>
                   <FormRow label="施工队" required><Select showSearch allowClear value={editData.repairTeam || undefined} onChange={v => update('repairTeam', v)} style={{ width: '100%' }} placeholder="请选择施工队" options={REPAIR_TEAMS.map(t => ({ value: t, label: t }))} /></FormRow>
@@ -509,8 +598,21 @@ export default function FaultRepair() {
             </Section>
           )}
 
-          {/* 维修执行结果（施工环节） */}
+          {/* 工程部派单（审批通过后）：仅选施工队，确认后进入施工中 */}
           {stage >= 4 && (
+            <Section title="工程部派单" tag="工程部操作" tagColor="magenta" active={canDispatch} muted={!canDispatch} hideTags={hideTags}>
+              {canDispatch ? (
+                <div style={{ maxWidth: 480 }}>
+                  <FormRow label="施工队" required><Select showSearch allowClear value={editData.repairTeam || undefined} onChange={v => update('repairTeam', v)} style={{ width: '100%' }} placeholder="请选择施工队" options={REPAIR_TEAMS.map(t => ({ value: t, label: t }))} /></FormRow>
+                </div>
+              ) : (
+                <Field label="施工队">{editData.repairTeam || '-'}</Field>
+              )}
+            </Section>
+          )}
+
+          {/* 维修执行结果（施工环节） */}
+          {stage >= 4 && st !== '工程部派单' && (
             <Section title="维修执行结果" tag="工程队填报" tagColor="volcano" active={canWork} muted={!canWork} hideTags={hideTags}>
               {canWork ? (
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: '8px 16px' }}>
@@ -526,6 +628,7 @@ export default function FaultRepair() {
                   <Field label="维修处理结果">{editData.repairResult || '-'}</Field>
                   <Field label="结案时间">{editData.closeTime || '-'}</Field>
                   <Field label="耗材/配件使用明细" span="1 / 5">{editData.usedMaterials || '-'}</Field>
+                  <Field label="已退回耗材" span="1 / 5">{(editData.materialReturns || []).map(r => `${r.materialName}×${r.qty}`).join('、') || '-'}</Field>
                 </div>
               )}
             </Section>
@@ -561,12 +664,12 @@ export default function FaultRepair() {
       });
     }
 
-    // 4. 工程部处理（仅航易安装工单经过）
+    // 4. 施工成本评估（仅航易安装工单经过）
     if (order.installMethod === '航易安装') {
       const done = !!(order.repairTeam && order.repairCostEstimate);
       nodes.push({
-        name: '工程部处理',
-        status: order.status === '工程部处理中' ? '进行中' : (done ? '完成' : '待处理'),
+        name: '施工成本评估',
+        status: (order.status === '施工成本评估' || order.status === '工程部方案中' || order.status === '工程部处理中') ? '进行中' : (done ? '完成' : '待处理'),
         time: done ? order.updateTime : undefined,
         user: done ? `工程队：${order.repairTeam}` : undefined,
       });
@@ -603,8 +706,18 @@ export default function FaultRepair() {
       });
     }
 
-    // 8. 维修施工（审批通过派单后）
-    if (order.status === '维修中' || order.repairResult || order.repairTime) {
+    // 8. 工程部派单（审批通过后选施工队）
+    if (order.status === '工程部派单' || order.status === '施工中' || order.status === '维修中' || order.repairTeam) {
+      nodes.push({
+        name: '工程部派单',
+        status: order.status === '工程部派单' ? '进行中' : '完成',
+        time: order.updateTime,
+        user: order.repairTeam ? `施工队：${order.repairTeam}` : undefined,
+      });
+    }
+
+    // 9. 维修施工（派单后施工）
+    if (order.status === '施工中' || order.status === '维修中' || order.repairResult || order.repairTime) {
       nodes.push({
         name: '维修施工',
         status: order.repairResult ? '完成' : '进行中',
@@ -613,7 +726,7 @@ export default function FaultRepair() {
       });
     }
 
-    // 9. 结案
+    // 10. 结案
     if (order.status === '已结案') {
       nodes.push({ name: '结案', status: '完成', time: order.closeTime || order.updateTime });
     }
@@ -679,9 +792,10 @@ export default function FaultRepair() {
                   <Button type="primary" onClick={actQuoteSubmit}>客户同意，提交审批</Button>
                 </>
               )}
-              {!isView && st === '维修中' && <Button type="primary" onClick={actSubmitResult}>提交维修结果</Button>}
+              {!isView && st === '工程部派单' && <Button type="primary" onClick={actDispatch}>确认派单</Button>}
+              {!isView && (st === '施工中' || st === '维修中') && <Button type="primary" onClick={actSubmitResult}>提交维修结果</Button>}
               <div style={{ flex: 1 }} />
-              {!isView && (canCS || canEng || canQuote || canWork) && <Button onClick={handleSave}>保存</Button>}
+              {!isView && (canCS || canEng || canQuote || canWork || canDispatch) && <Button onClick={handleSave}>保存</Button>}
               <Button onClick={backToList}>返回列表</Button>
             </div>
           </div>
@@ -697,7 +811,7 @@ export default function FaultRepair() {
             width={1000}
             maskClosable={false}
             onCancel={() => { setNewOpen(false); setEditData(null); }}
-            footer={<><Button onClick={() => { setNewOpen(false); setEditData(null); }}>取消</Button><Button type="primary" onClick={handleNewSave}>保存</Button></>}
+            footer={<><Button onClick={() => { setNewOpen(false); setEditData(null); }}>取消</Button><Button type="primary" onClick={handleNewSave}>保存</Button>{editData?.engPlan === '远程调试恢复' && <Button type="primary" danger onClick={handleNewSaveAndClose}>保存并结案</Button>}</>}
           >
             <div style={{ maxHeight: '70vh', overflowY: 'auto', paddingRight: 4 }}>{newOpen && editData ? renderEditForm(true) : null}</div>
           </Modal>
@@ -739,13 +853,12 @@ export default function FaultRepair() {
         open={materialPickerOpen}
         onCancel={() => setMaterialPickerOpen(false)}
         title="选择维修物料"
-        hideQty
-        existing={(editData?.materialRefs || []).map(code => { const m = materialInfos.find(x => x.code === code); return m ? { materialId: m.id, qty: 1 } : null; }).filter(Boolean)}
+        existing={(editData?.materialRefs || []).map(r => { const code = typeof r === 'string' ? r : r.code; const qty = typeof r === 'string' ? 1 : (r.qty || 1); const m = materialInfos.find(x => x.code === code); return m ? { materialId: m.id, qty } : null; }).filter(Boolean)}
         onConfirm={(items) => {
-          const codes = items.map(i => materialInfos.find(m => m.id === i.materialId)?.code).filter(Boolean);
-          update('materialRefs', codes);
+          const refs = items.map(i => { const m = materialInfos.find(x => x.id === i.materialId); return m ? { code: m.code, qty: i.qty || 1 } : null; }).filter(Boolean);
+          update('materialRefs', refs);
           setMaterialPickerOpen(false);
-          message.success(`已选择 ${codes.length} 项物料`);
+          message.success(`已选择 ${refs.length} 种物料`);
         }}
       />
     </Card>

@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { Table, Card, Input, Button, Select, Tag, Modal, Space, message, Tabs, Descriptions, Radio, InputNumber, Tooltip } from 'antd';
+import { Table, Card, Input, Button, Select, Tag, Modal, Space, message, Tabs, Descriptions, Radio, InputNumber, Tooltip, Drawer } from 'antd';
 import { SearchOutlined, AuditOutlined, CheckCircleOutlined, CloseCircleOutlined, QuestionCircleOutlined } from '@ant-design/icons';
 import { getData, setData, genId } from '../data/mockData';
 import dayjs from 'dayjs';
 import { calcStockMap } from '../utils/stockUtils';
+import { buildContractText9, buildAttachment1Html, approvalLevels, CONTRACT_APPROVERS } from '../utils/contractUtils';
 
 const STATUS_COLORS = { '待审批': 'processing', '已通过': 'success', '已驳回': 'error' };
-const BIZ_TYPES = ['销售报价审批', '销售实施审批', '采购审批', '维修工单审批'];
+const BIZ_TYPES = ['销售报价审批', '销售实施审批', '销售合同审批', '采购审批', '维修工单审批'];
 
 // ===== 会签流程状态样式 =====
 const CS_STATUS = {
@@ -16,6 +17,27 @@ const CS_STATUS = {
   '驳回': { color: '#ff4d4f', bg: '#fff2f0' },
   '待处理': { color: '#999', bg: '#fafafa' },
 };
+
+// 付款条款摘要（审批人快速核对账期与比例）
+const paySummaryText = (c) => (c?.payments || []).map(p => `${p.condition} ${p.days} 天内付 ${p.ratio}%`).join('；') || '-';
+
+// 合同关键信息 Descriptions（销售合同审批 / 报价+合同联合审批 两处共用）
+const ContractDesc = ({ c, current }) => (
+  <Descriptions column={3} size="small" bordered
+    items={[
+      { key: 'name', label: '合同名称', children: c?.name || '-' },
+      { key: 'no', label: '合同编号', children: c?.contractNo || '-' },
+      { key: 'format', label: '合同格式', children: c?.format ? <Tag color={c.format === '客户提供' ? 'orange' : 'blue'}>{c.format}</Tag> : '-' },
+      { key: 'partyA', label: '甲方', children: c?.customerName || '-' },
+      { key: 'partyB', label: '乙方', children: c?.salesCompany || '-' },
+      { key: 'amount', label: '合同金额', children: c?.totalAmount != null ? `${Number(c.totalAmount).toLocaleString('zh-CN')} 元` : '-' },
+      { key: 'pay', label: '付款条款', span: 3, children: paySummaryText(c) },
+      { key: 'level', label: '当前环节', children: current?.approveLevel ? <Tag color="purple">{current.approveLevel}</Tag> : '-' },
+      { key: 'applicant', label: '申请人', children: current?.applicant },
+      { key: 'submit', label: '发起时间', children: current?.submitTime },
+    ]}
+  />
+);
 
 // ===== 会签流程面板（右侧） =====
 const CounterSignPanel = ({ flow }) => (
@@ -84,9 +106,12 @@ export default function ApprovalPool() {
   const [approveResult, setApproveResult] = useState('pass');
   const [approveRemark, setApproveRemark] = useState('');
   const [readOnly, setReadOnly] = useState(false); // true=查看模式（已处理记录）
+  const [contractDoc, setContractDoc] = useState(null); // 合同全文抽屉
   const [expandedVessels, setExpandedVessels] = useState([]);
   // 采购审批：总经理勾选的成交供应商（materialId → supplierId）
   const [finalSuppliers, setFinalSuppliers] = useState({});
+  // 报价单详情（只读溯源弹窗）
+  const [quoteDetail, setQuoteDetail] = useState(null); // { kind: 'quote'|'apply', data }
 
   // 关联的销售报价数据
   const quotations = getData('salesQuotations') || [];
@@ -98,6 +123,11 @@ export default function ApprovalPool() {
   const implementations = getData('salesImplementations') || [];
   const implementationOf = (bizId) => implementations.find(i => i.id === bizId);
 
+  // 关联的组件/服务销售申请单（实施单可来源于 salesApplies）
+  const APPLY_SRC_MAP = { '值班室监控系统': '值班室监控', '代值班服务': '代值班服务', '配件销售': '配件销售' };
+  const applies = getData('salesApplies') || [];
+  const applyOf = (id) => applies.find(a => a.id === id);
+
   // 关联的采购需求（采购审批）
   const purchaseDemands = getData('purchaseDemands') || [];
   const purchaseDemandOf = (bizId) => purchaseDemands.find(d => d.demandNo === bizId);
@@ -105,6 +135,14 @@ export default function ApprovalPool() {
   // 关联的维修工单（维修工单审批）
   const maintenanceOrders = getData('maintenanceOrders') || [];
   const maintenanceOrderOf = (bizId) => maintenanceOrders.find(t => t.id === bizId);
+  // 关联的合同（藏在报价单 contracts 数组内；bizId=合同id）
+  const contractOf = (bizId) => {
+    for (const q of quotations) {
+      const c = (q.contracts || []).find(x => x.id === bizId);
+      if (c) return { contract: c, quotation: q };
+    }
+    return null;
+  };
   const suppliers = (getData('suppliers') || []).filter(s => s.status === '正常');
 
   // 进货价映射：materialCode → 最新一批采购入库单价（按入库日期倒序，首次出现即为最新）
@@ -277,8 +315,8 @@ export default function ApprovalPool() {
     let poolPatch = {};
 
     if (approveResult === 'reject') {
-      // 驳回 → 工单退回上一环节（维保期外→待维修报价；维保期内按安装方式：航易安装→工程部处理中，客户自装→客服主管审批中）
-      const target = order.quoteRequired ? '待维修报价' : (order.installMethod === '客户自装' ? '客服主管审批中' : '工程部处理中');
+      // 驳回 → 工单退回上一环节（维保期外→待维修报价；维保期内按安装方式：航易安装→施工成本评估，客户自装→客服主管审批中）
+      const target = order.quoteRequired ? '待维修报价' : (order.installMethod === '客户自装' ? '客服主管审批中' : '施工成本评估');
       setData('maintenanceOrders', orders.map(t => t.id === order.id ? {
         ...t, status: target, updateTime: now,
         approveRecords: [...(t.approveRecords || []), { level, approver: approverName, result: '驳回', time: now, remark }],
@@ -301,23 +339,26 @@ export default function ApprovalPool() {
       };
       msgParts.push('已进入总经办（杨总）审批');
     } else {
-      // 总经办审批通过 → 工单进入维修中（派单施工队）
+      // 总经办审批通过 → 工单进入工程部派单（选施工队后进入施工中）
       setData('maintenanceOrders', orders.map(t => t.id === order.id ? {
-        ...t, status: '维修中', updateTime: now,
+        ...t, status: '工程部派单', updateTime: now,
         approveRecords: [...(t.approveRecords || []), { level, approver: approverName, result: '通过', time: now, remark }],
       } : t));
       poolPatch = {
         status: '已通过', approver: approverName, approveTime: now, approveRemark: remark,
         countersignFlow: setFlowNode('总经办审批', { status: '完成', time: now, user: `审批人：${approverName}`, comment: `意见：${remark}` }),
       };
-      msgParts.push('审批通过，工单进入维修中');
+      msgParts.push('审批通过，工单进入工程部派单');
       // 审批通过后，按客服所选维修物料自动生成一条物料出库申请单，推送至「出入库办理」（ioProcessQueue）
       const matCodes = order.materialRefs || [];
       if (matCodes.length > 0) {
         const mInfos = getData('materialInfos') || [];
-        const items = matCodes.map(code => {
+        // materialRefs 兼容两种结构：旧版字符串编码数组 / 新版 { code, qty } 对象数组
+        const items = matCodes.map(r => {
+          const code = typeof r === 'string' ? r : r.code;
+          const qty = typeof r === 'string' ? 1 : (r.qty || 1);
           const m = mInfos.find(x => x.code === code) || {};
-          return { materialCode: code, materialName: m.name || code, model: m.model || '', qty: 1, requestQty: 1, outboundQty: 0 };
+          return { materialCode: code, materialName: m.name || code, model: m.model || '', qty, requestQty: qty, outboundQty: 0 };
         });
         const ioQueue = getData('ioProcessQueue') || [];
         ioQueue.push({
@@ -338,6 +379,92 @@ export default function ApprovalPool() {
     setApproveOpen(false);
   };
 
+  // ===== 销售合同审批（客户提供三级：法务→总经理→总经办；航易起草两级：总经理→总经办） =====
+  const handleContractApprove = (now, remark) => {
+    const found = contractOf(current.bizId);
+    if (!found) { message.error('未找到关联的合同'); return; }
+    const { contract, quotation } = found;
+    const levels = approvalLevels(contract.format);
+    const level = current.approveLevel || levels[0];
+    const approverName = CONTRACT_APPROVERS[level] || '审批人';
+    const flow = [...(current.countersignFlow || [])];
+    const setFlowNode = (name, patch) => flow.map(s => s.name === name ? { ...s, ...patch } : s);
+    const idx = levels.indexOf(level);
+    const isLast = idx === levels.length - 1;
+    const msgParts = [];
+    let poolPatch = {};
+    let contractPatch = {};
+
+    if (approveResult === 'reject') {
+      const rejFlow = setFlowNode(level, { status: '驳回', time: now, user: `审批人：${approverName}`, comment: `意见：${remark}` });
+      contractPatch = { status: '已驳回', approveLevel: level, approver: approverName, approveTime: now, approvalRemark: remark, countersignFlow: rejFlow };
+      poolPatch = { status: '已驳回', approver: approverName, approveTime: now, approveRemark: remark, countersignFlow: rejFlow };
+      msgParts.push('合同已驳回，退回销售修改');
+    } else if (!isLast) {
+      const nextLevel = levels[idx + 1];
+      const nextFlow = setFlowNode(level, { status: '完成', time: now, user: `审批人：${approverName}`, comment: `意见：${remark}` })
+        .map(s => s.name === nextLevel ? { ...s, status: '进行中', time: now, user: `审批人：${CONTRACT_APPROVERS[nextLevel] || ''}` } : s);
+      contractPatch = { status: '审批中', approveLevel: nextLevel, approver: approverName, approveTime: now, approvalRemark: remark, countersignFlow: nextFlow };
+      poolPatch = { approveLevel: nextLevel, approver: approverName, approveTime: now, approveRemark: remark, countersignFlow: nextFlow };
+      msgParts.push(`已进入${nextLevel}（${CONTRACT_APPROVERS[nextLevel] || ''}）环节`);
+    } else {
+      const doneFlow = setFlowNode(level, { status: '完成', time: now, user: `审批人：${approverName}`, comment: `意见：${remark}` });
+      contractPatch = { status: '已通过', approveLevel: level, approver: approverName, approveTime: now, approvalRemark: remark, countersignFlow: doneFlow };
+      poolPatch = { status: '已通过', approver: approverName, approveTime: now, approveRemark: remark, countersignFlow: doneFlow };
+      msgParts.push('合同审批通过，可导出打印盖章');
+    }
+    // 回写合同到所属报价单
+    const qs = getData('salesQuotations') || [];
+    setData('salesQuotations', qs.map(q => q.id === quotation.id ? { ...q, contracts: (q.contracts || []).map(c => c.id === contract.id ? { ...c, ...contractPatch } : c) } : q));
+    save(list.map(r => r.id === current.id ? { ...r, ...poolPatch } : r));
+    message.success(`审批${approveResult === 'pass' ? '通过' : '驳回'}：${msgParts.join('，')}`);
+    setApproveOpen(false);
+  };
+
+  // ===== 报价+合同联合审批（随报价一并提交，单条记录多级会签，一次动作双回写） =====
+  const handleJointApprove = (now, remark) => {
+    const found = contractOf(current.contractId);
+    const q = quotationOf(current.bizId);
+    if (!found || !q) { message.error('未找到联合审批的报价或合同'); return; }
+    const { contract } = found;
+    const levels = approvalLevels(contract.format);
+    const level = current.approveLevel || levels[0];
+    const approverName = CONTRACT_APPROVERS[level] || '审批人';
+    const flow = [...(current.countersignFlow || [])];
+    const setFlowNode = (name, patch) => flow.map(s => s.name === name ? { ...s, ...patch } : s);
+    const idx = levels.indexOf(level);
+    const isLast = idx === levels.length - 1;
+    const msgParts = [];
+    let poolPatch = {}, quotePatch = {}, contractPatch = {};
+
+    if (approveResult === 'reject') {
+      const rejFlow = setFlowNode(level, { status: '驳回', time: now, user: `审批人：${approverName}`, comment: `意见：${remark}` });
+      quotePatch = { status: '已驳回', updateTime: now };
+      contractPatch = { status: '草稿', approveLevel: '', countersignFlow: [], approvalRemark: `因报价被驳回，请确认后重新提交（${remark}）` };
+      poolPatch = { status: '已驳回', approver: approverName, approveTime: now, approveRemark: remark, countersignFlow: rejFlow };
+      msgParts.push('报价已驳回，合同退回草稿');
+    } else if (!isLast) {
+      const nextLevel = levels[idx + 1];
+      const nextFlow = setFlowNode(level, { status: '完成', time: now, user: `审批人：${approverName}`, comment: `意见：${remark}` })
+        .map(s => s.name === nextLevel ? { ...s, status: '进行中', time: now, user: `审批人：${CONTRACT_APPROVERS[nextLevel] || ''}` } : s);
+      contractPatch = { status: '审批中', approveLevel: nextLevel, approver: approverName, approveTime: now, approvalRemark: remark, countersignFlow: nextFlow };
+      quotePatch = { status: nextLevel === '总经办审批' ? '待总经办审批' : '待总经理审批', updateTime: now };
+      poolPatch = { approveLevel: nextLevel, approver: approverName, approveTime: now, approveRemark: remark, countersignFlow: nextFlow };
+      msgParts.push(`已进入${nextLevel}（${CONTRACT_APPROVERS[nextLevel] || ''}）环节`);
+    } else {
+      const doneFlow = setFlowNode(level, { status: '完成', time: now, user: `审批人：${approverName}`, comment: `意见：${remark}` });
+      quotePatch = { status: '已通过', updateTime: now };
+      contractPatch = { status: '已通过', approveLevel: '', approver: approverName, approveTime: now, approvalRemark: remark, countersignFlow: doneFlow };
+      poolPatch = { status: '已通过', approver: approverName, approveTime: now, approveRemark: remark, countersignFlow: doneFlow };
+      msgParts.push('报价与合同均已通过，合同可导出打印盖章');
+    }
+    const qs = getData('salesQuotations') || [];
+    setData('salesQuotations', qs.map(x => x.id === q.id ? { ...x, ...quotePatch, contracts: (x.contracts || []).map(c => c.id === contract.id ? { ...c, ...contractPatch } : c) } : x));
+    save(list.map(r => r.id === current.id ? { ...r, ...poolPatch } : r));
+    message.success(`审批${approveResult === 'pass' ? '通过' : '驳回'}：${msgParts.join('，')}`);
+    setApproveOpen(false);
+  };
+
   // 审批：通过 / 驳回（报价驳回即终态不可重提；实施驳回可修改重提）
   const handleApprove = () => {
     // 审批结果为通过且未填写意见时，自动填充「同意」
@@ -352,6 +479,14 @@ export default function ApprovalPool() {
       handleMaintenanceApprove(now, remark);
       return;
     }
+    if (current.bizType === '销售合同审批') {
+      handleContractApprove(now, remark);
+      return;
+    }
+    if (current.bizType === '销售报价审批' && current.jointContract) {
+      handleJointApprove(now, remark);
+      return;
+    }
     const result = approveResult === 'pass' ? '已通过' : '已驳回';
     save(list.map(r => r.id === current.id ? { ...r, status: result, approver: '总经理', approveTime: now, approveRemark: remark } : r));
     const msgParts = [];
@@ -360,8 +495,17 @@ export default function ApprovalPool() {
       const quoteList = getData('salesQuotations') || [];
       const qIdx = quoteList.findIndex(q => q.id === current.bizId);
       if (qIdx >= 0) {
+        const upd = { ...quoteList[qIdx], status: result, updateTime: now };
+        // 报价驳回级联：在途（审批中）合同退回草稿，并清除其审批池待办
+        if (result === '已驳回' && (upd.contracts || []).some(c => c.status === '审批中')) {
+          upd.contracts = upd.contracts.map(c => c.status === '审批中' ? { ...c, status: '草稿', approveLevel: '', countersignFlow: [], approvalRemark: '因报价单被驳回，请确认后重新提交' } : c);
+          const poolNow = (getData('approvalPool') || []).filter(a => !(a.bizType === '销售合同审批' && a.quotationId === current.bizId && a.status === '待审批'));
+          setData('approvalPool', poolNow);
+          setList(poolNow);
+          msgParts.push('关联合同已退回草稿');
+        }
         const newQuote = [...quoteList];
-        newQuote[qIdx] = { ...newQuote[qIdx], status: result, updateTime: now };
+        newQuote[qIdx] = upd;
         setData('salesQuotations', newQuote);
       }
       msgParts.push(`报价状态已更新为${result}`);
@@ -441,6 +585,102 @@ export default function ApprovalPool() {
           setData('salesDeliveries', [...deliveries, ...newDeliveries]);
           msgParts.push(`已拆单生成 ${newDeliveries.length} 张设备邮寄单`);
         }
+        // 3. 按船生成产品续费记录（年费数据，一船一条；可按实施单+船名去重，不覆盖已续费的记录）
+        const renewals = getData('productRenewals') || [];
+        const existRenewKeys = new Set(renewals.filter(r => r.implId).map(r => `${r.implId}|${r.vessel}`));
+        const newRenewals = [];
+        for (const v of (impl.vessels || [])) {
+          if (!v.vesselName) continue;
+          const fee = parseFloat(v.annualFee);
+          if (!(fee > 0)) continue; // 无年费的船不生成续费记录
+          if (existRenewKeys.has(`${impl.id}|${v.vesselName}`)) continue;
+          newRenewals.push({
+            id: genId('PR'),
+            implId: impl.id, source: 'implementation',
+            customer: impl.companyName || '', vessel: v.vesselName,
+            project: impl.projectName || '', product: v.productType || '',
+            sales: impl.applicant || current.applicant || '',
+            collector: impl.applicant || current.applicant || '',
+            startDate: v.annualFeeStart || '', endDate: v.annualFeeEnd || '',
+            status: '在用船舶', fee, feeDesc: v.annualFeeDesc || '', deviceStatus: '在用',
+            createTime: now,
+          });
+        }
+        if (newRenewals.length) {
+          setData('productRenewals', [...newRenewals, ...renewals]);
+          msgParts.push(`已生成 ${newRenewals.length} 条产品续费记录`);
+        }
+        // 4. 代值班服务：按委托船生成代值班服务记录（金额=servicePrice，单独成表，不进产品续费）
+        const dutyList = getData('dutyServiceRecords') || [];
+        const existDutyKeys = new Set(dutyList.filter(r => r.implId).map(r => `${r.implId}|${r.vessel}`));
+        const newDuty = [];
+        for (const v of (impl.vessels || [])) {
+          if (!v.vesselName) continue;
+          const price = parseFloat(v.servicePrice);
+          if (!(price > 0)) continue; // 无服务价的船不生成
+          if (existDutyKeys.has(`${impl.id}|${v.vesselName}`)) continue;
+          newDuty.push({
+            id: genId('DS'),
+            implId: impl.id, source: 'implementation',
+            customer: impl.companyName || '', vessel: v.vesselName,
+            project: impl.projectName || '', service: v.productType || '代值班服务',
+            sales: impl.applicant || current.applicant || '',
+            collector: impl.applicant || current.applicant || '',
+            startDate: v.serviceStart || '', endDate: v.serviceEnd || '',
+            status: '服务中', fee: price, feeDesc: '',
+            createTime: now,
+          });
+        }
+        if (newDuty.length) {
+          setData('dutyServiceRecords', [...newDuty, ...dutyList]);
+          msgParts.push(`已生成 ${newDuty.length} 条代值班服务记录`);
+        }
+        // 5. 销售成交明细（业务类型三类：船舶实施→船舶产品、值班室监控→值班室产品、配件→配件产品一单一行；代值班服务不入此表）：签单额 = Σ配置行小计 × 折扣系数 k，k = 实际销售额 ÷ 全单配置行合计（折叠折扣与业务费，不含年费）
+        const details = getData('salesDetails') || [];
+        const existDetailKeys = new Set(details.filter(d => d.implId).map(d => `${d.implId}|${d.vesselName || ''}`));
+        const detailBiz = impl.implementationBiz || '船舶实施';
+        const weightOf = (v) => (v.equipmentList || []).reduce((s, e) => s + (Number(e.totalPrice) || 0), 0);
+        // 船级出厂价合计：配置行出厂价×数量；全行无出厂价时记 null（毛利/提成显示“—”）
+        const costOf = (v) => {
+          const rows = v.equipmentList || [];
+          if (!rows.some(e => Number(e.factoryPrice) > 0)) return null;
+          return Math.round(rows.reduce((s, e) => s + (Number(e.factoryPrice) || 0) * (Number(e.qty) || 1), 0) * 100) / 100;
+        };
+        const detailVessels = detailBiz === '代值班服务' ? [] : (impl.vessels || []).filter(v => detailBiz !== '船舶实施' || v.vesselName);
+        const totalWeight = detailVessels.reduce((s, v) => s + weightOf(v), 0);
+        // 分子：实际销售额（折后−业务费）；值班室监控先剔除年费（明细不含首年年费）
+        let numerator = parseFloat(impl.actualPrice);
+        if (detailBiz === '值班室监控系统' && numerator > 0) numerator -= detailVessels.reduce((s, v) => s + (parseFloat(v.annualFee) || 0), 0);
+        const k = (numerator > 0 && totalWeight > 0) ? numerator / totalWeight : 1;
+        const newDetails = detailVessels.map(v => ({
+          id: genId('MX'),
+          detailNo: 'MX' + dayjs().format('YYYYMMDD') + Math.floor(Math.random() * 1000).toString().padStart(3, '0'),
+          implId: impl.id, quotationId: impl.quotationId || '', quotationNo: impl.quotationNo || '',
+          biz: detailBiz,
+          customer: impl.companyName || '', project: impl.projectName || '',
+          vesselName: v.vesselName || '', product: v.productType || impl.product || '',
+          salesperson: impl.applicant || current.applicant || '',
+          listAmount: Math.round(weightOf(v) * 100) / 100,
+          factoryCost: costOf(v),
+          discountK: Math.round(k * 10000) / 10000,
+          signAmount: Math.round(weightOf(v) * k * 100) / 100,
+          signDate: now, status: '生效中', source: 'implementation', createTime: now,
+        }));
+        // 尾差归末行：行合计严格等于实际销售额
+        if (k !== 1 && newDetails.length) {
+          const diff = Math.round((numerator - newDetails.slice(0, -1).reduce((s, d) => s + d.signAmount, 0)) * 100) / 100;
+          newDetails[newDetails.length - 1].signAmount = diff;
+        }
+        // 配置行全缺（手工单无结构化设备行）时兜底：按船数均摊实际销售额，无折扣可溯，折前=折后、系数记 1
+        if (totalWeight === 0 && numerator > 0 && newDetails.length) {
+          const share = Math.round(numerator / newDetails.length * 100) / 100;
+          newDetails.forEach((d, i) => { const amt = i === newDetails.length - 1 ? Math.round((numerator - share * (newDetails.length - 1)) * 100) / 100 : share; d.signAmount = amt; d.listAmount = amt; d.discountK = 1; });
+        }
+        const toAddDetails = newDetails.filter(d => !existDetailKeys.has(`${impl.id}|${d.vesselName}`));
+        if (toAddDetails.length) {
+          setData('salesDetails', [...details, ...toAddDetails]);
+          msgParts.push(`已生成 ${toAddDetails.length} 条销售成交明细`);
+        }
       }
     }
     message.success(`审批${result === '已通过' ? '通过' : '驳回'}：${msgParts.join('，')}`);
@@ -473,7 +713,31 @@ export default function ApprovalPool() {
       <div style={{ display: 'grid', gridTemplateColumns: `repeat(${columns}, 1fr)`, gap: 6 }}>{children}</div>
     </div>
   );
-  // 竖向指标行：左标签右数值，highlight 用于突出核心指标（如销售毛利）
+  // 横幅指标单元格：上标签分数值，用于销售总额汇总横幅横排（flex 控制宽度占比，level 控制视觉层级：hero>primary>normal>muted）
+  const metricBannerCell = (label, value, color, tip, flex = 1, level = 'normal') => {
+    const cfg = ({
+      hero: { size: 24, weight: 800, labelColor: '#595959', defColor: 'rgba(0,0,0,0.85)' },
+      primary: { size: 18, weight: 700, labelColor: '#595959', defColor: 'rgba(0,0,0,0.85)' },
+      normal: { size: 15, weight: 700, labelColor: '#595959', defColor: 'rgba(0,0,0,0.85)' },
+      muted: { size: 14, weight: 600, labelColor: '#8c8c8c', defColor: '#8c8c8c' },
+    })[level] || { size: 15, weight: 700, labelColor: '#595959', defColor: 'rgba(0,0,0,0.85)' };
+    return (
+      <div style={{ flex, minWidth: 0, padding: '0 16px', display: 'flex', flexDirection: 'column', gap: 3 }}>
+        <span style={{ fontSize: 12, color: cfg.labelColor, fontWeight: 500, whiteSpace: 'nowrap' }}>
+          {label}
+          {tip && (
+            <Tooltip title={tip}>
+              <QuestionCircleOutlined style={{ fontSize: 11, color: '#bbb', cursor: 'help', marginLeft: 3 }} />
+            </Tooltip>
+          )}
+        </span>
+        <span style={{ fontSize: cfg.size, fontWeight: cfg.weight, color: color || cfg.defColor, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{value}</span>
+      </div>
+    );
+  };
+  // 横幅单元格之间的竖向分隔线
+  const bannerDivider = <div style={{ width: 1, alignSelf: 'stretch', background: '#1677ff26', margin: '2px 0' }} />;
+  // 竖向指标行：左标签右数值，highlight 用于突出核心指标（如毛利）
   const metricRow = (label, value, color, tip, highlight) => {
     const isPositive = color === '#389e0d';
     return (
@@ -491,28 +755,32 @@ export default function ApprovalPool() {
             </Tooltip>
           )}
         </span>
-        <span style={{ flex: 1, textAlign: 'right', fontSize: highlight ? 17 : 15, fontWeight: 700, color: color || '#333', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{value}</span>
+        <span style={{ fontSize: 14, fontWeight: 600, color: color || 'rgba(0,0,0,0.85)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{value}</span>
       </div>
     );
   };
-  // 竖向指标分组容器：浅色底卡片 + 顶部标题行 + 内部指标行竖向堆叠（flexStyle 可覆盖默认 flex: 1）
-  const metricGroupV = (title, tip, color, children, rightExtra, flexStyle) => (
-    <div style={{ flex: flexStyle || 1, display: 'flex', flexDirection: 'column', gap: 6, background: `${color}0d`, borderRadius: 10, padding: '10px 12px', border: `1px solid ${color}26` }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 2 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+  // 竖向分项卡片：浅色底 + 组标题（右侧可放 Tag 等附加）+ 竖排指标行
+  const metricGroupV = (title, tip, color, children, rightExtra) => (
+    <div style={{ flex: 1, minWidth: 170, background: `${color}0d`, borderRadius: 8, padding: '8px 10px', display: 'flex', flexDirection: 'column', gap: 6 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 13, fontWeight: 700, color: '#333', whiteSpace: 'nowrap' }}>
           <span style={{ width: 8, height: 8, borderRadius: 4, background: color, display: 'inline-block' }} />
-          <span style={{ fontSize: 13, fontWeight: 700, color: '#333' }}>{title}</span>
+          {title}
           {tip && (
             <Tooltip title={tip}>
-              <QuestionCircleOutlined style={{ fontSize: 12, color: '#bbb', cursor: 'help' }} />
+              <QuestionCircleOutlined style={{ fontSize: 11, color: '#bbb', cursor: 'help' }} />
             </Tooltip>
           )}
-        </div>
+        </span>
         {rightExtra}
       </div>
-      {children}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>{children}</div>
     </div>
   );
+  // 金额文本（带元）+ 毛利率徐章
+  const moneyYuan = (v) => `${fmtMoney(v)} 元`;
+  const grossRateBadge = (rate) => <Tag color={rate >= 0 ? 'green' : 'red'} style={{ margin: 0, fontSize: 11, fontWeight: 600 }}>{rate}%</Tag>;
+  const grossValue = (gross, rate) => <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' }}>{moneyYuan(gross)}{grossRateBadge(rate)}</span>;
 
   const getQuoteDesc = (q) => {
     if (!q) return null;
@@ -559,39 +827,44 @@ export default function ApprovalPool() {
       grossRate: total > 0 ? Math.round(((total - factory * qty) / total) * 10000) / 100 : 0,
     };
   });
-  const getPartRows = (q) => (q.vessels || []).flatMap(v => getPartRowsOf(v));
   const equipSummary = (v) => {
     const accs = v.accessories || [];
     return accs.slice(0, 3).map(a => `${a.name}×${a.qty || 1}`).join('；') + (accs.length > 3 ? `；等${accs.length}项` : '');
   };
   const getBizMetrics = (q) => {
-    const parts = getPartRows(q);
-    // 出厂价合计 = Σ(配件出厂价 × 数量)
-    const factoryTotal = parts.reduce((s, r) => s + r.costTotal, 0);
-    // 原价 = 设备费 + 安装费 + 耗材费 + 图纸送审费报价（未打折；安装费列支为公司包时安装费不计入，送审费不受包型影响）
-    const originalPrice = (q.vessels || []).reduce((s, v) => {
-      const equip = (v.accessories || []).reduce((x, a) => x + (a.totalPrice || 0), 0);
-      const install = q.installFeeScope === '公司包' ? 0 : (parseFloat(v.installFee) || 0);
-      return s + equip + install + (parseFloat(v.materialFee) || 0) + (parseFloat(v.drawingFeeQuote) || 0);
-    }, 0);
-    const discount = q.discount || 10; // 折扣（如 9 = 9折）
-    // 报价合计 = 原价 × 折扣
-    const quoteTotal = Math.round(originalPrice * discount) / 10;
-    const businessFee = q.businessFee || 0;
-    // 实际销售额 = 报价合计 − 业务费
-    const saleAmount = quoteTotal - businessFee;
-    // 施工成本预估（独立字段；安装费列支为公司包时安装成本不计入）
-    const installEst = (q.vessels || []).reduce((s, v) => s + (q.installFeeScope === '公司包' ? 0 : (parseFloat(v.installCostEstimate) || 0)), 0);
-    const materialEst = (q.vessels || []).reduce((s, v) => s + (parseFloat(v.materialCostEstimate) || 0), 0);
-    const drawingFee = (q.vessels || []).reduce((s, v) => s + (parseFloat(v.drawingFee) || 0), 0);
-    // 图纸送审费报价合计（不受公司包影响，始终计入销售额）
-    const drawingQuoteTotal = (q.vessels || []).reduce((s, v) => s + (parseFloat(v.drawingFeeQuote) || 0), 0);
-    // 图纸送审费毛利 = 报价 − 成本
-    const drawingGross = drawingQuoteTotal - drawingFee;
-    const drawingGrossRate = drawingQuoteTotal > 0 ? Math.round((drawingGross / drawingQuoteTotal) * 10000) / 100 : 0;
-    // 实施成本预估 = 安装成本预估 + 耗材成本预估 + 图纸送审费
-    const implementEst = installEst + materialEst + drawingFee;
-    // 赠送年费成本：设备报价默认含1年年费，选含N年（N>1）时，多送的 (N-1) 年年费按年费底价计入成本（定制产品按年费报价×70%口径，与销售报价页一致）
+    const round2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
+    const isCompanyInstall = q.installFeeScope === '公司包';
+    const discount = q.discount || 10; // 报价录入折扣（如 9 = 9折，仅用于推导折后价/实际销售额）
+    // 逐船拆解四分项原价与成本：设备(剔标准耗材) / 安装(公司包计0) / 耗材(逐船二选一) / 图纸
+    let equipQuoteTotal = 0, equipPurchaseTotal = 0, equipFactoryTotal = 0;
+    let installQuoteTotal = 0, installEstTotal = 0;
+    let materialQuoteTotal = 0, materialEstTotal = 0, materialPurchaseTotal = 0;
+    let drawingQuoteTotal = 0, drawingFeeTotal = 0;
+    (q.vessels || []).forEach(v => {
+      const accs = v.accessories || [];
+      const eqNC = accs.filter(a => !a.isConsumable);
+      const stdCons = accs.filter(a => a.isConsumable);
+      equipQuoteTotal += eqNC.reduce((x, a) => x + (a.totalPrice || 0), 0);
+      equipPurchaseTotal += eqNC.reduce((x, a) => x + (Number(a.purchasePrice) || 0) * (a.qty || 0), 0);
+      equipFactoryTotal += eqNC.reduce((x, a) => x + ((Number(a.factoryPrice) || 0) * (a.qty || 0)), 0);
+      if (!isCompanyInstall) {
+        installQuoteTotal += parseFloat(v.installFee) || 0;
+        installEstTotal += parseFloat(v.installCostEstimate) || 0;
+      }
+      // 耗材二选一：有施工评估耗材费则用评估报价/成本，否则用标准耗材销售价/出厂价（报价与成本同源）
+      const mFee = parseFloat(v.materialFee) || 0;
+      if (mFee > 0) {
+        materialQuoteTotal += mFee;
+        materialEstTotal += parseFloat(v.materialCostEstimate) || 0;
+      } else {
+        materialQuoteTotal += stdCons.reduce((x, a) => x + (a.totalPrice || 0), 0);
+        materialEstTotal += stdCons.reduce((x, a) => x + ((Number(a.factoryPrice) || 0) * (a.qty || 0)), 0);
+        materialPurchaseTotal += stdCons.reduce((x, a) => x + (Number(a.purchasePrice) || 0) * (a.qty || 0), 0);
+      }
+      drawingQuoteTotal += parseFloat(v.drawingFeeQuote) || 0;
+      drawingFeeTotal += parseFloat(v.drawingFee) || 0;
+    });
+    // 赠送年费成本：设备报价默认含1年年费，选含N年（N>1）时，多送的 (N-1) 年年费按年费底价计入总成本（定制产品按年费报价×70%，与销售报价页一致）
     const giftFee = (q.vessels || []).reduce((s, v) => {
       const years = Number(v.feeIncludedYears) || 1;
       if (years <= 1) return s;
@@ -600,39 +873,46 @@ export default function ApprovalPool() {
         : (Number((quotationTemplates.find(t => t.name === v.productName) || {}).annualFeeFloor) || 0);
       return s + (years - 1) * floor;
     }, 0);
-    // 项目成本合计 = 设备出厂价合计 + 项目实施成本 + 赠送年费成本
-    const costTotal = factoryTotal + implementEst + giftFee;
-    // 销售毛利 = 实际销售额 − 出厂价合计 − 实施成本预估 − 赠送年费成本
-    const gross = saleAmount - factoryTotal - implementEst - giftFee;
-    const grossRate = saleAmount > 0 ? Math.round((gross / saleAmount) * 10000) / 100 : 0;
-    // 设备组毛利剔除标准耗材：设备销售价、进货价、出厂价均只统计非耗材行（销售毛利/出厂价合计等其余口径不变）
-    const equipParts = parts.filter(r => !r.isConsumable);
-    // 设备报价合计（未折扣，不含耗材）→ 设备销售价（× 折扣）
-    const equipQuoteTotal = equipParts.reduce((s, r) => s + r.total, 0);
-    const equipSaleTotal = Math.round(equipQuoteTotal * discount) / 10;
-    // 设备组进货价 / 出厂价（不含耗材）
-    const equipPurchaseTotal = equipParts.reduce((s, r) => s + (r.purchasePrice != null ? r.purchasePrice : 0) * (r.qty || 0), 0);
-    const equipFactoryTotal = equipParts.reduce((s, r) => s + r.costTotal, 0);
-    // 进货毛利 = 设备销售价 − 进货价；出厂毛利 = 设备销售价 − 出厂价（均已剔除耗材）
-    const purchaseGross = equipSaleTotal - equipPurchaseTotal;
-    const purchaseGrossRate = equipSaleTotal > 0 ? Math.round((purchaseGross / equipSaleTotal) * 10000) / 100 : 0;
-    const factoryGross = equipSaleTotal - equipFactoryTotal;
-    const factoryGrossRate = equipSaleTotal > 0 ? Math.round((factoryGross / equipSaleTotal) * 10000) / 100 : 0;
-    // 安装费报价合计 / 安装成本预估合计（公司包时不计入毛利，单独返回供审批展示）
-    const installQuoteTotal = (q.vessels || []).reduce((s, v) => s + (parseFloat(v.installFee) || 0), 0);
-    const installEstTotal = (q.vessels || []).reduce((s, v) => s + (parseFloat(v.installCostEstimate) || 0), 0);
-    // 耗材费报价合计 / 耗材成本预估合计
-    const materialQuoteTotal = (q.vessels || []).reduce((s, v) => s + (parseFloat(v.materialFee) || 0), 0);
-    // 标准耗材（配件明细表中带耗材标记 isConsumable 的行）的销售价/出厂价
-    const stdConsumSale = (q.vessels || []).reduce((s, v) => s + (v.accessories || []).filter(a => a.isConsumable).reduce((x, a) => x + (a.totalPrice || 0), 0), 0);
-    const stdConsumFactory = (q.vessels || []).reduce((s, v) => s + (v.accessories || []).filter(a => a.isConsumable).reduce((x, a) => x + ((Number(a.factoryPrice) || 0) * (a.qty || 0)), 0), 0);
-    // 安装毛利 = 安装费报价 − 安装成本；耗材毛利 = 标准耗材销售价 + 会签耗材费报价 − 标准耗材出厂价 − 会签耗材成本预估
-    const installGross = installQuoteTotal - installEstTotal;
-    const installGrossRate = installQuoteTotal > 0 ? Math.round((installGross / installQuoteTotal) * 10000) / 100 : 0;
-    const materialGross = stdConsumSale + materialQuoteTotal - stdConsumFactory - materialEst;
-    const materialBase = stdConsumSale + materialQuoteTotal;
-    const materialGrossRate = materialBase > 0 ? Math.round((materialGross / materialBase) * 10000) / 100 : 0;
-    return { originalPrice, discount, quoteTotal, businessFee, saleAmount, factoryTotal, implementEst, costTotal, gross, grossRate, purchaseTotal: equipPurchaseTotal, equipFactoryTotal, equipSaleTotal, purchaseGross, purchaseGrossRate, factoryGross, factoryGrossRate, installQuoteTotal, installEstTotal, materialQuoteTotal, materialEst, drawingFee, drawingQuoteTotal, drawingGross, drawingGrossRate, installGross, installGrossRate, materialGross, materialGrossRate, installFeeScope: q.installFeeScope };
+    // 归整原价/成本
+    equipQuoteTotal = round2(equipQuoteTotal); equipPurchaseTotal = round2(equipPurchaseTotal); equipFactoryTotal = round2(equipFactoryTotal);
+    installQuoteTotal = round2(installQuoteTotal); installEstTotal = round2(installEstTotal);
+    materialQuoteTotal = round2(materialQuoteTotal); materialEstTotal = round2(materialEstTotal); materialPurchaseTotal = round2(materialPurchaseTotal);
+    drawingQuoteTotal = round2(drawingQuoteTotal); drawingFeeTotal = round2(drawingFeeTotal);
+    // 原价 = 四分项原价之和；折后价 = 原价 × 录入折扣；实际销售额 = 折后价 − 业务费
+    const originalPrice = round2(equipQuoteTotal + installQuoteTotal + materialQuoteTotal + drawingQuoteTotal);
+    const quoteTotal = round2(originalPrice * discount / 10);
+    const businessFee = round2(q.businessFee || 0);
+    const saleAmount = round2(quoteTotal - businessFee);
+    // 真实折扣系数 k = 实际销售额 ÷ 原价（业务费被吸收进系数，分项销售价均按 k 折算）
+    const discountRate = originalPrice > 0 ? saleAmount / originalPrice : 1;
+    // 四分项销售价（原价 × k）；尾差归设备行，严格保证 Σ = 实际销售额
+    const installSale = round2(installQuoteTotal * discountRate);
+    const materialSale = round2(materialQuoteTotal * discountRate);
+    const drawingSale = round2(drawingQuoteTotal * discountRate);
+    const equipSaleTotal = round2(saleAmount - installSale - materialSale - drawingSale);
+    // 各分项毛利 / 毛利率
+    const rateOf = (g, s) => s > 0 ? round2(g / s * 100) : 0;
+    const equipPurchaseGross = round2(equipSaleTotal - equipPurchaseTotal);
+    const equipFactoryGross = round2(equipSaleTotal - equipFactoryTotal);
+    const installGross = round2(installSale - installEstTotal);
+    const materialGross = round2(materialSale - materialEstTotal);
+    const materialPurchaseGross = round2(materialSale - materialPurchaseTotal);
+    const drawingGross = round2(drawingSale - drawingFeeTotal);
+    // 总成本 = 四分项成本之和 + 赠送年费成本；销售毛利 = 实际销售额 − 总成本
+    const costTotal = round2(equipFactoryTotal + installEstTotal + materialEstTotal + drawingFeeTotal + giftFee);
+    const gross = round2(saleAmount - costTotal);
+    const grossRate = rateOf(gross, saleAmount);
+    return {
+      originalPrice, discount, discountRate, quoteTotal, businessFee, saleAmount,
+      giftFee, costTotal, gross, grossRate,
+      equipQuoteTotal, equipSaleTotal, equipPurchaseTotal, equipFactoryTotal,
+      equipPurchaseGross, equipPurchaseGrossRate: rateOf(equipPurchaseGross, equipSaleTotal),
+      equipFactoryGross, equipFactoryGrossRate: rateOf(equipFactoryGross, equipSaleTotal),
+      installQuoteTotal, installSale, installEstTotal, installGross, installGrossRate: rateOf(installGross, installSale),
+      materialQuoteTotal, materialSale, materialEstTotal, materialPurchaseTotal, materialGross, materialGrossRate: rateOf(materialGross, materialSale), materialPurchaseGross, materialPurchaseGrossRate: rateOf(materialPurchaseGross, materialSale),
+      drawingQuoteTotal, drawingSale, drawingFee: drawingFeeTotal, drawingGross, drawingGrossRate: rateOf(drawingGross, drawingSale),
+      installFeeScope: q.installFeeScope,
+    };
   };
 
   const vesselColumns = [
@@ -643,7 +923,7 @@ export default function ApprovalPool() {
     { title: '出厂价', dataIndex: 'factoryTotal', width: 75, align: 'right', render: v => fmtMoney(v) },
     { title: '设备销售价', dataIndex: 'equipQuote', width: 90, align: 'right', render: v => fmtMoney(v) },
     { title: '安装费报价', dataIndex: 'installFee', width: 90, align: 'right', render: v => fmtMoney(v) },
-    { title: '耗材费报价', dataIndex: 'materialFee', width: 90, align: 'right', render: v => fmtMoney(v) },
+    { title: '耗材费报价', dataIndex: 'materialFee', width: 112, align: 'right', render: v => fmtMoney(v) },
     { title: '总报价', dataIndex: 'total', width: 80, align: 'right', render: v => <b>{fmtMoney(v)}</b> },
     { title: '年费', dataIndex: 'annualFee', width: 65, align: 'right', render: v => fmtMoney(v) },
     {
@@ -679,6 +959,12 @@ export default function ApprovalPool() {
     const annualGross = isCustomVessel ? fee * 0.3 : fee - feeFloor;
     const annualRate = isCustomVessel ? (fee > 0 ? 30 : 0) : (fee > 0 ? Math.round((annualGross / fee) * 10000) / 100 : 0);
     const navKey = (v.navigationType || '全年通航') === '有冰封期' ? `通航${v.navigationMonths || 8}个月` : '全年通航';
+    // 实施费用明细（从船舶信息拆出单独成表，置于年费表下方）：安装费/耗材费/图纸费 报价与成本
+    const costRows = [
+      { key: 'install', item: '安装费', quote: v.installFee, cost: v.installCostEstimate },
+      { key: 'material', item: '耗材费', quote: v.materialFee, cost: v.materialCostEstimate },
+      { key: 'drawing', item: '图纸费', quote: v.drawingFeeQuote, cost: v.drawingFee },
+    ].map(r => ({ ...r, quote: parseFloat(r.quote) || 0, cost: parseFloat(r.cost) || 0 }));
     return (
     <div style={{ background: '#fafafa', padding: '12px 16px' }}>
       <Descriptions column={4} size="small" bordered items={[
@@ -693,10 +979,6 @@ export default function ApprovalPool() {
         { key: 'loc', label: '安装地点', children: v.installLocation || '-' },
         { key: 'env', label: '安装环境', children: v.installEnv || '-' },
         { key: 'ccs', label: 'CCS标准', children: v.ccsStandard || '-' },
-        { key: 'ins', label: '安装成本预估', children: v.installCostEstimate ? `${fmtMoney(v.installCostEstimate)} 元` : '-' },
-        { key: 'mat', label: '耗材成本预估', children: v.materialCostEstimate ? `${fmtMoney(v.materialCostEstimate)} 元` : '-' },
-        { key: 'drawq', label: '图纸费报价', children: v.drawingFeeQuote ? `${fmtMoney(v.drawingFeeQuote)} 元` : '-' },
-        { key: 'draw', label: '图纸费成本', children: v.drawingFee ? `${fmtMoney(v.drawingFee)} 元` : '-' },
       ]} />
       <Table size="small" rowKey="key" pagination={false} dataSource={getPartRowsOf(v)} columns={partColumns} scroll={{ x: 1040 }} style={{ marginTop: 12 }} />
       {/* 年费信息：与销售报价页填写的年费信息一致（只读展示） */}
@@ -712,6 +994,13 @@ export default function ApprovalPool() {
           { title: '年费说明', render: () => v.annualFeeDesc || '-' },
         ]}
       />
+      {/* 实施费用明细：安装费/耗材费/图纸费 报价与成本（不含毛利计算） */}
+      <Table size="small" rowKey="key" pagination={false} dataSource={costRows} style={{ marginTop: 12 }}
+        columns={[
+          { title: '实施费用', dataIndex: 'item', width: 120 },
+          { title: '报价', dataIndex: 'quote', align: 'right', render: val => `${fmtMoney(val)} 元` },
+          { title: '成本', dataIndex: 'cost', align: 'right', render: val => `${fmtMoney(val)} 元` },
+        ]} />
     </div>
     );
   };
@@ -720,8 +1009,20 @@ export default function ApprovalPool() {
     { title: '序号', width: 60, render: (_, __, i) => i + 1 },
     { title: '审批类型', dataIndex: 'bizType', width: 120 },
     { title: '流程状态', dataIndex: 'status', width: 100, render: v => <Tag color={STATUS_COLORS[v] || 'default'}>{v}</Tag> },
-    { title: '审批环节', dataIndex: 'approveLevel', width: 110, render: v => v ? <Tag color={v === '总经理审批' ? 'orange' : 'purple'}>{v}</Tag> : '-' },
-    { title: '摘要', dataIndex: 'summary', width: 260, ellipsis: true },
+    { title: '审批环节', dataIndex: 'approveLevel', width: 110, render: v => v ? <Tag color={v === '总经理审批' ? 'orange' : v === '法务审核' ? 'geekblue' : 'purple'}>{v}</Tag> : '-' },
+    { title: '摘要', dataIndex: 'summary', width: 260, ellipsis: true, render: (v, r) => {
+      const tag = r.jointContract ? <Tag color="blue">含合同</Tag> : (r.bizType === '销售合同审批' ? <Tag color="cyan">补签</Tag> : null);
+      if (r.bizType === '销售实施审批') {
+        const impl = implementationOf(r.bizId);
+        if (impl) {
+          const biz = impl.implementationBiz;
+          const text = (biz === '船舶实施' || !biz) ? `${impl.projectName || ''} ${impl.companyName || ''}` : `${biz} ${impl.companyName || ''}`;
+          const t = text.trim() || v;
+          return tag ? <span>{tag} {t}</span> : t;
+        }
+      }
+      return tag ? <span>{tag} {v}</span> : v;
+    } },
     { title: '总经理审批时间', dataIndex: 'approveTime', width: 160, render: v => v || '-' },
     { title: '申请人', dataIndex: 'applicant', width: 90 },
     { title: '发起时间', dataIndex: 'submitTime', width: 160 },
@@ -786,13 +1087,13 @@ export default function ApprovalPool() {
         onCancel={() => setApproveOpen(false)}
         okText="确认审批"
         cancelText="取消"
-        width={(current?.bizType === '采购审批' || current?.bizType === '维修工单审批') ? 1100 : 1560}
+        width={(current?.bizType === '采购审批' || current?.bizType === '维修工单审批' || current?.bizType === '销售合同审批') ? 1100 : current?.bizType === '销售实施审批' ? 1320 : 1560}
         footer={readOnly ? <Button onClick={() => setApproveOpen(false)}>关闭</Button> : undefined}
       >
         {current && (
           <div style={{ display: 'flex', gap: 16, marginTop: 8, alignItems: 'stretch' }}>
             <div style={{ flex: 1, minWidth: 0 }}>
-            {current.bizType !== '采购审批' && (
+            {current.bizType !== '采购审批' && current.bizType !== '销售实施审批' && (
               <>
                 <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 8 }}>审批信息</div>
                 {current.bizType === '销售报价审批' ? (() => {
@@ -831,6 +1132,8 @@ export default function ApprovalPool() {
                       { key: 'applicant', label: '申请人', children: current.applicant },
                     ]}
                   />
+                ) : current.bizType === '销售合同审批' ? (
+                  <ContractDesc c={contractOf(current.bizId)?.contract} current={current} />
                 ) : (
                   <Descriptions column={2} size="small" bordered
                     items={[
@@ -850,52 +1153,73 @@ export default function ApprovalPool() {
               return (
                 <>
                   <div style={{ fontSize: 14, fontWeight: 600, margin: '16px 0 8px' }}>报价信息</div>
-                  {/* 财务指标：三列竖向卡片（销售总额 / 设备费用 / 实施费用） */}
-                  <div style={{ display: 'flex', gap: 10, marginBottom: 6, alignItems: 'stretch' }}>
-                    {metricGroupV('销售总额', '原价 × 折扣 − 业务费', '#1677ff', (
-                      <>
-                        {metricRow('原价 / 折扣 / 折后价', (
-                          <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 6 }}>
-                            <span style={{ fontSize: 13, fontWeight: 600, color: '#999', textDecoration: 'line-through', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{fmtMoney(m.originalPrice)}</span>
-                            <Tag color="orange" style={{ fontSize: 11, fontWeight: 600, margin: 0 }}>{m.discount}折</Tag>
-                            <span style={{ color: '#1677ff', whiteSpace: 'nowrap' }}>{fmtMoney(m.quoteTotal)} 元</span>
-                          </span>
-                        ), '#1677ff', '折后价 = 原价 × 折扣；公司包时原价不含安装费')}
-                        {metricRow('业务费', `${fmtMoney(m.businessFee)} 元`)}
-                        {metricRow('实际销售额', `${fmtMoney(m.saleAmount)} 元`, '#1677ff', '实际销售额 = 折后价 − 业务费')}
-                        {metricRow('销售毛利', `${fmtMoney(m.gross)} 元`, m.gross >= 0 ? '#389e0d' : '#cf1322', '销售毛利 = 实际销售额 − 出厂价合计 − 实施成本预估 − 赠送年费成本', true)}
-                        {metricRow('销售毛利率', `${m.grossRate}% ${m.grossRate >= 0 ? '↗' : '↘'}`, m.grossRate >= 0 ? '#389e0d' : '#cf1322', '销售毛利率 = 销售毛利 ÷ 实际销售额 × 100%', true)}
-                      </>
-                    ), null, '0 0 380px')}
-                    {metricGroupV('设备费用', '设备销售价 − 进货价 / 出厂价（均已剔除耗材）', '#52c41a', (
-                      <>
-                        {metricRow('设备销售价', `${fmtMoney(m.equipSaleTotal)} 元`, '#1677ff', '设备销售价 = 设备报价合计（不含耗材）× 折扣')}
-                        {metricRow('进货价', `${fmtMoney(m.purchaseTotal)} 元`, undefined, '进货价 = Σ(最新入库单价 × 数量)，不含耗材，无入库记录按 0 计')}
-                        {metricRow('出厂价', `${fmtMoney(m.equipFactoryTotal)} 元`, undefined, '出厂价 = Σ(配件出厂价 × 数量)，不含耗材')}
-                        {metricRow('进货毛利', <span>{fmtMoney(m.purchaseGross)} 元<span style={{ marginLeft: 5, fontSize: 12, fontWeight: 600, color: '#fff', background: m.purchaseGrossRate >= 0 ? '#52c41a' : '#ff4d4f', borderRadius: 4, padding: '0 5px', fontVariantNumeric: 'tabular-nums' }}>{m.purchaseGrossRate}%</span></span>, m.purchaseGross >= 0 ? '#389e0d' : '#cf1322', '进货毛利 = 设备销售价 − 进货价（均已剔除耗材）')}
-                        {metricRow('出厂毛利', <span>{fmtMoney(m.factoryGross)} 元<span style={{ marginLeft: 5, fontSize: 12, fontWeight: 600, color: '#fff', background: m.factoryGrossRate >= 0 ? '#52c41a' : '#ff4d4f', borderRadius: 4, padding: '0 5px', fontVariantNumeric: 'tabular-nums' }}>{m.factoryGrossRate}%</span></span>, m.factoryGross >= 0 ? '#389e0d' : '#cf1322', '出厂毛利 = 设备销售价 − 出厂价（均已剔除耗材）')}
-                      </>
-                    ), null, '0 0 300px')}
-                    {metricGroupV('实施费用', '实施成本预估 = 安装成本 + 耗材成本 + 图纸费；公司包时安装成本不计入项目毛利', '#722ed1', (
-                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6 }}>
-                        {metricRow('安装费报价', `${fmtMoney(m.installQuoteTotal)} 元`)}
-                        {metricRow('耗材费报价', `${fmtMoney(m.materialQuoteTotal)} 元`)}
-                        {metricRow('图纸费报价', `${fmtMoney(m.drawingQuoteTotal)} 元`)}
-                        {metricRow('安装成本', `${fmtMoney(m.installEstTotal)} 元`)}
-                        {metricRow('耗材成本', `${fmtMoney(m.materialEst)} 元`)}
-                        {metricRow('图纸费成本', `${fmtMoney(m.drawingFee)} 元`)}
-                        {metricRow('安装毛利', `${fmtMoney(m.installGross)} 元`, m.installGross >= 0 ? '#389e0d' : '#cf1322', '安装毛利 = 安装费报价 − 安装成本')}
-                        {metricRow('耗材毛利', `${fmtMoney(m.materialGross)} 元`, m.materialGross >= 0 ? '#389e0d' : '#cf1322', '耗材毛利 = 标准耗材销售价 + 会签耗材费报价 − 标准耗材出厂价 − 会签耗材成本预估')}
-                        {metricRow('图纸费毛利', `${fmtMoney(m.drawingGross)} 元`, m.drawingGross >= 0 ? '#389e0d' : '#cf1322', '图纸费毛利 = 图纸费报价 − 图纸费成本')}
-                        {metricRow('安装毛利率', `${m.installGrossRate}%`, m.installGrossRate >= 0 ? '#389e0d' : '#cf1322', '安装毛利率 = 安装毛利 ÷ 安装费报价 × 100%')}
-                        {metricRow('耗材毛利率', `${m.materialGrossRate}%`, m.materialGrossRate >= 0 ? '#389e0d' : '#cf1322', '耗材毛利率 = 耗材毛利 ÷（标准耗材销售价 + 会签耗材费报价）× 100%')}
-                        {metricRow('图纸费毛利率', `${m.drawingGrossRate}%`, m.drawingGrossRate >= 0 ? '#389e0d' : '#cf1322', '图纸费毛利率 = 图纸费毛利 ÷ 图纸费报价 × 100%')}
+                  {/* 财务指标：总-分两段式——销售总额横幅居顶，设备/实施费用作为缩进子块 */}
+                  <div style={{ background: '#f8fafc', border: '1px solid #eef1f5', borderRadius: 12, padding: '10px 12px', marginBottom: 6 }}>
+                    {/* 总：销售总额横向横幅 */}
+                    <div style={{ background: '#1677ff0d', border: '1px solid #1677ff26', borderRadius: 10, padding: '10px 16px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 5, marginBottom: 8 }}>
+                        <span style={{ width: 8, height: 8, borderRadius: 4, background: '#1677ff', display: 'inline-block' }} />
+                        <span style={{ fontSize: 13, fontWeight: 700, color: '#333' }}>销售总额</span>
+                        <Tooltip title="实际销售额 = 原价 × 折扣 − 业务费；分项销售价按真实折扣系数（实际销售额 ÷ 原价）折算">
+                          <QuestionCircleOutlined style={{ fontSize: 12, color: '#bbb', cursor: 'help' }} />
+                        </Tooltip>
                       </div>
-                    ), q.installFeeScope ? (
-                      <Tooltip title={<span>公司包：实施安装的盈亏由公司承担，不计入项目毛利和销售提成。<br />本项目包：实施安装的盈亏由本项目承担，计入项目毛利和销售提成。</span>}>
-                        <Tag color={q.installFeeScope === '公司包' ? 'orange' : 'blue'} style={{ fontSize: 12, fontWeight: 600, padding: '0 8px', margin: 0 }}>{q.installFeeScope}</Tag>
-                      </Tooltip>
-                    ) : null)}
+                      <div style={{ display: 'flex', alignItems: 'stretch' }}>
+                        {metricBannerCell('原价 / 折扣系数 / 折后价', (
+                          <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 6 }}>
+                            <span style={{ textDecoration: 'line-through', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{fmtMoney(m.originalPrice)}</span>
+                            <Tag color="orange" style={{ fontSize: 11, fontWeight: 600, margin: 0 }}>{m.discount}折</Tag>
+                            <span style={{ whiteSpace: 'nowrap' }}>{fmtMoney(m.quoteTotal)}</span>
+                          </span>
+                        ), null, '折后价 = 原价 × 折扣；公司包时原价不含安装费', 2.2, 'muted')}
+                        {bannerDivider}
+                        {metricBannerCell('业务费', `${fmtMoney(m.businessFee)} 元`, null, null, 1, 'muted')}
+                        {bannerDivider}
+                        {metricBannerCell('实际销售额', `${fmtMoney(m.saleAmount)} 元`, '#1677ff', '实际销售额 = 折后价 − 业务费；真实折扣系数 = 实际销售额 ÷ 原价', 1.1, 'primary')}
+                        {/* 盈利线：总成本（弱化）+ 毛利/毛利率（仅靠加粗放大作焦点） */}
+                        <div style={{ width: 2, alignSelf: 'stretch', background: '#1677ff40', margin: '2px 6px' }} />
+                        {metricBannerCell('总成本', (
+                          <span style={{ display: 'flex', flexDirection: 'column', gap: 2, alignItems: 'flex-start' }}>
+                            <span style={{ whiteSpace: 'nowrap' }}>{fmtMoney(m.costTotal)} 元</span>
+                            {m.giftFee > 0 && <span style={{ fontSize: 12, fontWeight: 600, color: '#fa8c16', whiteSpace: 'nowrap' }}>含赠送年费 {fmtMoney(m.giftFee)} 元</span>}
+                          </span>
+                        ), null, '总成本 = 设备出厂价 + 安装成本 + 耗材成本 + 图纸成本 + 赠送年费成本', 1, 'muted')}
+                        {bannerDivider}
+                        {metricBannerCell('销售毛利', `${fmtMoney(m.gross)} 元`, m.gross >= 0 ? '#389e0d' : '#cf1322', '销售毛利 = 实际销售额 − 总成本', 1, 'hero')}
+                        {bannerDivider}
+                        {metricBannerCell('销售毛利率', `${m.grossRate}% ${m.grossRate >= 0 ? '↗' : '↘'}`, m.grossRate >= 0 ? '#389e0d' : '#cf1322', '销售毛利率 = 销售毛利 ÷ 实际销售额 × 100%', 1, 'hero')}
+                      </div>
+                    </div>
+                    {/* 分：四分项各一张竖向小卡片（销售价按真实折扣系数折算） */}
+                    {(() => {
+                      const gc = (v) => v >= 0 ? '#389e0d' : '#cf1322';
+                      return (
+                        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 10 }}>
+                          {metricGroupV('分项一：设备费用', '设备成本取出厂价；进货价取自报价单配件行', '#52c41a', <>
+                            {metricRow('设备销售价', moneyYuan(m.equipSaleTotal), '#1677ff')}
+                            {metricRow('出厂价', moneyYuan(m.equipFactoryTotal))}
+                            {metricRow('出厂毛利', grossValue(m.equipFactoryGross, m.equipFactoryGrossRate), gc(m.equipFactoryGross), '出厂毛利 = 设备销售价 − 出厂价', true)}
+                            {metricRow('进货价', moneyYuan(m.equipPurchaseTotal))}
+                            {metricRow('进货毛利', grossValue(m.equipPurchaseGross, m.equipPurchaseGrossRate), gc(m.equipPurchaseGross), '进货毛利 = 设备销售价 − 进货价')}
+                          </>)}
+                          {metricGroupV('分项二：耗材费', '逐船二选一：有施工评估用评估耗材，否则用标准耗材', '#13c2c2', <>
+                            {metricRow('销售价', moneyYuan(m.materialSale), '#1677ff')}
+                            {metricRow('成本', moneyYuan(m.materialEstTotal))}
+                            {metricRow('毛利', grossValue(m.materialGross, m.materialGrossRate), gc(m.materialGross), '毛利 = 销售价 − 成本', true)}
+                          </>)}
+                          {metricGroupV('分项三：安装费', '公司包时安装费不计入报价', '#722ed1', <>
+                            {metricRow('销售价', moneyYuan(m.installSale), '#1677ff')}
+                            {metricRow('成本', moneyYuan(m.installEstTotal))}
+                            {metricRow('毛利', grossValue(m.installGross, m.installGrossRate), gc(m.installGross), '毛利 = 销售价 − 成本', true)}
+                          </>, q.installFeeScope ? <Tag color={q.installFeeScope === '公司包' ? 'orange' : 'blue'} style={{ margin: 0, fontSize: 11, fontWeight: 600 }}>{q.installFeeScope}</Tag> : null)}
+                          {metricGroupV('分项四：图纸费', null, '#fa8c16', <>
+                            {metricRow('销售价', moneyYuan(m.drawingSale), '#1677ff')}
+                            {metricRow('成本', moneyYuan(m.drawingFee))}
+                            {metricRow('毛利', grossValue(m.drawingGross, m.drawingGrossRate), gc(m.drawingGross), '毛利 = 销售价 − 成本', true)}
+                          </>)}
+                        </div>
+                      );
+                    })()}
                   </div>
                   <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 8 }}>船舶清单</div>
                   <Table
@@ -910,84 +1234,198 @@ export default function ApprovalPool() {
                 </>
               );
             })()}
+            {(() => {
+              const found = current.bizType === '销售合同审批' ? contractOf(current.bizId) : (current.jointContract ? contractOf(current.contractId) : null);
+              if (!found) return null;
+              const c = found.contract;
+              const text = c.contractText || buildContractText9(c);
+              return (
+                <>
+                  <div style={{ fontSize: 14, fontWeight: 600, margin: '16px 0 8px' }}>合同内容</div>
+                  {c.format === '客户提供' ? (
+                    <div style={{ padding: 12, background: '#fafafa', borderRadius: 6, border: '1px solid #eee' }}>
+                      <div style={{ fontSize: 13, color: '#666', marginBottom: 8 }}>客户提供的合同附件（{(c.attachments || []).length} 个）：</div>
+                      {(c.attachments || []).length === 0 && <span style={{ color: '#bbb' }}>（未上传附件）</span>}
+                      {(c.attachments || []).map(a => (
+                        <div key={a.id} style={{ padding: '4px 0', fontSize: 13 }}>📎 {a.name}</div>
+                      ))}
+                      <div style={{ fontSize: 12, color: '#999', marginTop: 8 }}>原件已随合同归档，请核对后审批。</div>
+                    </div>
+                  ) : (
+                    <>
+                      <div style={{ whiteSpace: 'pre-wrap', overflow: 'hidden', background: '#fafafa', border: '1px solid #eee', borderRadius: 6, padding: 16, fontSize: 13, lineHeight: 1.8, display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: 5 }}>{text}</div>
+                      <div style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 12 }}>
+                        <Button onClick={() => setContractDoc(c)}>查看合同全文</Button>
+                        <span style={{ fontSize: 12, color: '#999' }}>9 章正文 + 附件1 报价快照（提交时已固化）</span>
+                      </div>
+                    </>
+                  )}
+                </>
+              );
+            })()}
             {current.bizType === '销售实施审批' && implementationOf(current.bizId) && (() => {
               const impl = implementationOf(current.bizId);
               const implVessels = impl.vessels || [];
               const quote = quotations.find(q => q.id === impl.quotationId);
-              const discount = quote?.discount || 10;
-              const matched = quote ? (quote.vessels || []).filter(qv => qv.vesselName && implVessels.some(v => v.vesselName === qv.vesselName)) : [];
-              // 公司包：安装费报价与安装成本不计入销售额/成本（与报价审批同口径）
-              const isCompanyScope = quote?.installFeeScope === '公司包';
-              const vesselCalc = (qv) => {
-                const equip = (qv.accessories || []).reduce((s, a) => s + (a.totalPrice || 0), 0);
-                const installFee = isCompanyScope ? 0 : (parseFloat(qv.installFee) || 0);
-                const installCost = isCompanyScope ? 0 : (parseFloat(qv.installCostEstimate) || 0);
-                const vesselSale = Math.round((equip + installFee + (parseFloat(qv.materialFee) || 0) + (parseFloat(qv.drawingFeeQuote) || 0)) * discount) / 10;
-                const factoryTotal = (qv.accessories || []).reduce((s, a) => s + ((a.factoryPrice || 0) * (a.qty || 0)), 0);
-                const implementEst = installCost + (parseFloat(qv.materialCostEstimate) || 0) + (parseFloat(qv.drawingFee) || 0);
-                // 赠送年费成本（与销售报价审批同口径）：选含N年时多送的 (N-1) 年按年费底价计成本，定制产品按年费报价×70%
-                const years = Number(qv.feeIncludedYears) || 1;
-                const giftFee = years <= 1 ? 0 : (years - 1) * ((qv.quoteType || 'general') === 'custom'
-                  ? (parseFloat(qv.annualFee) || 0) * 0.7
-                  : (Number((quotationTemplates.find(t => t.name === qv.productName) || {}).annualFeeFloor) || 0));
-                return { vesselSale, factoryTotal, implementEst, giftFee, gross: vesselSale - factoryTotal - implementEst - giftFee };
+              const apply = quote ? null : applyOf(impl.quotationId);
+              const srcKind = quote ? 'quote' : (apply ? 'apply' : null);
+              const srcRec = srcKind === 'quote' ? quote : (srcKind === 'apply' ? apply : null);
+              const srcNo = srcRec ? (srcRec.quotationNo || srcRec.applyNo || srcRec.id) : '';
+              const srcTypeLabel = srcKind === 'quote' ? '整套销售' : (srcKind === 'apply' ? (APPLY_SRC_MAP[srcRec.salesContent] || '组件/服务销售') : '');
+              // 反查来源报价/申请的审批通过记录（让领导看到这张报价已经过审批）
+              const poolForSrc = getData('approvalPool') || [];
+              const srcApproval = srcKind ? poolForSrc.find(a => a.bizId === impl.quotationId && a.status === '已通过' && (
+                (srcKind === 'quote' && a.bizType === '销售报价审批') || (srcKind === 'apply' && a.bizType === '产品销售申请审批')
+              )) : null;
+              // 来源报价/申请的审批记录（任意状态，用于跳转其审批弹窗）
+              const srcPoolRec = srcKind ? poolForSrc.find(a => a.bizId === impl.quotationId && (
+                (srcKind === 'quote' && a.bizType === '销售报价审批') || (srcKind === 'apply' && a.bizType === '产品销售申请审批')
+              )) : null;
+              const srcApproved = !!srcRec && srcRec.status === '已通过';
+              // apply 报价合计
+              const applyQuoteTotal = apply ? (apply.equipmentItems || []).reduce((s, e) => s + ((Number(e.price) || 0) * (Number(e.qty) || 1)), 0)
+                + Object.values(apply.serviceItems || {}).flat().reduce((s, r) => s + ((Number(r.price) || 0) * (Number(r.qty) || 1)), 0) : 0;
+              const money2 = (x) => (x == null || x === '' || isNaN(x)) ? '' : Number(x).toFixed(2);
+              const quoteSaleAmount = quote ? getBizMetrics(quote).saleAmount : (apply ? applyQuoteTotal : null);
+              // 设备配置表：优先用 equipmentList，旧数据从 equipmentConfig 文本解析
+              const parseEquip = (v) => (v.equipmentList && v.equipmentList.length) ? v.equipmentList
+                : String(v.equipmentConfig || '').split(/[；;]/).map(s => s.trim()).filter(Boolean).map(part => {
+                    const m = part.match(/^(.*?)×(\d+)$/);
+                    return { name: m ? m[1].trim() : part, configDesc: '', factoryPrice: '', guidePrice: '', quotePrice: '', qty: m ? Number(m[2]) : 1 };
+                  });
+              const mo = (x) => (x === '' || x == null || isNaN(x)) ? '—' : fmtMoney(x);
+              const renderEquipTableFromRows = (rows) => {
+                if (!rows.length) return null;
+                const sumTotal = rows.reduce((s, r) => s + ((Number(r.quotePrice) || 0) * (Number(r.qty) || 0)), 0);
+                const sumGross = rows.reduce((s, r) => s + (((Number(r.quotePrice) || 0) - (Number(r.factoryPrice) || 0)) * (Number(r.qty) || 0)), 0);
+                const cs = () => ({ style: { padding: '2px 4px', fontSize: 12 } });
+                return (
+                  <Table size="small" rowKey={(_, i) => i} pagination={false} dataSource={rows} tableLayout="fixed" style={{ marginTop: 8 }}
+                    summary={() => (
+                      <Table.Summary.Row>
+                        <Table.Summary.Cell index={0} colSpan={6} style={{ padding: '2px 4px', fontSize: 12 }}><b>合计</b></Table.Summary.Cell>
+                        <Table.Summary.Cell index={6} align="right" style={{ padding: '2px 4px', fontSize: 12 }}><b>{fmtMoney(sumTotal)}</b></Table.Summary.Cell>
+                        <Table.Summary.Cell index={7} align="right" style={{ padding: '2px 4px', fontSize: 12 }}><b>{fmtMoney(sumGross)}</b></Table.Summary.Cell>
+                      </Table.Summary.Row>
+                    )}
+                    columns={[
+                      { title: '名称', dataIndex: 'name', ellipsis: true, render: x => x || '—', onCell: cs, onHeaderCell: cs },
+                      { title: '配置', dataIndex: 'configDesc', ellipsis: true, render: x => x || '—', onCell: cs, onHeaderCell: cs },
+                      { title: '出厂价', width: 58, align: 'right', render: (_, r) => mo(r.factoryPrice), onCell: cs, onHeaderCell: cs },
+                      { title: '指导价', width: 58, align: 'right', render: (_, r) => mo(r.guidePrice), onCell: cs, onHeaderCell: cs },
+                      { title: '报价', width: 58, align: 'right', render: (_, r) => mo(r.quotePrice), onCell: cs, onHeaderCell: cs },
+                      { title: '数量', dataIndex: 'qty', width: 44, align: 'center', render: x => x ?? '—', onCell: cs, onHeaderCell: cs },
+                      { title: '总价', width: 66, align: 'right', render: (_, r) => fmtMoney((Number(r.quotePrice) || 0) * (Number(r.qty) || 0)), onCell: cs, onHeaderCell: cs },
+                      { title: '毛利', width: 66, align: 'right', render: (_, r) => fmtMoney(((Number(r.quotePrice) || 0) - (Number(r.factoryPrice) || 0)) * (Number(r.qty) || 0)), onCell: cs, onHeaderCell: cs },
+                    ]} />
+                );
               };
-              const totals = matched.reduce((s, qv) => {
-                const c = vesselCalc(qv);
-                return { sale: s.sale + c.vesselSale, factory: s.factory + c.factoryTotal, est: s.est + c.implementEst, gift: s.gift + c.giftFee, gross: s.gross + c.gross };
-              }, { sale: 0, factory: 0, est: 0, gift: 0, gross: 0 });
-              const commission = Math.round(totals.gross * 0.25 * 100) / 100;
+              // 船舶卡片：序号+船名·船型·产品 标题行，右侧灰色联系人，下方设备表，底部灰色年费/服务行
+              const renderVesselCard = (v, i, last) => {
+                const headBits = [v.vesselName, v.vesselType, v.productType].filter(Boolean).join(' · ');
+                const extraLines = [];
+                if (v.serviceStart || v.serviceEnd || v.servicePrice) extraLines.push(<div key="e"><b>服务开始：</b>{v.serviceStart || '—'}{'  '}<b>服务结束：</b>{v.serviceEnd || '—'}{'  '}<b>服务报价：</b>{money2(v.servicePrice) || '—'}</div>);
+                if (v.annualFee || v.annualFeeStart || v.annualFeeEnd || v.annualFeeDesc) extraLines.push(<div key="f"><b>年费金额：</b>{money2(v.annualFee) || '—'}{'  '}<b>年费开始时间：</b>{v.annualFeeStart || '—'}{'  '}<b>年费结束时间：</b>{v.annualFeeEnd || '—'}{'  '}<b>年费说明：</b>{v.annualFeeDesc || '—'}</div>);
+                return (
+                  <div style={{ border: '1px solid #eef0f3', borderRadius: 6, padding: '8px 12px', marginBottom: last ? 0 : 10, background: '#fcfcfd' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
+                      <span style={{ fontWeight: 600, fontSize: 13 }}><span style={{ color: '#1677ff', marginRight: 6 }}>{i + 1}</span>{headBits || '未命名船舶'}</span>
+                      {(v.contact || v.contactPhone) && <span style={{ color: '#8c8c8c', fontSize: 12 }}>联系人 {v.contact || '—'}{v.contactPhone ? `（${v.contactPhone}）` : ''}</span>}
+                    </div>
+                    {extraLines.length > 0 && <div style={{ marginBottom: 4, lineHeight: 1.7 }}>{extraLines}</div>}
+                    {renderEquipTable(v)}
+                  </div>
+                );
+              };
+              const renderEquipTable = (v) => renderEquipTableFromRows(parseEquip(v));
+              // 代值班服务：一张服务报价表（多船多行）
+              const renderServiceTable = (vessels) => {
+                const rows = vessels.filter(v => v.vesselName || v.serviceStart || v.serviceEnd || v.servicePrice);
+                if (!rows.length) return <span style={{ color: '#9aa4b2' }}>暂无服务记录</span>;
+                const sum = rows.reduce((s, r) => s + (Number(r.servicePrice) || 0), 0);
+                const cs = () => ({ style: { padding: '4px 8px', fontSize: 12 } });
+                return (
+                  <Table size="small" rowKey={(_, i) => i} pagination={false} dataSource={rows} tableLayout="fixed"
+                    summary={() => (
+                      <Table.Summary.Row>
+                        <Table.Summary.Cell index={0} colSpan={3} style={{ padding: '4px 8px', fontSize: 12 }}><b>合计</b></Table.Summary.Cell>
+                        <Table.Summary.Cell index={3} align="right" style={{ padding: '4px 8px', fontSize: 12 }}><b>{fmtMoney(sum)}</b></Table.Summary.Cell>
+                      </Table.Summary.Row>
+                    )}
+                    columns={[
+                      { title: '船舶名称', dataIndex: 'vesselName', render: x => x || '—', onCell: cs, onHeaderCell: cs },
+                      { title: '开始时间', dataIndex: 'serviceStart', width: 130, render: x => x || '—', onCell: cs, onHeaderCell: cs },
+                      { title: '结束时间', dataIndex: 'serviceEnd', width: 130, render: x => x || '—', onCell: cs, onHeaderCell: cs },
+                      { title: '服务报价', dataIndex: 'servicePrice', width: 120, align: 'right', render: x => fmtMoney(x), onCell: cs, onHeaderCell: cs },
+                    ]} />
+                );
+              };
+              // 配件：单张卡片，标题「设备/配件清单」+ 设备表（无年费）
+              const renderPartsCard = (vessels) => {
+                const rows = vessels.flatMap(v => parseEquip(v));
+                return (
+                  <div style={{ border: '1px solid #eef0f3', borderRadius: 6, padding: '8px 12px', background: '#fcfcfd' }}>
+                    <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 4 }}>设备/配件清单</div>
+                    {rows.length ? renderEquipTableFromRows(rows) : <span style={{ color: '#9aa4b2' }}>暂无设备</span>}
+                  </div>
+                );
+              };
+              const L = { padding: '7px 12px', background: '#fafafa', textAlign: 'center', color: 'rgba(0,0,0,0.85)', border: '1px solid #f0f0f0', whiteSpace: 'nowrap' };
+              const V = { padding: '7px 12px', border: '1px solid #f0f0f0', color: 'rgba(0,0,0,0.88)' };
+              const VN = { ...V, whiteSpace: 'nowrap', fontSize: 13 };
+              const SEC = { padding: '7px 12px', background: '#fafafa', textAlign: 'center', fontWeight: 600, color: 'rgba(0,0,0,0.88)', border: '1px solid #f0f0f0' };
               return (
-                <>
-                  <div style={{ fontSize: 14, fontWeight: 600, margin: '16px 0 8px' }}>实施申请信息</div>
-                  <Descriptions column={2} size="small" bordered items={[
-                    { key: 'p', label: '项目名称', children: impl.projectName || '-' },
-                    { key: 'c', label: '客户公司', children: impl.companyName || '-' },
-                    { key: 'sc', label: '销售公司', children: impl.salesCompany || '-' },
-                    { key: 'a', label: '发起人（提成归属）', children: impl.applicant || '-' },
-                    { key: 'amt', label: '销售金额', children: impl.salesAmount ? `${fmtMoney(impl.salesAmount)} 元` : '-' },
-                    { key: 'prod', label: '所属产品', children: impl.product || '-' },
-                    { key: 'v', label: '船舶数量', children: `${implVessels.length} 条` },
-                    { key: 'qt', label: '关联报价单', children: quote ? (quote.quotationNo || quote.id) : '未关联' },
-                    { key: 'scope', label: '安装费列支', children: quote ? (quote.installFeeScope ? <Tag color={quote.installFeeScope === '公司包' ? 'orange' : 'blue'}>{quote.installFeeScope}</Tag> : '-') : '-' },
-                  ]} />
-                  {quote ? (
-                    <>
-                      <div style={{ fontSize: 14, fontWeight: 600, margin: '16px 0 8px' }}>财务指标（按实施船舶预估）</div>
-                      {quote?.installFeeScope === '公司包' && (
-                        <div style={{ marginBottom: 12, padding: '8px 12px', background: '#fff7e6', borderRadius: 6, border: '1px solid #ffd591', fontSize: 13, color: '#ad6800' }}>
-                          本项目为<b>公司包</b>：安装费报价与安装成本预估已不计入项目毛利，盈亏由公司承担。
-                        </div>
+                <div style={{ marginTop: 8 }}>
+                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14, tableLayout: 'fixed' }}>
+                    <colgroup><col style={{ width: 100 }} /><col /><col style={{ width: 100 }} /><col /><col style={{ width: 100 }} /><col /></colgroup>
+                    <tbody>
+                      <tr><td colSpan={6} style={SEC}>项目实施申请信息</td></tr>
+                      <tr>
+                        <td style={L}>项目名称</td><td style={VN}>{impl.projectName || '—'}</td>
+                        <td style={L}>客户公司名称</td><td style={VN}>{impl.companyName || '—'}</td>
+                        <td style={L}>销售公司名称</td><td style={VN}>{impl.salesCompany || '—'}</td>
+                      </tr>
+                      <tr>
+                        <td style={L}>申请人</td><td style={V}>{impl.applicant || '—'}</td>
+                        <td style={L}>销售金额（元）</td><td style={V}>{money2(impl.salesAmount) || '—'}</td>
+                        <td style={L}>合同上传</td><td style={V}>{impl.contractFileName ? `📎 ${impl.contractFileName}` : '—'}</td>
+                      </tr>
+                      <tr>
+                        <td style={L}>摘要</td>
+                        <td colSpan={5} style={V}>
+                          {implVessels.length === 0 ? '—' : impl.implementationBiz === '代值班服务' ? renderServiceTable(implVessels)
+                            : impl.implementationBiz === '配件' ? renderPartsCard(implVessels)
+                            : (
+                              <div style={{ maxHeight: 420, overflowY: 'auto', paddingRight: 6 }}>
+                                {implVessels.map((v, i) => renderVesselCard(v, i, i === implVessels.length - 1))}
+                              </div>
+                            )}
+                        </td>
+                      </tr>
+                      <tr>
+                        <td style={L}>安装方式</td><td style={V}>{impl.installMethod || '—'}</td>
+                        <td style={L}>验收方式</td><td style={V}>{impl.acceptMethod || '—'}</td>
+                        <td style={L}>申请备注</td><td style={V}>{impl.remark || '—'}</td>
+                      </tr>
+              
+                      <tr><td colSpan={6} style={SEC}>报价单信息</td></tr>
+                      {srcRec ? (
+                        <>
+                          <tr>
+                            <td style={L}>报价状态</td><td colSpan={2} style={V}><Tag color={srcApproved ? 'success' : 'warning'} style={{ margin: 0 }}>{srcApproved ? '已通过' : (srcRec.status || '—')}</Tag></td>
+                            <td style={L}>报价金额（元）</td><td colSpan={2} style={V}>{money2(quoteSaleAmount) || '—'}</td>
+                          </tr>
+                          <tr>
+                            <td style={L}>说明</td>
+                            <td colSpan={5} style={V}>本实施单由该报价单发起，报价已通过审批<Button size="small" type="link" style={{ padding: '0 4px' }} onClick={() => (srcPoolRec ? openView(srcPoolRec) : setQuoteDetail({ kind: srcKind, data: srcRec }))}>查看报价单详情</Button></td>
+                          </tr>
+                        </>
+                      ) : (
+                        <tr><td colSpan={6} style={{ ...V, color: '#ad6800', background: '#fffbe6' }}>该实施单未关联报价单（手工创建），无报价来源信息。</td></tr>
                       )}
-                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 10, marginBottom: 16 }}>
-                        {metricCard('实际销售额（所选船）', `${fmtMoney(totals.sale)} 元`, '#1677ff')}
-                        {metricCard('出厂价合计', `${fmtMoney(totals.factory)} 元`)}
-                        {metricCard('实施成本预估', `${fmtMoney(totals.est)} 元`, undefined, '实施成本预估 = 安装成本预估 + 耗材成本预估 + 图纸费')}
-                        {metricCard('赠送年费成本', `${fmtMoney(totals.gift)} 元`, undefined, '设备报价含年费超1年时，多送年数 × 年费底价')}
-                        {metricCard('销售毛利合计', `${fmtMoney(totals.gross)} 元`, totals.gross >= 0 ? '#52c41a' : '#ff4d4f', '销售毛利 = 实际销售额 − 出厂价合计 − 实施成本预估 − 赠送年费成本')}
-                      </div>
-                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 10, marginBottom: 16 }}>
-                        {metricCard('预估提成（毛利 × 25%）', `${fmtMoney(commission)} 元`, '#fa8c16', '提成 = 销售毛利 × 25%，设备邮寄完成后按实际成本结算校准')}
-                        {metricCard('船舶匹配情况', `${matched.length} / ${implVessels.length} 条船有报价数据`, matched.length === implVessels.length ? '#52c41a' : '#ff4d4f')}
-                      </div>
-                      <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 8 }}>实施船舶明细</div>
-                      <Table size="small" rowKey="id" pagination={false} dataSource={implVessels} columns={[
-                        { title: '船舶名称', dataIndex: 'vesselName', width: 110 },
-                        { title: '产品类型', dataIndex: 'productType', width: 170, ellipsis: true },
-                        { title: '设备配置', dataIndex: 'equipmentConfig', ellipsis: true },
-                        { title: '匹配报价', width: 90, align: 'center', render: (_, v) => matched.some(qv => qv.vesselName === v.vesselName) ? <Tag color="success">已匹配</Tag> : <Tag color="error">未匹配</Tag> },
-                        { title: '预估毛利', width: 110, align: 'right', render: (_, v) => {
-                            const qv = (quote.vessels || []).find(x => x.vesselName === v.vesselName);
-                            if (!qv) return '-';
-                            const c = vesselCalc(qv);
-                            return <span style={{ color: c.gross >= 0 ? '#52c41a' : '#ff4d4f' }}>{fmtMoney(c.gross)} 元</span>;
-                          } },
-                      ]} />
-                    </>
-                  ) : (
-                    <div style={{ margin: '16px 0', padding: 12, background: '#fffbe6', borderRadius: 6, color: '#ad6800', fontSize: 13 }}>该实施单未关联报价单，无法计算毛利与提成（手工添加的船舶需补充报价数据）</div>
-                  )}
-                </>
+                    </tbody>
+                  </table>
+                </div>
               );
             })()}
             {current.bizType === '采购审批' && purchaseDemandOf(current.bizId) && (() => {
@@ -1085,6 +1523,99 @@ export default function ApprovalPool() {
             )}
           </div>
         )}
+      </Modal>
+
+      {/* 合同全文抽屉：9 章正文 + 附件1 报价快照 */}
+      <Drawer
+        title={contractDoc ? `合同全文：${contractDoc.name || ''}` : '合同全文'}
+        open={!!contractDoc}
+        onClose={() => setContractDoc(null)}
+        width={720}
+      >
+        {contractDoc && (
+          <>
+            <pre style={{ whiteSpace: 'pre-wrap', fontFamily: 'inherit', fontSize: 13, lineHeight: 1.8, background: '#fafafa', border: '1px solid #eee', borderRadius: 6, padding: 16, margin: 0 }}>{contractDoc.contractText || buildContractText9(contractDoc)}</pre>
+            {contractDoc.snapshot && (
+              <div style={{ marginTop: 16 }}>
+                <div style={{ fontSize: 14, fontWeight: 600, margin: '0 0 8px' }}>附件1：报价单（提交时快照）</div>
+                <div style={{ border: '1px solid #eee', borderRadius: 6, padding: 12 }} dangerouslySetInnerHTML={{ __html: buildAttachment1Html(contractDoc.snapshot) }} />
+              </div>
+            )}
+          </>
+        )}
+      </Drawer>
+
+      {/* 报价单详情（只读溯源） */}
+      <Modal title={quoteDetail ? `报价单详情 - ${quoteDetail.data.quotationNo || quoteDetail.data.applyNo || ''}` : '报价单详情'}
+        open={!!quoteDetail} onCancel={() => setQuoteDetail(null)} width={960}
+        footer={<Button type="primary" onClick={() => setQuoteDetail(null)}>关闭</Button>}>
+        {quoteDetail && (() => {
+          const d = quoteDetail.data;
+          const isQuote = quoteDetail.kind === 'quote';
+          const pool = getData('approvalPool') || [];
+          const ap = pool.find(a => a.bizId === d.id && a.status === '已通过' && ((isQuote && a.bizType === '销售报价审批') || (!isQuote && a.bizType === '产品销售申请审批')));
+          return (
+            <>
+              <Descriptions column={2} size="small" bordered style={{ marginBottom: 16 }} items={[
+                { key: 'no', label: isQuote ? '报价单号' : '申请单号', children: d.quotationNo || d.applyNo || '-' },
+                { key: 'type', label: '来源类型', children: <Tag color={isQuote ? 'green' : 'blue'}>{isQuote ? '整套销售' : (APPLY_SRC_MAP[d.salesContent] || '组件/服务销售')}</Tag> },
+                { key: 'cust', label: '客户名称', children: d.customerName || '-' },
+                { key: 'proj', label: '项目名称', children: d.projectName || '-' },
+                { key: 'sc', label: '销售公司', children: d.salesCompany || '-' },
+                { key: 'disc', label: '折扣', children: isQuote ? `${d.discount ?? 10} 折` : '-' },
+                { key: 'st', label: '报价状态', children: <Tag color={d.status === '已通过' ? 'success' : 'default'}>{d.status || '-'}</Tag> },
+                { key: 'ap', label: '审批人 / 通过时间', children: (ap?.approver || d.approver) ? `${ap?.approver || d.approver} · ${ap?.approveTime || d.approveTime || '—'}` : '—' },
+              ]} />
+              {isQuote ? (
+                <Table size="small" rowKey="id" pagination={false} dataSource={d.vessels || []}
+                  expandable={{ expandedRowRender: (v) => (
+                    <Table size="small" rowKey={(_, i) => i} pagination={false} dataSource={v.accessories || []} columns={[
+                      { title: '配件名称', dataIndex: 'name', ellipsis: true },
+                      { title: '数量', dataIndex: 'qty', width: 60, align: 'center' },
+                      { title: '出厂价', dataIndex: 'factoryPrice', width: 90, align: 'right', render: x => fmtMoney(x) },
+                      { title: '销售指导价', dataIndex: 'guidePrice', width: 100, align: 'right', render: x => fmtMoney(x) },
+                      { title: '报价单价', dataIndex: 'quotePrice', width: 100, align: 'right', render: x => fmtMoney(x) },
+                      { title: '小计', width: 100, align: 'right', render: (_, a) => fmtMoney(a.totalPrice) },
+                    ]} />
+                  ) }}
+                  columns={[
+                    { title: '船舶名称', dataIndex: 'vesselName', width: 120 },
+                    { title: '产品名称', dataIndex: 'productName', ellipsis: true },
+                    { title: '设备数', width: 70, align: 'center', render: (_, v) => (v.accessories || []).length },
+                    { title: '成交价', width: 110, align: 'right', render: (_, v) => fmtMoney((v.accessories || []).reduce((s, a) => s + (a.totalPrice || 0), 0)) },
+                    { title: '年费', dataIndex: 'annualFee', width: 100, align: 'right', render: x => x ? fmtMoney(x) : '-' },
+                  ]} />
+              ) : (
+                <>
+                  {(d.equipmentItems || []).length > 0 && (
+                    <>
+                      <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 8 }}>设备/配件清单</div>
+                      <Table size="small" rowKey="id" pagination={false} style={{ marginBottom: 16 }} dataSource={d.equipmentItems} columns={[
+                        { title: '名称', dataIndex: 'name', ellipsis: true },
+                        { title: '型号规格', dataIndex: 'model', width: 140, render: x => x || '-' },
+                        { title: '数量', dataIndex: 'qty', width: 60, align: 'center' },
+                        { title: '出厂价', dataIndex: 'factoryPrice', width: 90, align: 'right', render: x => fmtMoney(x) },
+                        { title: '指导价', dataIndex: 'guidePrice', width: 90, align: 'right', render: x => fmtMoney(x) },
+                        { title: '报价', dataIndex: 'price', width: 90, align: 'right', render: x => fmtMoney(x) },
+                      ]} />
+                    </>
+                  )}
+                  {Object.values(d.serviceItems || {}).flat().length > 0 && (
+                    <>
+                      <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 8 }}>服务报价</div>
+                      <Table size="small" rowKey="id" pagination={false} dataSource={Object.values(d.serviceItems || {}).flat()} columns={[
+                        { title: '服务/船名', width: 160, render: (_, r) => r.target || r.name || '-' },
+                        { title: '开始时间', dataIndex: 'startDate', width: 120, render: x => x || '-' },
+                        { title: '结束时间', dataIndex: 'endDate', width: 120, render: x => x || '-' },
+                        { title: '报价', dataIndex: 'price', align: 'right', render: x => fmtMoney(x) },
+                      ]} />
+                    </>
+                  )}
+                </>
+              )}
+            </>
+          );
+        })()}
       </Modal>
     </Card>
   );

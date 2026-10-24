@@ -5,16 +5,50 @@ export const TABLES = [
   'partsCatalog', 'inventoryLedger', 'monthlyChecks', 'toolAssets',
   'materialCategories', 'materialInfos', 'warehouses',
   'warehouseAreas', 'warehouseShelves', 'bomProducts',
-  'salesOutbounds', 'salesDeliveries', 'salesImplementations',
+  'salesOutbounds', 'salesDeliveries', 'salesImplementations', 'equipmentPreparations',
   'purchaseReturns', 'ioProcessQueue', 'quotationTemplates',
   'purchaseRequests', 'purchaseDemands', 'paymentTemplates',
-  'salesQuotations',
+  'salesQuotations', 'salesApplies', 'salesDetails',
     'productCategories', 'productModels',
   'approvalPool', 'commissionRecords', 'manuals', 'users',
   'implementationEvaluations', 'maintenanceOrders', 'requisitionTemplates',
+  'faceLibrary', 'vesselOperatingShifts',
 ];
 
 export const DEFAULTS = {
+  salesApplies: [
+    { id: 'SA9001', applyNo: 'BJD20260901001', salesContent: '值班室监控系统', status: '已通过',
+      projectName: '珠电码头值班室监控', customerName: '珠海市美丰船务有限公司', customerContact: '李经理', customerPhone: '13900001111',
+      salesCompany: '广州市航易信息科技有限公司', productName: '值班室监控系统（标准版）', installMethod: '航易安装',
+      updater: '陈国勇', applyDate: '2026-09-01', updateTime: '2026-09-03 10:00:00',
+      equipmentItems: [
+        { id: 'EQ9001', name: '终端显示器', model: '24寸', qty: 1, factoryPrice: 800, guidePrice: 1200, price: 1200, materialCode: 'M-DSP-024' },
+        { id: 'EQ9002', name: '疲劳驾驶摄像头', model: '1080P', qty: 2, factoryPrice: 450, guidePrice: 700, price: 700, materialCode: 'M-CAM-1080' },
+      ],
+      serviceItems: { '船舶代值班服务': [ { id: 'SV9001', serviceType: '数据服务年费', name: '数据服务年费', startDate: '', endDate: '', price: 3600, floorPrice: 2400, guidePrice: 3600, annualFeeDesc: '含平台接入与数据服务', autoFilled: true } ] },
+      otherFeeItems: [], contracts: [],
+    },
+    { id: 'SA9002', applyNo: 'BJD20260905001', salesContent: '代值班服务', status: '已通过',
+      projectName: '长江航段代值班服务', customerName: '威海市圣海航运有限公司', customerContact: '王经理', customerPhone: '13700002222',
+      salesCompany: '广州市航易信息科技有限公司', productName: '', installMethod: '客户自装',
+      updater: '陈国勇', applyDate: '2026-09-05', updateTime: '2026-09-08 09:30:00',
+      equipmentItems: [], otherFeeItems: [], contracts: [],
+      serviceItems: { '船舶代值班服务': [
+        { id: 'SV9011', serviceType: '代值班服务', name: '代值班服务', target: '圣海001', startDate: '2026-10-01', endDate: '2027-09-30', price: 9000, qty: 1 },
+        { id: 'SV9012', serviceType: '代值班服务', name: '代值班服务', target: '圣海002', startDate: '2026-10-01', endDate: '2027-09-30', price: 9000, qty: 1 },
+      ] },
+    },
+    { id: 'SA9003', applyNo: 'BJD20260910001', salesContent: '组件销售', status: '已通过',
+      projectName: '货船监控配件采购', customerName: '中远海运', customerContact: '张经理', customerPhone: '13800138001',
+      salesCompany: '广州市航易信息科技有限公司', productName: '', installMethod: '客户自装',
+      updater: '吴红柳', applyDate: '2026-09-10', updateTime: '2026-09-12 15:00:00',
+      otherFeeItems: [], contracts: [], serviceItems: {},
+      equipmentItems: [
+        { id: 'EQ9031', name: '高清摄像头', model: '500万像素', qty: 4, factoryPrice: 320, guidePrice: 520, price: 520, materialCode: 'M-CAM-5MP' },
+        { id: 'EQ9032', name: 'AIS 助航终端', model: 'Class-A', qty: 1, factoryPrice: 1500, guidePrice: 2100, price: 2100, materialCode: 'M-AIS-A' },
+      ],
+    },
+  ],
   suppliers: [
     { id: 'GYS001', name: '深圳同进科技有限公司', contact: '张三', phone: '15569698888', address: '广州天河中山大道11号', deliveryDays: 7, status: '正常', remark: '', shortName: '同进科技' },
     { id: 'GYS002', name: '广州海康威视数字技术有限公司', contact: '李四', phone: '15893635227', address: '广州黄埔香雪大道11号', deliveryDays: 3, status: '正常', remark: '', shortName: '海康威视' },
@@ -121,24 +155,12 @@ export const DEFAULTS = {
     { id: 'SO003', outboundTime: '2026-04-11 15:37:29', outboundNo: '20260602121516002', productCode: 'cphc000005', quantity: 1, productVersion: '江船简易版', productCategory: '客渡船智能监控', implementNo: 'xs0000001-02', salesperson: '吴红柳', customer: '中交三航', vesselName: '中交03', actualPrice: 5000, equipmentCost: 5000, installCost: 1800, materialCost: 19, travelCost: 720 },
     { id: 'SO004', outboundTime: '2026-04-11 15:37:29', outboundNo: '20260602121516002', productCode: 'cphc000006', quantity: 1, productVersion: '江船简易版', productCategory: '客渡船智能监控', implementNo: 'xs0000001-02', salesperson: '吴红柳', customer: '中交三航', vesselName: '中交08', actualPrice: 5000, equipmentCost: 5000, installCost: 1800, materialCost: 19, travelCost: 720 },
   ],
-  salesDeliveries: [
-    { id: 'SD002', orderNo: '20260602121516002', implementationId: 'SI002', implementationNo: 'CGY-01-20260601009', customerName: '中远海运', vesselName: '船舶99', productCategory: '货舱监控', productName: '货舱监控-珠电版', contact: '罗永福', contactPhone: '15521237881', mailAddress: '广州南沙区南沙大道99号', status: '已发货', creator: '吴经理', createTime: '2026-04-11 15:37:29' },
-    { id: 'SD003', orderNo: '20260602121516002', implementationId: 'SI002', implementationNo: 'CGY-01-20260601009', customerName: '中远海运', vesselName: '船舶88', productCategory: '货舱监控', productName: '货舱监控-珠电版', contact: '罗永福', contactPhone: '15521237881', mailAddress: '广州南沙区南沙大道99号', status: '已发货', creator: '吴经理', createTime: '2026-04-11 15:37:29' },
-    { id: 'SD004', orderNo: '20260602121516002', implementationId: 'SI002', implementationNo: 'CGY-01-20260601009', customerName: '中远海运', vesselName: '船舶99', productCategory: '货舱监控', productName: '货舱监控-珠电版', contact: '罗永福', contactPhone: '15521237881', mailAddress: '广州南沙区南沙大道99号', status: '已发货', creator: '吴经理', createTime: '2026-04-11 15:37:29' },
-  ],
-  salesImplementations: [
-    { id: 'SI001', projectName: '货舱视频监控监控系统-珠电', companyName: '中远海运', product: '智能监控-专业版(危化品船)', salesAmount: 5000, deviceManager: '', constructionPlanner: '', constructionManager: '', systemConfigManager: '', deliveryManager: '', estimatedShipTime: '', constructionCompleteTime: '', deliveryAcceptTime: '', status: '待处理', stage: '草稿', createTime: '2026-07-17 10:14:03', vessels: [{ id: 'V001', vesselName: '', vesselType: '', productType: '', equipmentConfig: '', contact: '', contactPhone: '', annualFee: '', annualFeeDesc: '', annualFeeStart: '', annualFeeEnd: '', mmsi: '', platforms: [], mailAddress: '' }] },
-    { id: 'SI002', orderNo: 'CGY-01-20260601009', projectName: 'xxxx公司实施申请单', companyName: '中远海运', product: '货舱监控-珠电版', productCategory: '货舱监控', salesAmount: 8000, status: '待发货', stage: '已提交', createTime: '2025-06-06 12:12:12', creator: '吴经理', vessels: [
-      { id: 'V001', vesselName: '船舶88', vesselType: '货船', productType: '货舱监控-珠电版', equipmentConfig: '标配', contact: '罗永福', contactPhone: '15521237881', mailAddress: '广州南沙区南沙大道99号', platforms: [] },
-      { id: 'V002', vesselName: '船舶99', vesselType: '货船', productType: '货舱监控-珠电版', equipmentConfig: '标配', contact: '罗永福', contactPhone: '15521237881', mailAddress: '广州南沙区南沙大道99号', platforms: [] },
-      { id: 'V003', vesselName: '船舶100', vesselType: '货船', productType: '货舱监控-珠电版', equipmentConfig: '标配', contact: '罗永福', contactPhone: '15521237881', mailAddress: '广州南沙区南沙大道99号', platforms: [] },
-    ]},
-    { id: 'SI003', orderNo: 'CGY-01-20260601010', projectName: 'xxxx公司实施申请单', companyName: '中远海运', product: '货舱监控-珠电版', productCategory: '货舱监控', salesAmount: 6000, status: '待发货', stage: '已提交', createTime: '2025-06-06 12:12:12', creator: '吴经理', vessels: [
-      { id: 'V001', vesselName: '船舶1', vesselType: '货船', productType: '货舱监控-珠电版', equipmentConfig: '标配', contact: '罗永福', contactPhone: '15521237881', mailAddress: '广州南沙区南沙大道99号', platforms: [] },
-      { id: 'V002', vesselName: '船舶2', vesselType: '货船', productType: '货舱监控-珠电版', equipmentConfig: '标配', contact: '罗永福', contactPhone: '15521237881', mailAddress: '广州南沙区南沙大道99号', platforms: [] },
-      { id: 'V003', vesselName: '船舶3', vesselType: '货船', productType: '货舱监控-珠电版', equipmentConfig: '标配', contact: '罗永福', contactPhone: '15521237881', mailAddress: '广州南沙区南沙大道99号', platforms: [] },
-    ]},
-  ],
+  // 销售发货：假数据已清理（首次部署不再写入演示单）
+  salesDeliveries: [],
+  // 销售实施申请单：假数据已清理（首次部署不再写入演示单）
+  salesImplementations: [],
+  // 项目实施船舶设备准备：处理记录（按 实施单+船 维度）
+  equipmentPreparations: [],
   purchaseReturns: [
     { id: 'PR001', orderNo: '20260602121516002', orderName: '录像机采购', supplierName: '海康威视', reason: '物料损坏', warehouseName: '天河仓', createTime: '2026-04-11 15:37:29', creator: '钟玲', status: '已退货', items: [{ materialName: '海螺摄像头', materialCode: '2566', model: '1080p、高清摄像头', orderQty: 100, returnableQty: 20, returnQty: 5, warehouseName: '天河仓' }] },
     { id: 'PR002', orderNo: '20260602121516002', orderName: '录像机采购', supplierName: '海康威视', reason: '物料损坏', warehouseName: '天河仓', createTime: '2026-04-11 15:37:29', creator: '钟玲', status: '已退货', items: [{ materialName: '算法摄像头', materialCode: '2588', model: '150度、夜视、红外', orderQty: 100, returnableQty: 20, returnQty: 3, warehouseName: '天河仓' }] },
@@ -326,4 +348,13 @@ export const DEFAULTS = {
     { id: 'MT007', orderNo: 'WX20260410007', vesselName: '航易88', projectName: '航易88货舱监控', customerName: '广州航易船务', reportDate: '2026-04-10', reportDept: '客服部', reporter: '谢伟强', productName: '货舱监控-珠电版', faultEquipment: '摄像头', repairLocation: '广州黄埔', repairContact: '陈船长', repairPhone: '13800138004', faultLevel: '一般', faultPhenomenon: '2号货舱摄像头无画面。', preCheckRecord: '远程排查无果，报价后更换摄像头恢复。', installTime: '2024-03-01', warrantyMonths: 12, closeTime: '2026-04-12', status: '已结案', updater: '当前用户', updateTime: '2026-04-12 11:00:00' },
     { id: 'MT008', orderNo: 'WX20260805008', vesselName: '锦江号', projectName: '锦江号监控巡检', customerName: '中远海运', reportDate: '2026-08-05', reportDept: '客服部', reporter: '卫晓彤', productName: '船舶视频监控套装(6068)', faultEquipment: '摄像头', repairLocation: '广州南沙', repairContact: '张三', repairPhone: '15521238995', faultLevel: '常规', faultPhenomenon: '前甲板摄像头夜视效果差。', preCheckRecord: '远程调整参数后恢复。', installTime: '2025-10-20', warrantyMonths: 24, closeTime: '2026-08-06', status: '已结案', updater: '当前用户', updateTime: '2026-08-06 09:30:00' },
   ],
+  // 值班室监控 — 人脸库（全局库，字段：姓名 / 人脸照片 / 手机号码 / 所属公司）
+  faceLibrary: [
+    { id: 'FL001', name: '罗永福', phone: '15521237881', company: '中远海运', photo: '', createTime: '2026-08-20 09:12:00' },
+    { id: 'FL002', name: '张建国', phone: '13800138000', company: '广州华益船务', photo: '', createTime: '2026-08-21 10:30:00' },
+    { id: 'FL003', name: '李海涛', phone: '13800138002', company: '中交三航', photo: '', createTime: '2026-08-22 14:05:00' },
+    { id: 'FL004', name: '王志强', phone: '13800138003', company: '长荣海运', photo: '', createTime: '2026-08-23 16:40:00' },
+  ],
+  // 船舶营运时间设置 — 班次（普通/特殊统一存一张表，字段按 category 区分生效规则）
+  vesselOperatingShifts: [],
 };

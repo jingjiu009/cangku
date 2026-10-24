@@ -271,7 +271,7 @@ export default function ImplementationEvaluation() {
               <span style={{ fontWeight: 700, color: '#fa8c16', fontVariantNumeric: 'tabular-nums' }}>¥{totalInstall.toFixed(2)}</span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', padding: '3px 0' }}>
-              <span>耗材费合计</span>
+              <span>施工评估耗材费合计</span>
               <span style={{ fontWeight: 700, color: '#13c2c2', fontVariantNumeric: 'tabular-nums' }}>¥{totalMaterial.toFixed(2)}</span>
             </div>
           </div>
@@ -334,12 +334,12 @@ export default function ImplementationEvaluation() {
             </div>
           </Card>
 
-          {/* 施工费用 */}
-          <Card size="small" title="施工费用">
+          {/* 施工费用（施工人员按每条船评估；施工评估耗材费的报价与成本为项目毛利口径） */}
+          <Card size="small" title={<span>施工费用<span style={{ marginLeft: 8, fontSize: 11, fontWeight: 400, color: '#999' }}>按每条船评估填写；耗材以施工评估金额为准，与销售报价页「标准耗材」（模板带出、不计毛利）分开核算</span></span>}>
             <div style={{ display: 'flex', gap: 12 }}>
               {[
                 { title: '安装费', color: '#fa8c16', quote: curVessel.installFee, cost: curVessel.installCostEstimate, quoteField: 'installFee', costField: 'installCostEstimate' },
-                { title: '耗材费', color: '#13c2c2', quote: curVessel.materialFee, cost: curVessel.materialCostEstimate, quoteField: 'materialFee', costField: 'materialCostEstimate' },
+                { title: '施工评估耗材费', color: '#13c2c2', quote: curVessel.materialFee, cost: curVessel.materialCostEstimate, quoteField: 'materialFee', costField: 'materialCostEstimate' },
                 { title: '图纸送审费', color: '#722ed1', quote: curVessel.drawingFeeQuote, cost: curVessel.drawingFee, quoteField: 'drawingFeeQuote', costField: 'drawingFee' },
               ].map((g) => {
                 const gv = grossOf(g.quote, g.cost);
@@ -347,19 +347,19 @@ export default function ImplementationEvaluation() {
                   <div key={g.title} style={{ flex: 1, background: `${g.color}0d`, border: `1px solid ${g.color}26`, borderRadius: 8, padding: '8px 14px', display: 'flex', flexDirection: 'column', gap: 6 }}>
                     <div style={{ fontSize: 13, fontWeight: 600, color: '#333' }}>{g.title}</div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span style={{ fontSize: 12, color: '#595959' }}>{g.title}报价</span>
+                      <span style={{ fontSize: 12, color: '#595959' }}>报价</span>
                       <InputNumber size="small" min={0} precision={2} style={{ width: 150 }} disabled={readOnly}
                         placeholder="请输入" value={g.quote === '' || g.quote == null ? null : Number(g.quote)}
                         onChange={v => updateVessel(g.quoteField, v)} />
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span style={{ fontSize: 12, color: '#595959' }}>{g.title}预估成本</span>
+                      <span style={{ fontSize: 12, color: '#595959' }}>预估成本</span>
                       <InputNumber size="small" min={0} precision={2} style={{ width: 150 }} disabled={readOnly}
                         placeholder="请输入" value={g.cost ?? null}
                         onChange={v => updateVessel(g.costField, v)} />
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span style={{ fontSize: 12, color: '#595959' }}>{g.title}毛利</span>
+                      <span style={{ fontSize: 12, color: '#595959' }}>毛利</span>
                       <span>
                         <span style={{ fontSize: 14, fontWeight: 700, color: gv.gross >= 0 ? '#389e0d' : '#ff4d4f', fontVariantNumeric: 'tabular-nums' }}>
                           ¥{gv.gross.toFixed(2)}

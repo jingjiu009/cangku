@@ -8,10 +8,18 @@ import { toPng } from 'html-to-image';
 import { FLOW_LANES } from '../data/globalFlow';
 import { ROLES } from '../data/manuals';
 
-const roleOf = (key) => ROLES.find((r) => r.key === key);
+const roleOf = (key) => FLOW_ROLES[key] || ROLES.find((r) => r.key === key);
+
+// 售后流程专用角色（仅用于全局流程图泳道，不进入手册角色列表）
+const FLOW_ROLES = {
+  'customer-service': { key: 'customer-service', name: '客服', color: '#2f54eb' },
+  'service-supervisor': { key: 'service-supervisor', name: '客服主管', color: '#722ed1' },
+  'engineer': { key: 'engineer', name: '工程部', color: '#fa8c16' },
+  'repair-team': { key: 'repair-team', name: '施工队', color: '#eb2f96' },
+};
 
 /* ============ 布局常量（泳道图：列=角色，行=流程环节，纵向滚动查看） ============ */
-const ROLE_ORDER = ['purchaser', 'approver', 'assembler', 'sales', 'keeper']; // 角色列顺序
+const ROLE_ORDER = ['purchaser', 'approver', 'assembler', 'sales', 'keeper', 'customer-service', 'service-supervisor', 'engineer', 'repair-team']; // 角色列顺序
 const TITLE_H = 56;        // 顶部标题区
 const ROLE_HEAD_H = 46;    // 角色列表头
 const HEAD_H = 34;         // 流程分区头

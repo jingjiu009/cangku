@@ -4,74 +4,66 @@ import { PlusOutlined, SearchOutlined, SettingOutlined, ArrowLeftOutlined } from
 import { getData, setData, genId } from '../data/mockData';
 import dayjs from 'dayjs';
 import MaterialCartModal from '../components/MaterialCartModal';
-import ProductAssembleModal from '../components/ProductAssembleModal';
 import AssemblyTestRegister from '../components/AssemblyTestRegister';
+import CertificateModal from '../components/CertificateModal';
 
 const FLOW_STATUSES = ['待处理', '已处理', '草稿'];
 
 // 领用类型标签颜色
 const TYPE_COLOR = { '装配领用出库': 'blue', '出厂领用出库': 'cyan', '销售发货出库': 'orange', '维修领用出库': 'purple' };
 
+// 领料类型筛选选项（合并出厂测试页后，一个列表按类型筛选）
+const REQ_TYPES = ['装配领用出库', '出厂领用出库'];
+
 // 设备型号选项（与产品报价管理 QuotationTemplate.jsx 保持一致）
 const DEVICE_MODELS = ['3068', '5068', '6068', '3168', '5168', '6168', '货仓监控', '一体机', '值班室监控'];
 
 /**
- * 领用申请页面
- * 由装配库页面的「物料领用」功能独立而来：数据流、功能均不变，
- * 仅入口 UI 变化。提交后写入 assemblyOutbounds（方向=出库），
+ * 领料管理页面
+ * 装配领料 + 出厂领料合并页：数据流、功能均不变，
+ * 列表同时展示两类领料单，通过「领料类型」下拉筛选区分。
+ * 提交后写入 assemblyOutbounds（方向=出库），
  * 并同步推送 ioProcessQueue，由「出入库办理」页面扫码出库。
+ * 出厂单行内保留「出厂测试」「合格证」操作（原出厂测试页功能）。
  */
 export default function RequisitionApply() {
   const [list, setList] = useState(getData('assemblyOutbounds') || []);
   const materialInfos = getData('materialInfos') || [];
-  const [assembleOpen, setAssembleOpen] = useState(false);
   // 页面视图：list=领料单列表（默认），template=领料模版设置（按钮进入）
   const [view, setView] = useState('list');
 
   const save = (d) => { setList(d); setData('assemblyOutbounds', d); };
   const genOrderNo = () => dayjs().format('YYYYMMDDHHmmss') + Math.floor(Math.random() * 10000).toString().padStart(4, '0');
 
-  // ===== 装配部可用库存（供物料退库选择，实时计算） =====
-  const asRows = [];
-  const allOuts = getData('assemblyOutbounds') || [];
-  // 已办理完成的装配领用出库 → 入账
-  allOuts.filter(r => r.direction === '出库' && r.type === '装配领用出库' && r.status === '已处理')
-    .forEach(r => (r.items || []).forEach(i => asRows.push({ materialCode: i.materialCode, materialName: i.materialName, qty: i.outboundQty || i.qty || 0 })));
-  // 已装配完成的成品 → 消耗扣减
-  allOuts.filter(r => r.direction === '入库' && r.type === '成品入库' && r.status !== '草稿')
-    .forEach(r => (r.items || []).forEach(i => asRows.push({ materialCode: i.materialCode, materialName: i.materialName, qty: -(i.qty || 0) })));
-  // 已提交的物料退库 → 扣减（提交即减少部门库存）
-  allOuts.filter(r => r.direction === '入库' && r.type === '物料退库' && r.status !== '草稿')
-    .forEach(r => (r.items || []).forEach(i => asRows.push({ materialCode: i.materialCode, materialName: i.materialName, qty: -(i.qty || 0) })));
-  const asMap = {};
-  asRows.forEach(r => { asMap[r.materialCode] = (asMap[r.materialCode] || 0) + (r.qty || 0); });
-  const deptStock = Object.entries(asMap)
-    .filter(([, qty]) => qty > 0)
-    .map(([code, qty]) => {
-      const m = materialInfos.find(x => x.code === code) || {};
-      return { materialCode: code, materialName: m.name || code, model: m.model || '-', unit: m.unit || '个', stockQty: qty };
-    });
-
   // ===== 领用申请列表（方向=出库） =====
   const [noFilter, setNoFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [typeFilter, setTypeFilter] = useState('all');
 
-  // 领用申请列表：按发起时间倒序（最新单在最上面）
+  // 领料单列表：装配/出厂两类混合展示，按发起时间倒序
   const requisitionList = list
-    .filter(r => r.direction === '出库')
+    .filter(r => r.direction === '出库' && REQ_TYPES.includes(r.type))
     .sort((a, b) => (b.createTime || '').localeCompare(a.createTime || ''));
   const filteredList = requisitionList.filter(r => {
     const matchNo = !noFilter || r.orderNo.includes(noFilter);
     const matchStatus = statusFilter === 'all' || r.status === statusFilter;
-    return matchNo && matchStatus;
+    const matchType = typeFilter === 'all' || r.type === typeFilter;
+    return matchNo && matchStatus && matchType;
   });
 
   const columns = [
     { title: '序号', width: 60, render: (_, __, i) => i + 1 },
+    { title: '业务单号', dataIndex: 'orderNo', width: 160, render: v => <span style={{ fontFamily: 'monospace' }}>{v || '-'}</span> },
     { title: '发起时间', dataIndex: 'createTime', width: 170 },
-    { title: '领用单号', dataIndex: 'orderNo', width: 170 },
     { title: '类型', dataIndex: 'type', width: 120, render: v => <Tag color={TYPE_COLOR[v] || 'default'} style={{ margin: 0 }}>{v}</Tag> },
     { title: '设备型号', dataIndex: 'deviceModel', width: 110, render: v => v || '-' },
+    {
+      title: '船舶名称', width: 130,
+      render: (_, r) => {
+        const n = (r.vesselNames || [])[0];
+        return n ? <span style={{ fontWeight: 500 }}>{n}</span> : '-';
+      },
+    },
     {
       title: '领用物料', width: 240,
       render: (_, r) => {
@@ -89,19 +81,33 @@ export default function RequisitionApply() {
         );
       },
     },
-    {
-      title: '关联船舶', width: 150,
-      render: (_, r) => (r.vesselNames && r.vesselNames.length > 0)
-        ? <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>{r.vesselNames.map(n => <Tag key={n} color="cyan" style={{ margin: 0, fontSize: 12 }}>{n}</Tag>)}</div>
-        : '-',
-    },
     { title: '总数量', dataIndex: 'materialQty', width: 90 },
     { title: '申请人', dataIndex: 'applicant', width: 90 },
     { title: '状态', dataIndex: 'status', width: 80, render: v => v === '待处理' ? <span style={{ color: '#ff4d4f' }}>{v}</span> : v === '已处理' ? <Tag color="green">{v}</Tag> : <Tag>{v}</Tag> },
-    { title: '操作', width: 120, fixed: 'right', render: (_, r) => r.status === '待处理' ? <Button type="link" size="small" danger onClick={() => { save(list.map(x => x.orderNo === r.orderNo ? { ...x, status: '草稿' } : x)); message.success('已撤回'); }}>撤回</Button> : (
+    { title: '操作', width: 220, fixed: 'right', render: (_, r) => r.status === '待处理' ? <Button type="link" size="small" danger onClick={() => { save(list.map(x => x.orderNo === r.orderNo ? { ...x, status: '草稿' } : x)); message.success('已撤回'); }}>撤回</Button> : (
       <Space size={0}>
         {r.status === '草稿' && <Button type="link" size="small" onClick={() => openOutboundEdit(r)}>编辑</Button>}
         <Button type="link" size="small" onClick={() => { setViewRecord(r); setViewOpen(true); }}>查看</Button>
+        {r.type === '出厂领用出库' && <>
+          <Button type="link" size="small" style={{ color: '#eb2f96' }} onClick={() => {
+            // 出厂测试针对船舶：自动带入该单关联船舶（按船名匹配实施申请单）
+            const n = (r.vesselNames || [])[0];
+            const v = n ? vesselRows.find(x => x.vesselName === n) : null;
+            if (!v) { message.warning('该单未关联船舶，无法测试'); return; }
+            setTestVessel({ vesselName: v.vesselName });
+            setTestOpen(true);
+          }}>出厂测试</Button>
+          <Button type="link" size="small" style={{ color: '#fa8c16' }} onClick={() => {
+            // 合格证：按船名查 assemblyTests 记录，已测试则打开合格证弹窗，未测试则提示
+            const n = (r.vesselNames || [])[0];
+            if (!n) { message.warning('该单未关联船舶，无法查看合格证'); return; }
+            const tests = getData('assemblyTests') || [];
+            const rec = tests.find(t => t.vesselName === n);
+            if (!rec) { message.warning('请先完成出厂测试'); return; }
+            setCertRecord(rec);
+            setCertOpen(true);
+          }}>合格证</Button>
+        </>}
       </Space>
     ) },
   ];
@@ -122,7 +128,8 @@ export default function RequisitionApply() {
   const [selectMaterialOpen, setSelectMaterialOpen] = useState(false);
   const [selectedVesselIds, setSelectedVesselIds] = useState([]);
   const [implPickOpen, setImplPickOpen] = useState(false);
-  const [pickVesselIds, setPickVesselIds] = useState([]);
+  // 出厂领料单一单仅关联一艘船（以船舶为主键）：单选，key=船舶key
+  const [pickVesselKey, setPickVesselKey] = useState(null);
   const [implSearch, setImplSearch] = useState('');
   const outboundType = outboundMode === 'assemble' ? '装配领用出库' : '出厂领用出库';
   // 销售实施申请单（供装配领用出库关联选择；船舶扁平列表，key = 实施单id::船舶id）
@@ -193,16 +200,16 @@ export default function RequisitionApply() {
   const handleCatVerChange = (v) => setCatVer(v);
   const handleDeviceModelChange = (v) => setDeviceModelSel(v);
 
-  // 打开实施申请单选择弹窗（船舶扁平列表）
-  const openImplPick = () => { setPickVesselIds(selectedVesselIds); setImplSearch(''); setImplPickOpen(true); };
-  // 确认选择：仅带回船舶关联，不自动带出物料；取消勾选的船同步移除其模版设置与已带出物料（手工添加的物料无来源船舶不受影响）
+  // 打开实施申请单选择弹窗（船舶扁平列表，单选）
+  const openImplPick = () => { setPickVesselKey(selectedVesselIds[0] || null); setImplSearch(''); setImplPickOpen(true); };
+  // 确认选择：仅带回船舶关联，不自动带出物料（单选一艘，以船舶为主键）；更换船舶时同步移除其模版设置与已带出物料（手工添加的物料无来源船舶不受影响）
   const confirmImplPick = () => {
-    if (pickVesselIds.length === 0) { message.warning('请勾选至少一艘船舶'); return; }
-    setSelectedVesselIds(pickVesselIds);
-    const keepNames = new Set(pickVesselIds.map(k => vesselRows.find(r => r.key === k)?.vesselName).filter(Boolean));
-    setVesselTplMap(prev => Object.fromEntries(Object.entries(prev).filter(([k]) => pickVesselIds.includes(k))));
-    setOutboundItems(prev => prev.filter(i => (i.vessels || []).every(n => keepNames.has(n))));
-    message.success(`已关联 ${pickVesselIds.length} 艘船舶，请为每艘船选择领料模版带出物料`);
+    const row = vesselRows.find(r => r.key === pickVesselKey);
+    if (!row) { message.warning('请选择一艘船舶'); return; }
+    setSelectedVesselIds([pickVesselKey]);
+    setVesselTplMap(prev => Object.fromEntries(Object.entries(prev).filter(([k]) => k === pickVesselKey)));
+    setOutboundItems(prev => prev.filter(i => (i.vessels || []).every(n => n === row.vesselName)));
+    message.success(`已选择「${row.vesselName}」，请为该船选择领料模版带出物料`);
     setImplPickOpen(false);
   };
   // 出厂领料单：为单条船选模版带出物料（替换该船原有物料）
@@ -267,6 +274,8 @@ export default function RequisitionApply() {
     setOutboundItems(outboundItems.map(i => ({ ...i, qty: (i.qty || 0) + 1 })));
   };
   const handleOutboundSave = (submit) => {
+    // 出厂领料单必选船舶（一单一船）；装配领料单不关联船舶
+    if (outboundMode === 'factory' && selectedVesselIds.length === 0) { message.warning('请先选择实施申请单'); return; }
     if (outboundItems.length === 0) { message.warning('请先添加领用物料'); return; }
     const isAssemble = outboundMode === 'assemble';
     const totalQty = outboundItems.reduce((sum, i) => sum + (i.qty || 0), 0);
@@ -369,42 +378,12 @@ export default function RequisitionApply() {
   const [viewOpen, setViewOpen] = useState(false);
   const [viewRecord, setViewRecord] = useState(null);
 
-  // ===== 物料退库弹窗 =====
-  const [returnOpen, setReturnOpen] = useState(false);
-  const [returnSelected, setReturnSelected] = useState([]);
-  const [returnQtys, setReturnQtys] = useState({});
-  const [returnSearch, setReturnSearch] = useState('');
-  const openReturnModal = () => { setReturnSelected([]); setReturnQtys({}); setReturnSearch(''); setReturnOpen(true); };
-  // 搜索过滤后的退库物料列表
-  const filteredReturnStock = deptStock.filter(d => !returnSearch || d.materialName.includes(returnSearch) || d.materialCode.includes(returnSearch));
-
-  const handleReturnSubmit = () => {
-    const selItems = deptStock.filter(d => returnSelected.includes(d.materialCode));
-    if (selItems.length === 0) { message.warning('请先勾选要退库的物料'); return; }
-    const items = selItems
-      .map(d => ({ materialCode: d.materialCode, materialName: d.materialName, model: d.model, unit: d.unit, qty: returnQtys[d.materialCode] || 0 }))
-      .filter(i => i.qty > 0);
-    if (items.length === 0) { message.warning('请填写退库数量'); return; }
-    const over = items.filter(i => i.qty > (deptStock.find(d => d.materialCode === i.materialCode)?.stockQty || 0));
-    if (over.length > 0) { message.error(`退库数量超过可用库存：${over.map(i => i.materialName).join('、')}`); return; }
-    const now = dayjs().format('YYYY-MM-DD HH:mm:ss');
-    const orderNo = genOrderNo();
-    const totalQty = items.reduce((s, i) => s + i.qty, 0);
-    // 写入退库单（方向=入库，类型=物料退库，提交后部门库存立即扣减）
-    save([...list, { orderNo, direction: '入库', type: '物料退库', materialQty: totalQty, applicant: '装配人员', status: '待处理', createTime: now, items }]);
-    // 推送至出入库办理（办理通过后仓库库存增加）
-    const ioQueue = getData('ioProcessQueue') || [];
-    ioQueue.push({
-      id: genId('IQ'), orderNo, direction: '入库', type: '物料退库',
-      source: '物料退库', quantity: totalQty,
-      applicant: '装配人员', applyTime: now, status: '待处理',
-      items: items.map(i => ({ ...i, requestQty: i.qty, processQty: i.qty })),
-      warehouseName: '',
-    });
-    setData('ioProcessQueue', ioQueue);
-    message.success('退库申请已提交，等待仓管办理入库');
-    setReturnOpen(false);
-  };
+  // ===== 出厂测试登记（列表行内按钮打开，自动带入该单关联船舶） =====
+  const [testOpen, setTestOpen] = useState(false);
+  const [testVessel, setTestVessel] = useState(null);
+  // ===== 电子合格证（列表行内「合格证」按钮打开，按船名查 assemblyTests 记录） =====
+  const [certOpen, setCertOpen] = useState(false);
+  const [certRecord, setCertRecord] = useState(null);
 
   return (
     <Card>
@@ -413,24 +392,25 @@ export default function RequisitionApply() {
       <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
         <Space wrap>
           <Input placeholder="领用单号" value={noFilter} onChange={e => setNoFilter(e.target.value)} style={{ width: 180 }} allowClear />
+          <Select value={typeFilter} onChange={setTypeFilter} style={{ width: 140 }}>
+            <Select.Option value="all">全部类型</Select.Option>
+            {REQ_TYPES.map(t => <Select.Option key={t} value={t}>{t}</Select.Option>)}
+          </Select>
           <Select value={statusFilter} onChange={setStatusFilter} style={{ width: 120 }}>
             <Select.Option value="all">全部状态</Select.Option>
             {FLOW_STATUSES.map(s => <Select.Option key={s} value={s}>{s}</Select.Option>)}
           </Select>
           <Button type="primary" icon={<SearchOutlined />}>查询</Button>
-          <Button onClick={() => { setNoFilter(''); setStatusFilter('all'); }}>重置</Button>
+          <Button onClick={() => { setNoFilter(''); setStatusFilter('all'); setTypeFilter('all'); }}>重置</Button>
         </Space>
         <Space>
           <Button type="primary" onClick={() => openOutboundModal('assemble')}>装配领料单</Button>
-          <Button type="primary" style={{ background: '#722ed1', borderColor: '#722ed1' }} onClick={() => setAssembleOpen(true)}>组件装配</Button>
           <Button type="primary" style={{ background: '#13c2c2', borderColor: '#13c2c2' }} onClick={() => openOutboundModal('factory')}>出厂领料单</Button>
-          <AssemblyTestRegister />
-          <Button type="primary" style={{ background: '#fa8c16', borderColor: '#fa8c16' }} onClick={openReturnModal}>物料退库</Button>
           <Button icon={<SettingOutlined />} onClick={() => setView('template')}>领料模版设置</Button>
         </Space>
       </div>
 
-      <Table columns={columns} dataSource={filteredList} rowKey="orderNo" pagination={{ pageSize: 10 }} scroll={{ x: 1200 }} />
+      <Table columns={columns} dataSource={filteredList} rowKey="orderNo" pagination={{ pageSize: 10 }} scroll={{ x: 1360 }} />
         </>
       )}
 
@@ -500,7 +480,7 @@ export default function RequisitionApply() {
         {outboundMode === 'factory' && (
         <div style={{ marginBottom: 16, padding: '12px 14px', background: '#f0f5ff', borderRadius: 8, border: '1px solid #adc6ff' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-              <span style={{ fontWeight: 600 }}>关联实施申请单（选填）</span>
+              <span style={{ fontWeight: 600 }}>关联实施申请单（必选）</span>
               <Button size="small" type="primary" icon={<SearchOutlined />} onClick={openImplPick}>选择实施申请单</Button>
             </div>
             {selectedVesselNames.length > 0 ? (
@@ -523,11 +503,11 @@ export default function RequisitionApply() {
                   })}
                 </div>
                 <div style={{ fontSize: 13, color: '#595959' }}>
-                  共 <b>{selectedVesselNames.length}</b> 艘船舶（可跨实施申请单多选），已带出物料 <b>{outboundItems.length}</b> 种
+                  已选择 <b>{selectedVesselNames.length}</b> 艘船舶，已带出物料 <b>{outboundItems.length}</b> 种
                 </div>
               </>
             ) : (
-              <div style={{ color: '#999', fontSize: 13 }}>点击右侧按钮选择实施申请单，在船舶列表中勾选船舶（仅关联不带出物料），再为每艘船选择领料模版带出物料</div>
+              <div style={{ color: '#999', fontSize: 13 }}>点击右侧按钮选择实施申请单，在船舶列表中选择一艘船舶（仅关联不带出物料），再为该船选择领料模版带出物料</div>
             )}
         </div>
         )}
@@ -582,7 +562,7 @@ export default function RequisitionApply() {
         </div>
       </Modal>
 
-      {/* 选择实施申请单弹窗（船舶扁平列表） */}
+      {/* 选择实施申请单弹窗（船舶扁平列表，单选） */}
       <Modal title="选择实施申请单" open={implPickOpen} onCancel={() => setImplPickOpen(false)} width={1000}
         footer={[
           <Button key="cancel" onClick={() => setImplPickOpen(false)}>取消</Button>,
@@ -590,14 +570,15 @@ export default function RequisitionApply() {
         ]}>
         <div style={{ marginBottom: 12, display: 'flex', alignItems: 'center', gap: 12 }}>
           <Input placeholder="搜索船舶名称 / 实施申请单" value={implSearch} onChange={e => setImplSearch(e.target.value)} style={{ width: 260 }} allowClear prefix={<SearchOutlined />} />
-          <span style={{ color: '#999', fontSize: 13 }}>共 {filteredVesselRows.length} 艘船舶</span>
+          <span style={{ color: '#999', fontSize: 13 }}>共 {filteredVesselRows.length} 艘船舶（单选）</span>
         </div>
         <Table
           size="small" rowKey="key" dataSource={filteredVesselRows}
-          rowSelection={{ selectedRowKeys: pickVesselIds, onChange: setPickVesselIds }}
+          rowSelection={{ type: 'radio', selectedRowKeys: pickVesselKey ? [pickVesselKey] : [], onChange: (keys) => setPickVesselKey(keys[0] || null) }}
           pagination={{ pageSize: 8, showTotal: t => `共 ${t} 艘` }}
           columns={[
             { title: '船舶名称', dataIndex: 'vesselName', width: 130, render: v => <span style={{ fontWeight: 500 }}>{v}</span> },
+            { title: '实施申请单', dataIndex: 'implName', width: 190 },
             { title: '船舶单位', dataIndex: 'vesselCompany', width: 190 },
             { title: '业务人员', dataIndex: 'salesman', width: 100, render: v => v || '-' },
             { title: '产品类型', dataIndex: 'productType', width: 150, render: v => v || '-' },
@@ -666,50 +647,6 @@ export default function RequisitionApply() {
         )}
       </Modal>
 
-      {/* 物料退库弹窗 */}
-      <Modal title="物料退库" open={returnOpen} onCancel={() => setReturnOpen(false)} width={900}
-        footer={[
-          <Button key="cancel" onClick={() => setReturnOpen(false)}>取消</Button>,
-          <Button key="ok" type="primary" style={{ background: '#13c2c2', borderColor: '#13c2c2' }} onClick={handleReturnSubmit}>提交退库</Button>,
-        ]}>
-        <div style={{ marginBottom: 12, padding: '10px 14px', background: '#e6fffb', borderRadius: 6, border: '1px solid #87e8de', color: '#08979c', fontSize: 13 }}>
-          从装配部库存中选择物料退回仓库，提交后推送至「出入库办理」办理入库，仓库库存将在办理通过后增加。
-        </div>
-        <div style={{ marginBottom: 12, display: 'flex', alignItems: 'center', gap: 12 }}>
-          <Input placeholder="物料名称 / 物料编码" value={returnSearch} onChange={e => setReturnSearch(e.target.value)} style={{ width: 240 }} allowClear prefix={<SearchOutlined />} />
-          <span style={{ color: '#999', fontSize: 13 }}>共 {filteredReturnStock.length} 种物料</span>
-        </div>
-        <Table
-          rowSelection={{ selectedRowKeys: returnSelected, onChange: setReturnSelected }}
-          dataSource={filteredReturnStock}
-          rowKey="materialCode"
-          size="small"
-          pagination={{ pageSize: 8, showTotal: t => `共 ${t} 种` }}
-          columns={[
-            { title: '序号', width: 50, render: (_, __, i) => i + 1 },
-            { title: '物料名称', dataIndex: 'materialName', width: 140 },
-            { title: '物料编码', dataIndex: 'materialCode', width: 110 },
-            { title: '规格型号', dataIndex: 'model', width: 140, render: v => v || '-' },
-            { title: '单位', dataIndex: 'unit', width: 60 },
-            { title: '可用数量', dataIndex: 'stockQty', width: 90, align: 'center', render: v => <span style={{ fontWeight: 600, color: '#1677ff' }}>{v}</span> },
-            {
-              title: '退库数量', width: 110, align: 'center',
-              render: (_, r) => (
-                <InputNumber
-                  min={1}
-                  max={r.stockQty}
-                  value={returnQtys[r.materialCode]}
-                  onChange={v => setReturnQtys({ ...returnQtys, [r.materialCode]: v || 0 })}
-                  disabled={!returnSelected.includes(r.materialCode)}
-                  style={{ width: 80 }}
-                  size="small"
-                />
-              ),
-            },
-          ]}
-        />
-      </Modal>
-
       {/* 领料模版新建/编辑弹窗 */}
       <Modal title={tplEditData?.id ? '编辑领料模版' : '新建领料模版'} open={tplEditOpen} onCancel={() => setTplEditOpen(false)} width={1000} footer={null} styles={{ body: { maxHeight: '70vh', overflowY: 'auto' } }}>
         {tplEditData && (
@@ -767,8 +704,11 @@ export default function RequisitionApply() {
         title="选择模版物料"
       />
 
-      {/* 主控箱装配弹窗 */}
-      <ProductAssembleModal open={assembleOpen} onCancel={() => setAssembleOpen(false)} />
+      {/* 出厂测试登记（行内「出厂测试」触发，presetVessel 自动带入船舶） */}
+      <AssemblyTestRegister open={testOpen} onClose={() => setTestOpen(false)} presetVessel={testVessel} />
+
+      {/* 电子合格证（行内「合格证」触发，展示船舶信息 + 二维码 + 合格印章，支持打印/下载） */}
+      <CertificateModal open={certOpen} onClose={() => setCertOpen(false)} record={certRecord} />
     </Card>
   );
 }

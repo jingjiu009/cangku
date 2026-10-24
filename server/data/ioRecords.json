@@ -713,5 +713,186 @@
     "barcodes": [
       "29"
     ]
+  },
+  {
+    "id": "IOmti0l8ujher1m",
+    "materialName": "定位天线",
+    "materialCode": "0008",
+    "model": "",
+    "quantity": 1,
+    "direction": "入库",
+    "type": "维修耗材退回",
+    "warehouseName": "",
+    "relatedNo": "WX20260825114812",
+    "handler": "当前用户",
+    "time": "2026-09-01 09:54:40",
+    "remark": "维修未用耗材退回"
+  },
+  {
+    "id": "IOmti0r1tmiha3f",
+    "materialName": "定位天线",
+    "materialCode": "0008",
+    "model": "GSG6-15M-SMA",
+    "quantity": 1,
+    "direction": "入库",
+    "type": "维修耗材退回",
+    "warehouseName": "",
+    "relatedNo": "WX20260825145455",
+    "handler": "当前用户",
+    "time": "2026-09-01 09:59:11",
+    "remark": "维修未用耗材退回"
+  },
+  {
+    "id": "IOmtjiua3622ha3",
+    "materialName": "TF卡",
+    "materialCode": "0007",
+    "model": "1T",
+    "quantity": 1,
+    "direction": "入库",
+    "type": "退货入库",
+    "warehouseName": "黄埔大道仓库",
+    "relatedNo": "",
+    "handler": "当前操作员",
+    "time": "2026-09-02 11:13:21",
+    "remark": "快捷扫码入库 - 退货入库",
+    "barcodes": [
+      "5dfs4g54g"
+    ]
+  },
+  {
+    "id": "IOmtjiua36t2hp4",
+    "materialName": "TF卡",
+    "materialCode": "0007",
+    "model": "1T",
+    "quantity": 1,
+    "direction": "入库",
+    "type": "退货入库",
+    "warehouseName": "黄埔大道仓库",
+    "relatedNo": "",
+    "handler": "当前操作员",
+    "time": "2026-09-02 11:13:21",
+    "remark": "快捷扫码入库 - 退货入库",
+    "barcodes": [
+      "5s5dg45sd4g5sd4g"
+    ]
+  },
+  {
+    "id": "IOmtjiua360e2cp",
+    "materialName": "TF卡",
+    "materialCode": "0007",
+    "model": "1T",
+    "quantity": 1,
+    "direction": "入库",
+    "type": "退货入库",
+    "warehouseName": "黄埔大道仓库",
+    "relatedNo": "",
+    "handler": "当前操作员",
+    "time": "2026-09-02 11:13:21",
+    "remark": "快捷扫码入库 - 退货入库",
+    "barcodes": [
+      "54df5g45dfg545sd4g5sd56d"
+    ]
+  },
+  {
+    "id": "IOmtjivmkh6itdp",
+    "materialName": "定位天线",
+    "materialCode": "0008",
+    "model": "GSG6-15M-SMA",
+    "quantity": 1,
+    "direction": "入库",
+    "type": "退货入库",
+    "warehouseName": "黄埔大道仓库",
+    "relatedNo": "",
+    "handler": "当前操作员",
+    "time": "2026-09-02 11:14:23",
+    "remark": "快捷扫码入库 - 退货入库",
+    "barcodes": [
+      "656995965"
+    ]
+  },
+  {
+    "id": "IOmtjj4g3dyqbxz",
+    "materialName": "定位天线",
+    "materialCode": "0008",
+    "model": "GSG6-15M-SMA",
+    "quantity": 1,
+    "direction": "出库",
+    "type": "装配领用出库",
+    "warehouseName": "黄埔大道仓库",
+    "relatedNo": "",
+    "handler": "当前操作员",
+    "time": "2026-09-02 11:21:15",
+    "remark": "快捷扫码出库 - 装配领用出库",
+    "barcodes": [
+      "0008000101"
+    ]
+  },
+  {
+    "id": "IOmtjj6gc16u24c",
+    "materialName": "定位天线",
+    "materialCode": "0008",
+    "model": "GSG6-15M-SMA",
+    "quantity": 1,
+    "direction": "出库",
+    "type": "销售发货出库",
+    "warehouseName": "黄埔大道仓库",
+    "relatedNo": "",
+    "handler": "当前操作员",
+    "time": "2026-09-02 11:22:49",
+    "remark": "快捷扫码出库 - 销售发货出库",
+    "barcodes": [
+      "0008000101"
+    ]
+  },
+  {
+    "id": "IOmtjusqm96gv8u",
+    "materialName": "定位天线",
+    "materialCode": "0008",
+    "model": "GSG6-15M-SMA",
+    "quantity": 1,
+    "direction": "出库",
+    "type": "销售发货出库",
+    "warehouseName": "黄埔大道仓库",
+    "relatedNo": "",
+    "handler": "当前操作员",
+    "time": "2026-09-02 16:48:04",
+    "remark": "快捷扫码出库 - 销售发货出库",
+    "barcodes": [
+      "0008000104"
+    ]
+  },
+  {
+    "id": "IOmtjusqm91a1j3",
+    "materialName": "定位天线",
+    "materialCode": "0008",
+    "model": "GSG6-15M-SMA",
+    "quantity": 1,
+    "direction": "出库",
+    "type": "销售发货出库",
+    "warehouseName": "黄埔大道仓库",
+    "relatedNo": "",
+    "handler": "当前操作员",
+    "time": "2026-09-02 16:48:04",
+    "remark": "快捷扫码出库 - 销售发货出库",
+    "barcodes": [
+      "0008000104"
+    ]
+  },
+  {
+    "id": "IOmtjusqm95plz5",
+    "materialName": "定位天线",
+    "materialCode": "0008",
+    "model": "GSG6-15M-SMA",
+    "quantity": 1,
+    "direction": "出库",
+    "type": "销售发货出库",
+    "warehouseName": "黄埔大道仓库",
+    "relatedNo": "",
+    "handler": "当前操作员",
+    "time": "2026-09-02 16:48:04",
+    "remark": "快捷扫码出库 - 销售发货出库",
+    "barcodes": [
+      "0008000102"
+    ]
   }
 ]

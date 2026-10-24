@@ -576,11 +576,11 @@
     "summary": "远海1号-中远海运-WX20260825114812",
     "applicant": "当前用户",
     "submitTime": "2026-08-31 14:12:45",
-    "status": "待审批",
-    "approveLevel": "总经理审批",
-    "approver": "",
-    "approveTime": "",
-    "approveRemark": "",
+    "status": "已通过",
+    "approveLevel": "总经办审批",
+    "approver": "杨总",
+    "approveTime": "2026-09-01 09:23:03",
+    "approveRemark": "同意",
     "countersignFlow": [
       {
         "name": "流程发起",
@@ -602,14 +602,197 @@
       },
       {
         "name": "总经理审批",
+        "status": "完成",
+        "time": "2026-09-01 09:23:00",
+        "user": "审批人：刘总",
+        "comment": "意见：同意"
+      },
+      {
+        "name": "总经办审批",
+        "status": "完成",
+        "time": "2026-09-01 09:23:03",
+        "user": "审批人：杨总",
+        "comment": "意见：同意"
+      }
+    ]
+  },
+  {
+    "id": "APmthyfpar395jt",
+    "approvalNo": "SP20260901356",
+    "bizType": "销售实施审批",
+    "bizId": "SImthyfparude5g",
+    "summary": "货舱视频监控监控系统-珠电-广州市航易信息科技有限公司",
+    "applicant": "罗永福",
+    "submitTime": "2026-09-01 08:54:22",
+    "status": "已通过",
+    "approver": "总经理",
+    "approveTime": "2026-09-01 08:54:32",
+    "approveRemark": "同意"
+  },
+  {
+    "id": "APmti12s1618txz",
+    "approvalNo": "WX20260901562",
+    "bizType": "维修工单审批",
+    "bizId": "MTmt8gf3zxnx6ev",
+    "summary": "远海1号-中远海运-WX20260825172006",
+    "applicant": "当前用户",
+    "submitTime": "2026-09-01 10:08:18",
+    "status": "已通过",
+    "approveLevel": "总经办审批",
+    "approver": "杨总",
+    "approveTime": "2026-09-01 10:08:46",
+    "approveRemark": "同意",
+    "countersignFlow": [
+      {
+        "name": "流程发起",
+        "status": "发起",
+        "time": "2026-09-01 10:08:18",
+        "user": "发起人：当前用户"
+      },
+      {
+        "name": "客服主管审批",
+        "status": "完成",
+        "time": "2026-09-01 10:08:18",
+        "user": "客服主管"
+      },
+      {
+        "name": "工程部出方案",
+        "status": "完成",
+        "time": "2026-09-01 10:08:18",
+        "user": "工程部："
+      },
+      {
+        "name": "销售报价",
+        "status": "完成",
+        "time": "2026-09-01 10:08:18",
+        "user": "销售：当前用户，报价 4000 元"
+      },
+      {
+        "name": "总经理审批",
+        "status": "完成",
+        "time": "2026-09-01 10:08:43",
+        "user": "审批人：刘总",
+        "comment": "意见：同意"
+      },
+      {
+        "name": "总经办审批",
+        "status": "完成",
+        "time": "2026-09-01 10:08:46",
+        "user": "审批人：杨总",
+        "comment": "意见：同意"
+      }
+    ]
+  },
+  {
+    "id": "APmv0eycjdgvo80",
+    "approvalNo": "SP20261009669",
+    "bizType": "销售实施审批",
+    "bizId": "SImv0eycjc4mpu8",
+    "summary": "货舱视频监控监控系统-珠电-珠海市美丰船务有限公司",
+    "applicant": "111",
+    "submitTime": "2026-10-09 11:36:19",
+    "status": "已通过",
+    "approver": "总经理",
+    "approveTime": "2026-10-23 09:39:57",
+    "approveRemark": "同意"
+  },
+  {
+    "id": "APmv50e0vy5aat2",
+    "approvalNo": "SP20261012012",
+    "bizType": "销售实施审批",
+    "bizId": "SImv50e0uxn0j0k",
+    "summary": "两船视频监控+油耗监控-珠海市美丰船务有限公司",
+    "applicant": "当前用户",
+    "submitTime": "2026-10-12 16:47:27",
+    "status": "待审批",
+    "approver": "",
+    "approveTime": "",
+    "approveRemark": ""
+  },
+  {
+    "id": "APmv50ebwitagfc",
+    "approvalNo": "SP20261012361",
+    "bizType": "销售实施审批",
+    "bizId": "SImv50ebuojw7ov",
+    "summary": "两船视频监控+油耗监控-长荣海运",
+    "applicant": "吴红柳",
+    "submitTime": "2026-10-12 16:47:41",
+    "status": "待审批",
+    "approver": "",
+    "approveTime": "",
+    "approveRemark": ""
+  },
+  {
+    "id": "AP_DEMO_MON",
+    "approvalNo": "SP2026101001",
+    "bizType": "销售实施审批",
+    "bizId": "SI_DEMO_MON",
+    "summary": "珠电码头值班室监控系统-珠海市美丰船务有限公司",
+    "applicant": "陈国勇",
+    "submitTime": "2026-10-10 09:30:00",
+    "status": "已通过",
+    "approver": "总经理",
+    "approveTime": "2026-10-23 09:41:55",
+    "approveRemark": "同意"
+  },
+  {
+    "id": "AP_DEMO_DUTY",
+    "approvalNo": "SP2026101002",
+    "bizType": "销售实施审批",
+    "bizId": "SI_DEMO_DUTY",
+    "summary": "长江航段船舶代值班服务-圣海航运有限公司",
+    "applicant": "吴红柳",
+    "submitTime": "2026-10-10 10:00:00",
+    "status": "待审批",
+    "approver": "",
+    "approveTime": "",
+    "approveRemark": ""
+  },
+  {
+    "id": "AP_DEMO_PARTS",
+    "approvalNo": "SP2026101003",
+    "bizType": "销售实施审批",
+    "bizId": "SI_DEMO_PARTS",
+    "summary": "组件销售-高清摄像与AIS终端-广州白胜船舶燃料有限公司",
+    "applicant": "陈国勇",
+    "submitTime": "2026-10-10 11:00:00",
+    "status": "待审批",
+    "approver": "",
+    "approveTime": "",
+    "approveRemark": ""
+  },
+  {
+    "id": "AP_DEMO_JOINT",
+    "approvalNo": "SP20261013001",
+    "bizType": "销售报价审批",
+    "bizId": "SQ_DEMO_JOINT",
+    "jointContract": true,
+    "contractId": "C_DEMO_JOINT",
+    "summary": "中远海运-珠江口巡航船舶监控系统（联合审批演示）",
+    "applicant": "吴红柳",
+    "submitTime": "2026-10-13 09:30:00",
+    "status": "待审批",
+    "approveLevel": "总经理审批",
+    "countersignFlow": [
+      {
+        "name": "流程发起",
+        "status": "发起",
+        "time": "2026-10-13 09:30:00",
+        "user": "发起人：吴红柳"
+      },
+      {
+        "name": "总经理审批",
         "status": "进行中",
-        "time": "2026-08-31 14:12:45",
+        "time": "2026-10-13 09:30:00",
         "user": "审批人：刘总"
       },
       {
         "name": "总经办审批",
         "status": "待处理"
       }
-    ]
+    ],
+    "approver": "",
+    "approveTime": "",
+    "approveRemark": ""
   }
 ]
